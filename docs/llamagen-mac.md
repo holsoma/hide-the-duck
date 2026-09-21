@@ -19,8 +19,9 @@ The script requires `python3.11`. Check it before starting:
 python3.11 --version
 ```
 
-The setup downloads the VQ tokenizer, the 256px `t2i_XL_stage1_256.pt` checkpoint and the local
-Flan-T5-XL text encoder.
+The setup clones the LlamaGen code from GitHub, then downloads the VQ tokenizer and 256px
+`t2i_XL_stage1_256.pt` weights from the `peizesun/llamagen_t2i` Hugging Face model repository,
+alongside the local Flan-T5-XL text encoder.
 
 ## Generate the fixed feasibility batch
 

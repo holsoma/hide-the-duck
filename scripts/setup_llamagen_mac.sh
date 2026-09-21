@@ -27,8 +27,8 @@ else
 fi
 
 mkdir -p "$LLAMAGEN_DIR/pretrained_models"
-"$HF_BIN" download FoundationVision/LlamaGen vq_ds16_t2i.pt --local-dir "$LLAMAGEN_DIR/pretrained_models"
-"$HF_BIN" download FoundationVision/LlamaGen t2i_XL_stage1_256.pt --local-dir "$LLAMAGEN_DIR/pretrained_models"
+"$HF_BIN" download peizesun/llamagen_t2i vq_ds16_t2i.pt --local-dir "$LLAMAGEN_DIR/pretrained_models"
+"$HF_BIN" download peizesun/llamagen_t2i t2i_XL_stage1_256.pt --local-dir "$LLAMAGEN_DIR/pretrained_models"
 "$HF_BIN" download google/flan-t5-xl --local-dir "$LLAMAGEN_DIR/pretrained_models/t5-ckpt"
 
 echo "LlamaGen is installed at $LLAMAGEN_DIR"
