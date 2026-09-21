@@ -24,6 +24,8 @@ Use this page to find the next task. Project-wide status stays in the [README](.
 ## Build or deliver a system
 
 - Eight-week tasks and fallback actions: [weekly plan](weekly-plan.md)
+- Week 1 decisions and feasibility evidence: [Week 1 feasibility record](week1-feasibility.md)
+- Mac generator setup: [LlamaGen on Apple Silicon](llamagen-mac.md)
 - Local interface, optimisation and cloud stages: [deployment](deployment.md)
 - Evidence supporting the project rationale: [related work](related-work.md)
 
@@ -33,4 +35,3 @@ Use this page to find the next task. Project-wide status stays in the [README](.
 - Generate candidates offline, never inside an inference request.
 - Keep the real hold-out test set out of training, generation inputs, candidate selection and tuning.
 - Finish assessed dataset, training, deployment and interface work before optional architectures, repeated seeds, adaptive generation, paper work or CI/CD.
-

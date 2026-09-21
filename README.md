@@ -6,7 +6,11 @@ The project covers bounding-box detection only. Segmentation, online generation 
 
 ## Current status
 
-Repository and experiment scaffolding are implemented. Configuration loading and its tests are functional. Dataset collection, detector integration, offline generator selection, training, the comparison interface and deployment are **planned, not implemented**. No measurements are reported yet.
+Repository and experiment scaffolding are implemented. Configuration loading, environment checks,
+the detector smoke-test command and the detector-independent inference contract have tests. The
+hardware-dependent Week 1 checks remain open. Dataset collection, detector integration, offline
+generator selection, training, the comparison interface and deployment are **planned, not
+implemented**. No model measurements are reported yet.
 
 ## Quick start
 
@@ -38,6 +42,8 @@ pytest
 
 For GPU, W&B and training dependencies, continue with [first-time setup](docs/setup.md). Do not run planned training commands until the dataset, model and configuration decisions marked `PENDING` are resolved.
 
+For the Week 1 generator feasibility spike on an Apple Silicon Mac, follow [the LlamaGen setup](docs/llamagen-mac.md).
+
 ## Documentation
 
 - [Start by task](docs/index.md)
@@ -56,4 +62,3 @@ For GPU, W&B and training dependencies, continue with [first-time setup](docs/se
 1. Assign the four roles in the [weekly plan](docs/weekly-plan.md) and select the annotation tool.
 2. Run the detector smoke test and time-box the generator feasibility check before choosing checkpoints.
 3. Approve the collection protocol, condition labels and scene-grouped split policy before collecting data.
-

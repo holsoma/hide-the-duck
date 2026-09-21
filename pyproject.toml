@@ -24,6 +24,7 @@ app = ["gradio>=5,<7"]
 
 [project.scripts]
 hide-duck-config = "hide_duck.config:main"
+hide-duck-detector-smoke = "hide_duck.detection.smoke:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -34,4 +35,3 @@ testpaths = ["tests"]
 [tool.ruff]
 line-length = 100
 target-version = "py310"
-
