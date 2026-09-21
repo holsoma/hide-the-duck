@@ -1,0 +1,3 @@
+# Install the correct PyTorch build for the machine first. See docs/setup.md.
+-e .[tracking,detection]
+

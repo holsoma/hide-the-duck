@@ -1,0 +1,25 @@
+experiment:
+  name: "PENDING"
+  question: "PENDING"
+  seed: 42
+  git_commit: "PENDING"
+inputs:
+  real_dataset_artifact: "PENDING:name:vN"
+  synthetic_dataset_artifact: null
+  starting_checkpoint_artifact: "PENDING:name:vN"
+  split_manifest: "PENDING"
+model:
+  architecture: "PENDING"
+  image_size: 640
+training:
+  device: auto
+  optimiser_steps: "PENDING"
+  optimiser: "PENDING"
+  learning_rate: "PENDING"
+  schedule: "PENDING"
+  batch_size: "PENDING"
+  ordinary_augmentation: "PENDING"
+  real_to_synthetic_ratio: "PENDING or not applicable"
+tracking:
+  wandb_run_url: "PENDING"
+

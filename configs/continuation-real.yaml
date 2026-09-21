@@ -1,0 +1,28 @@
+experiment:
+  name: continuation-real-seed42
+  stage: real_only_continuation
+  seed: 42
+
+data:
+  dataset_artifact: "PENDING: exact real dataset artifact version"
+  split_manifest: "PENDING: same fixed split as baseline"
+  synthetic_sampling_ratio: 0.0
+
+model:
+  architecture: "PENDING: match baseline"
+  starting_checkpoint: "PENDING: exact baseline checkpoint artifact version"
+  image_size: 640
+
+training:
+  device: auto
+  batch_size: 16
+  optimiser: "PENDING: match hard-example run"
+  learning_rate: "PENDING: match hard-example run"
+  schedule: "PENDING: match hard-example run"
+  optimiser_steps: "PENDING: match hard-example run"
+  ordinary_augmentation: "PENDING: match hard-example run"
+
+tracking:
+  mode: online
+  tags: [continuation, real-only, seed-42]
+

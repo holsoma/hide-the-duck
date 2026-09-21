@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hide-the-duck"
+version = "0.1.0"
+description = "Tools for curated synthetic hard-example object-detection experiments."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+  "python-dotenv>=1.0,<2",
+  "PyYAML>=6.0,<7",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8,<9",
+  "ruff>=0.8,<1",
+]
+tracking = ["wandb>=0.19,<1"]
+detection = ["ultralytics>=8.3,<9"]
+app = ["gradio>=5,<7"]
+
+[project.scripts]
+hide-duck-config = "hide_duck.config:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+

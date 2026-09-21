@@ -1,0 +1,28 @@
+experiment:
+  name: baseline-real-seed42
+  stage: baseline
+  seed: 42
+
+data:
+  dataset_artifact: "PENDING: WANDB_ENTITY/WANDB_PROJECT/real-ducks:v0"
+  split_manifest: "PENDING: data version manifest path"
+  synthetic_sampling_ratio: 0.0
+
+model:
+  architecture: "PENDING: select after smoke test"
+  starting_checkpoint: "PENDING: exact pretrained checkpoint"
+  image_size: 640
+
+training:
+  device: auto
+  batch_size: 16
+  optimiser: "PENDING"
+  learning_rate: "PENDING"
+  schedule: "PENDING"
+  optimiser_steps: "PENDING"
+  ordinary_augmentation: "PENDING: named preset or full parameter map"
+
+tracking:
+  mode: online
+  tags: [baseline, real-only, seed-42]
+
