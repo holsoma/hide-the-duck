@@ -13,6 +13,12 @@ chmod +x scripts/setup_llamagen_mac.sh scripts/run_llamagen_mac.sh
 ./scripts/setup_llamagen_mac.sh
 ```
 
+The script requires `python3.11`. Check it before starting:
+
+```bash
+python3.11 --version
+```
+
 The setup downloads the VQ tokenizer, the 256px `t2i_XL_stage1_256.pt` checkpoint and the local
 Flan-T5-XL text encoder.
 

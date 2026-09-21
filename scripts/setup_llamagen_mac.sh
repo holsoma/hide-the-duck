@@ -2,7 +2,12 @@
 set -euo pipefail
 
 LLAMAGEN_DIR="${LLAMAGEN_DIR:-$HOME/.cache/hide-the-duck/LlamaGen}"
-PYTHON_BIN="${PYTHON_BIN:-python3}"
+PYTHON_BIN="${PYTHON_BIN:-python3.11}"
+
+if ! command -v "$PYTHON_BIN" >/dev/null 2>&1; then
+  echo "Python 3.11 is required. Install it, then rerun this script." >&2
+  exit 2
+fi
 
 if [[ ! -d "$LLAMAGEN_DIR/.git" ]]; then
   mkdir -p "$(dirname "$LLAMAGEN_DIR")"
