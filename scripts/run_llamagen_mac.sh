@@ -12,4 +12,4 @@ if [[ ! -f "$LLAMAGEN_DIR/pretrained_models/t2i_XL_stage1_256.pt" ]]; then
 fi
 
 export PYTORCH_ENABLE_MPS_FALLBACK=1
-"$PYTHON_BIN" scripts/llamagen_mac_runner.py --llamagen-dir "$LLAMAGEN_DIR" --vq-ckpt "$LLAMAGEN_DIR/pretrained_models/vq_ds16_t2i.pt" --gpt-ckpt "$LLAMAGEN_DIR/pretrained_models/t2i_XL_stage1_256.pt" --t5-path "$LLAMAGEN_DIR/pretrained_models/t5-ckpt" --output-dir "$OUTPUT_DIR" --prompts-file docs/generator-prompts.txt
+"$PYTHON_BIN" scripts/llamagen_mac_runner.py --device "${LLAMAGEN_DEVICE:-auto}" --llamagen-dir "$LLAMAGEN_DIR" --vq-ckpt "$LLAMAGEN_DIR/pretrained_models/vq_ds16_t2i.pt" --gpt-ckpt "$LLAMAGEN_DIR/pretrained_models/t2i_XL_stage1_256.pt" --t5-path "$LLAMAGEN_DIR/pretrained_models/t5-ckpt" --output-dir "$OUTPUT_DIR" --prompts-file docs/generator-prompts.txt
