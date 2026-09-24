@@ -91,6 +91,13 @@ LLAMAGEN_DEVICE=mps bash scripts/run_llamagen_512_mac.sh
 LLAMAGEN_DEVICE=cpu bash scripts/run_llamagen_512_mac.sh
 ```
 
+For a prompt revision or repeat, choose an unused output directory. The runner refuses a non-empty
+directory so that a later run cannot overwrite earlier candidates or its manifest:
+
+```bash
+OUTPUT_DIR=outputs/generator/llamagen-xl-stage2-512-prompt-v2 bash scripts/run_llamagen_512_mac.sh
+```
+
 The wrapper sets `PYTORCH_ENABLE_MPS_FALLBACK=1` by default and prints the value. This lets
 unsupported operations fall back to CPU, which may slow the run. The manifest records both the
 selected device and fallback setting. Set `PYTORCH_ENABLE_MPS_FALLBACK=0` to disable fallback if
@@ -106,7 +113,8 @@ seeds are fixed in `experiments/llamagen-512-feasibility/prompts.json`: partial 
 duck in clutter, a distant small duck, an unusual viewpoint, and a duck-like distractor. No test
 image or test-derived information is used. The separate 256 px output directory and feasibility
 record are untouched. The runner refuses a non-empty output directory, so choose a fresh directory
-for every repeat, for example:
+for every repeat. Prompt revision 1 is preserved in `experiments/llamagen-512-feasibility/prompts-v1.json`;
+the active `prompts.json` contains revision 2, which emphasises an inanimate molded bath toy. For example:
 
 ```bash
 OUTPUT_DIR=outputs/generator/llamagen-xl-stage2-512-rerun1 bash scripts/run_llamagen_512_mac.sh

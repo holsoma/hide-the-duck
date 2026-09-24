@@ -1,7 +1,7 @@
 # LlamaGen 512 px stage-two feasibility trial
 
-Status: **not run**. This record is separate from `week1-llamagen-feasibility`; that trial's
-results and stop decision are unchanged.
+Status: **initial generation reported complete; independent review pending**. This record is
+separate from `week1-llamagen-feasibility`; that trial's results and stop decision are unchanged.
 
 Checkpoint: `t2i_XL_stage2_512.pt`\
 Resolution: 512 × 512\
@@ -9,8 +9,16 @@ Prompts: five fixed prompts in `prompts.json`\
 Seeds: 51201–51205\
 Output directory: `outputs/generator/llamagen-xl-stage2-512/`
 
-No quality, speed, memory or feasibility outcome is claimed until the Mac run and two independent
-reviews are complete. Generated files are raw candidates and are not approved training data.
+The user reports that the first 512 px batch produced good-quality images, but the ducks look like
+live birds rather than rubber duck toys. The first prompt batch is preserved in `prompts-v1.json`
+with SHA-256 `0368998ea9a71b5d1d3a8df42549699a659f97380a409ab00f86d854b8169331`. The active
+`prompts.json` now uses prompt revision 2, which repeats the inanimate bath-toy identity and visible
+material and feature cues. The actual image files and run manifest are not present in this checkout,
+so no independent image or manifest inspection has been done here.
+
+The new prompts are a follow-up prompt trial, not a replacement for the first run's recorded
+prompts. Use a fresh output directory for a revision 2 run. Generated files remain raw candidates
+and are not approved training data. Two independent reviews are still pending.
 
 | Candidate | Reviewer 1 | Reviewer 2 | Adjudication |
 | --- | --- | --- | --- |

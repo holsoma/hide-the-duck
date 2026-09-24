@@ -2,31 +2,31 @@
   {
     "id": "partial-occlusion",
     "hard_case": "partial occlusion",
-    "prompt": "A single recognisable yellow rubber duck partly hidden behind a ceramic mug on a kitchen table, with its head and bill visible, realistic photograph",
+    "prompt": "Product photograph of one inanimate molded plastic bath toy shaped like a duck, the familiar yellow rubber duck toy. It has a smooth glossy plastic body, round black bead eyes and a flat orange bill. The toy is partly hidden behind a ceramic mug on a kitchen table, with enough of its head and body visible to identify and box it.",
     "seed": 51201
   },
   {
     "id": "small-clutter",
     "hard_case": "small target in clutter",
-    "prompt": "A small yellow rubber duck among cluttered stationery and household objects on a desk, the duck remains a distinct visible object, realistic photograph",
+    "prompt": "Product photograph of one inanimate molded plastic bath toy shaped like a duck, the familiar yellow rubber duck toy. It has a smooth glossy plastic body, round black bead eyes and a flat orange bill. The toy is small but clearly visible among cluttered stationery and household objects on a desk.",
     "seed": 51202
   },
   {
     "id": "distant-target",
     "hard_case": "small distant target",
-    "prompt": "A tiny yellow rubber duck far away on a large tabletop, wide view with much empty table around it, realistic photograph",
+    "prompt": "Wide photograph of one inanimate molded plastic bath toy shaped like a duck, the familiar yellow rubber duck toy. It has a smooth glossy plastic body, round black bead eyes and a flat orange bill. The toy is tiny and far away on a large tabletop, with much empty table around it.",
     "seed": 51203
   },
   {
     "id": "unusual-viewpoint",
     "hard_case": "unusual viewpoint",
-    "prompt": "A recognisable yellow rubber duck photographed from a low rear three-quarter viewpoint, realistic close photograph",
+    "prompt": "Low rear three-quarter product photograph of one inanimate molded plastic bath toy shaped like a duck, the familiar yellow rubber duck toy. It has a smooth glossy plastic body, a molded tail, round black bead eyes and a flat orange bill visible in profile.",
     "seed": 51204
   },
   {
     "id": "duck-like-distractor",
     "hard_case": "duck-like distractor",
-    "prompt": "One yellow rubber duck beside a printed drawing of a duck and a smooth yellow lemon on a table, all three objects distinct, realistic photograph",
+    "prompt": "Product photograph of one inanimate molded plastic bath toy shaped like a duck, the familiar yellow rubber duck toy. It has a smooth glossy plastic body, round black bead eyes and a flat orange bill. Beside it on the table are a printed illustration of a real mallard bird and a smooth yellow lemon. Keep all three objects separate and distinct, with the toy duck clearly visible.",
     "seed": 51205
   }
 ]
