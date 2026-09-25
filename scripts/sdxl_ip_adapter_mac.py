@@ -27,7 +27,6 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--reference", type=Path, required=True)
     p.add_argument("--source-id", required=True)
-    p.add_argument("--rights-record", required=True)
     p.add_argument("--model-revision", required=True, help="Full Hugging Face commit SHA")
     p.add_argument("--adapter-revision", required=True, help="Full Hugging Face commit SHA")
     p.add_argument("--device", choices=("mps", "cpu"), default="mps")
@@ -37,7 +36,7 @@ def main():
     entries = json.loads(PROMPTS.read_text(encoding="utf-8"))
     assert len(entries) == 5 and len({e["seed"] for e in entries}) == 5
     assert a.reference.is_file(), "Reference file missing"
-    assert a.source_id.strip() and a.rights_record.strip()
+    assert a.source_id.strip()
     assert len(a.model_revision) == len(a.adapter_revision) == 40
     assert all(c in "0123456789abcdef" for c in a.model_revision + a.adapter_revision)
     assert not a.output_dir.exists(), "Use a fresh output directory"
@@ -76,7 +75,7 @@ def main():
         "adapter": ADAPTER, "adapter_revision": a.adapter_revision,
         "adapter_weight": WEIGHT, "adapter_weight_sha256": digest(Path(weight_path)),
         "reference_source_id": a.source_id, "reference_sha256": digest(a.reference),
-        "reference_rights_record": a.rights_record, "prompt_file_sha256": digest(PROMPTS),
+        "prompt_file_sha256": digest(PROMPTS),
         "device_requested": a.device, "device_used": str(pipe.device),
         "settings": {"width": 1024, "height": 1024, "steps": 30,
                      "guidance_scale": 7.0, "ip_adapter_scale": 0.6,
