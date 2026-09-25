@@ -44,6 +44,8 @@ For GPU, W&B and training dependencies, continue with [first-time setup](docs/se
 
 For the Week 1 generator feasibility spike on an Apple Silicon Mac, follow [the LlamaGen setup](docs/llamagen-mac.md). The separate stage-two 512 px follow-up is documented in [the LlamaGen 512 px Mac trial guide](docs/llamagen-512-mac.md).
 
+The unresolved LlamaGen evidence is recorded in [the audit](experiments/llamagen-512-feasibility/audit.md). A separate, unrun [SDXL IP-Adapter Mac feasibility trial](docs/sdxl-ip-adapter-mac.md) has setup and run instructions.
+
 ## Documentation
 
 - [Start by task](docs/index.md)
