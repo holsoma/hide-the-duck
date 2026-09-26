@@ -43,7 +43,7 @@ If a run fails after creating its output directory, preserve that directory and 
 
 The `ip_adapter_image` conditions on the entire photo. A black backdrop and reflection can therefore recur in all candidates. Prepare a separate reference that tightly frames the rubber-duck toy, excludes its reflection, and uses a plain, non-reflective background. A transparent PNG is not required. This runner converts the supplied reference to RGB, so do not rely on transparency to remove the background; flatten any transparent image onto a neutral background before use. Keep the original reference and record the new file's source ID and hash through the manifest.
 
-For one controlled follow-up, use the same five prompts and seeds with the cleaned reference and a lower image-conditioning scale. Diffusers documents that reducing IP-Adapter scale allows text to influence the result more. This is a new exploratory run, not a replacement for the first batch:
+For one exploratory follow-up, use the same five prompts and seeds with the cleaned reference and a lower image-conditioning scale. Diffusers documents that reducing IP-Adapter scale allows text to influence the result more. Changing both the reference and scale together will not isolate which change helped. This is a new run, not a replacement for the first batch:
 
 ```bash
 export DUCK_REFERENCE='data/train/<cleaned-permitted-rubber-duck-reference>.jpg'
