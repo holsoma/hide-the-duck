@@ -68,7 +68,6 @@ def main():
                          revision=a.adapter_revision)
     pipe.set_ip_adapter_scale(0.6)
     pipe.to(a.device)
-    pipe.enable_attention_slicing()
     a.output_dir.mkdir(parents=True)
     manifest = {
         "status": "running", "model": MODEL, "model_revision": a.model_revision,
