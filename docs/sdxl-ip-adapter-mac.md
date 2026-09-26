@@ -38,3 +38,17 @@ python scripts/sdxl_ip_adapter_mac.py --reference "$DUCK_REFERENCE" --source-id 
 Raw PNGs and `manifest.json` are under `outputs/generator/sdxl-ip-adapter-feasibility/`, which Git ignores. The manifest records source ID and SHA-256, prompt-file SHA-256, exact model and adapter commits, adapter weight SHA-256, seeds, settings, file hashes, sizes, timings, actual device and software versions. Paths to the private reference and home directory are omitted. Check that the model snapshot and image encoder loaded at the recorded adapter revision on the Mac. Confirm five 1024 × 1024 PNGs and two independent reviews. Keep raw files out of Git. Do not treat a `generated_unreviewed` manifest as an acceptance decision.
 
 If a run fails after creating its output directory, preserve that directory and its partial manifest. Retry with `--output-dir outputs/generator/sdxl-ip-adapter-feasibility-retry1` (or another unused name). Do not delete or overwrite failed-run evidence. A code change or new output directory means the retry is a distinct run.
+
+## If the reference scene dominates
+
+The `ip_adapter_image` conditions on the entire photo. A black backdrop and reflection can therefore recur in all candidates. Prepare a separate reference that tightly frames the rubber-duck toy, excludes its reflection, and uses a plain, non-reflective background. A transparent PNG is not required. This runner converts the supplied reference to RGB, so do not rely on transparency to remove the background; flatten any transparent image onto a neutral background before use. Keep the original reference and record the new file's source ID and hash through the manifest.
+
+For one controlled follow-up, use the same five prompts and seeds with the cleaned reference and a lower image-conditioning scale. Diffusers documents that reducing IP-Adapter scale allows text to influence the result more. This is a new exploratory run, not a replacement for the first batch:
+
+```bash
+export DUCK_REFERENCE='data/train/<cleaned-permitted-rubber-duck-reference>.jpg'
+export DUCK_SOURCE_ID='<stable-source-id-for-cleaned-reference>'
+python scripts/sdxl_ip_adapter_mac.py --reference "$DUCK_REFERENCE" --source-id "$DUCK_SOURCE_ID" --model-revision "$SDXL_REVISION" --adapter-revision "$ADAPTER_REVISION" --device mps --ip-adapter-scale 0.35 --output-dir outputs/generator/sdxl-ip-adapter-feasibility-clean-reference --run
+```
+
+Check whether the named surroundings and hard cases appear. If the toy identity disappears, record the failure instead of tuning against test data. Revise prompts only as a separately recorded follow-up. No model fine-tuning is needed for this diagnostic.

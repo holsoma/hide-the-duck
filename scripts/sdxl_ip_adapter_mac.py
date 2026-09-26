@@ -30,6 +30,8 @@ def main():
     p.add_argument("--model-revision", required=True, help="Full Hugging Face commit SHA")
     p.add_argument("--adapter-revision", required=True, help="Full Hugging Face commit SHA")
     p.add_argument("--device", choices=("mps", "cpu"), default="mps")
+    p.add_argument("--ip-adapter-scale", type=float, default=0.6,
+                   help="Image-prompt influence from 0.0 to 1.0 (default: 0.6)")
     p.add_argument("--output-dir", type=Path, default=Path("outputs/generator/sdxl-ip-adapter-feasibility"))
     p.add_argument("--run", action="store_true", help="Permit model download and generation")
     a = p.parse_args()
@@ -39,6 +41,8 @@ def main():
     assert a.source_id.strip()
     assert len(a.model_revision) == len(a.adapter_revision) == 40
     assert all(c in "0123456789abcdef" for c in a.model_revision + a.adapter_revision)
+    if not 0.0 <= a.ip_adapter_scale <= 1.0:
+        p.error("--ip-adapter-scale must be between 0.0 and 1.0")
     assert not a.output_dir.exists(), "Use a fresh output directory"
     if not a.run:
         print("Configuration valid. No models loaded or downloaded.")
@@ -66,7 +70,7 @@ def main():
     )
     pipe.load_ip_adapter(ADAPTER, subfolder="sdxl_models", weight_name=WEIGHT,
                          revision=a.adapter_revision)
-    pipe.set_ip_adapter_scale(0.6)
+    pipe.set_ip_adapter_scale(a.ip_adapter_scale)
     pipe.to(a.device)
     a.output_dir.mkdir(parents=True)
     manifest = {
@@ -77,7 +81,7 @@ def main():
         "prompt_file_sha256": digest(PROMPTS),
         "device_requested": a.device, "device_used": str(pipe.device),
         "settings": {"width": 1024, "height": 1024, "steps": 30,
-                     "guidance_scale": 7.0, "ip_adapter_scale": 0.6,
+                     "guidance_scale": 7.0, "ip_adapter_scale": a.ip_adapter_scale,
                      "dtype": str(dtype), "batch_size": 1},
         "python": platform.python_version(), "platform": platform.platform(),
         "versions": {x: importlib.metadata.version(x) for x in
