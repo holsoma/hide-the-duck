@@ -41,13 +41,26 @@ not guarantee accuracy. Reserve separate real test scenes during collection.
    Add real photographs, draw one visible-extent box per duck and explicitly mark
    genuine negatives. Include unobscured, partially occluded and heavily occluded
    identifiable targets, clutter, small targets and different viewpoints.
-4. Enter an annotator name, visibility condition and capture group. A burst,
-   repeated background setup and its clear/occluded pairs share one group.
-5. Assign complete groups to training, validation or held-out test. Check visual
-   near-duplicates manually. File checksums detect identical copies, not similar
-   photographs or the same scene shot again.
-6. Save the project JSON and retain the original photographs, then download the
+4. Enter the shared annotator name once and set each image's visibility condition.
+   Editing **Annotator for all loaded images** applies the name to all loaded
+   photographs and future imports; the browser remembers it after a reload or
+   new batch. Restored per-image names remain until you edit this shared field.
+5. Each import of one or more files receives one automatic capture group. Choose
+   an existing **Import capture group** when adding later photographs from the
+   same scene.
+   For an import containing different scenes, tick related photographs in the
+   queue and choose **New group for selected**. Use **Assign selected to existing
+   group** or an image's **Capture group** dropdown to join related photographs.
+   A burst, repeated background setup and its clear/occluded pairs share one
+   group. Automatic IDs do not identify scenes for you.
+6. Assign complete groups to training, validation or held-out test using
+   **Dataset split**. The choice applies immediately to every loaded group member.
+   Older blank groups receive IDs by existing split without changing split choices.
+   Check visual near-duplicates manually. File checksums detect identical copies,
+   not similar photographs or the same scene shot again.
+7. Save the project JSON and retain the original photographs, then download the
    **YOLO ZIP**. The ZIP contains finished annotations with review still pending.
+   Original image bytes are preserved.
 
 Record contributor, capture date, scene, device and collection provenance in your
 collection register. The annotation tool's notes do not replace that register.

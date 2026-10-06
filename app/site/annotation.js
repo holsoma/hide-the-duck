@@ -4,11 +4,50 @@
   const $ = id => document.getElementById(id);
   const core = window.DuckAnnotation;
   const records = [];
+  const selectedImages = new Set();
   const coordinates = ["batch-x1", "batch-y1", "batch-x2", "batch-y2"].map($);
   let database = null, activeId = null, selectedBox = -1, photoUrl = null;
   let drawing = false, pointer = null, coordinateDraft = false, importing = false, saving = Promise.resolve(), saveCount = 0, storageFailed = false;
+  let sharedAnnotator = "";
+  try { sharedAnnotator = localStorage.getItem("hide-duck-annotator") || ""; } catch { /* Optional name memory. */ }
+  $("batch-annotator").value = sharedAnnotator;
   function current() { return records.find(record => record.id === activeId); }
   function message(text) { $("batch-message").textContent = text; }
+  function rememberAnnotator() {
+    try { localStorage.setItem("hide-duck-annotator", sharedAnnotator); } catch { /* Optional name memory. */ }
+  }
+  function syncSharedAnnotator() {
+    const names = [...new Set(records.map(record => record.annotator).filter(Boolean))];
+    if (names.length === 1) { sharedAnnotator = names[0]; $("batch-annotator").value = sharedAnnotator; rememberAnnotator(); }
+  }
+  function groupName(id) { return id.startsWith("capture-") ? `Group ${id.slice(-8)}` : id; }
+  function refreshGroups() {
+    const groups = [...new Set(records.map(record => record.captureGroup.trim()).filter(Boolean))];
+    const splitNames = { train: "Training", val: "Validation", test: "Test", unassigned: "Not assigned" };
+    ["batch-group", "batch-import-group", "batch-selected-group"].forEach(id => {
+      const select = $(id), previous = select.value; select.replaceChildren();
+      if (id !== "batch-group") select.append(new Option(id === "batch-import-group" ? "New automatic group" : "Choose an existing group", ""));
+      groups.forEach(group => {
+        const members = records.filter(record => record.captureGroup.trim() === group);
+        const assigned = members.find(record => record.split !== "unassigned")?.split || "unassigned";
+        const option = new Option(`${groupName(group)} · ${members.length} photos · ${splitNames[assigned]}`, group);
+        option.title = group; select.append(option);
+      });
+      if (id === "batch-group") select.value = current()?.captureGroup.trim() || "";
+      else if ([...select.options].some(option => option.value === previous)) select.value = previous;
+    });
+  }
+  function refreshSelection() {
+    const count = selectedImages.size;
+    $("batch-selection-count").textContent = count ? `${count} photographs selected` : "No photographs selected";
+    $("batch-select-all").disabled = importing || !records.length;
+    $("batch-select-none").disabled = importing || !count;
+    $("batch-new-group").disabled = importing || !count;
+    $("batch-selected-group").disabled = importing || !count;
+    $("batch-assign-group").disabled = importing || !count || !$("batch-selected-group").value;
+    $("batch-import-group").disabled = importing;
+    $("batch-annotator").disabled = importing;
+  }
   function requestValue(request) {
     return new Promise((resolve, reject) => { request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });
   }
@@ -43,6 +82,8 @@
     $("batch-export").disabled = importing || !completed;
     $("batch-backup").disabled = importing || !records.length;
     $("batch-clear").disabled = importing || !records.length;
+    $("batch-fields").disabled = importing || !current();
+    $("batch-add-box").disabled = importing || !current();
     const index = records.findIndex(record => record.id === activeId);
     $("batch-previous").disabled = importing || index <= 0;
     $("batch-next").disabled = importing || index < 0 || index >= records.length - 1;
@@ -50,15 +91,21 @@
     queue.replaceChildren(); select.replaceChildren(); select.disabled = !records.length || importing;
     records.forEach((record, index) => {
       const item = document.createElement("li"), button = document.createElement("button");
+      const checkbox = document.createElement("input"); checkbox.type = "checkbox"; checkbox.className = "batch-photo-check";
+      checkbox.checked = selectedImages.has(record.id); checkbox.disabled = importing;
+      checkbox.setAttribute("aria-label", `Select photograph ${index + 1}: ${record.originalName}`);
+      checkbox.addEventListener("change", () => { if (checkbox.checked) selectedImages.add(record.id); else selectedImages.delete(record.id); refreshSelection(); });
       button.type = "button"; button.textContent = `${index + 1}. ${record.originalName}`;
+      button.disabled = importing;
       button.setAttribute("aria-current", String(record.id === activeId));
-      const status = document.createElement("span"); status.textContent = `${record.annotationStatus} / ${record.boxes.length} boxes`;
-      button.append(status); button.addEventListener("click", () => selectImage(record.id)); item.append(button); queue.append(item);
+      const status = document.createElement("span"); status.textContent = `${record.annotationStatus} / ${record.boxes.length} boxes / ${record.split} / ${groupName(record.captureGroup)}`;
+      button.append(status); button.addEventListener("click", () => selectImage(record.id)); item.append(checkbox, button); queue.append(item);
       const option = document.createElement("option"); option.value = record.id;
       option.textContent = `${index + 1}/${records.length} · ${record.originalName} · ${record.annotationStatus}`; select.append(option);
     });
     if (!records.length) { const option = document.createElement("option"); option.textContent = "No images"; select.append(option); }
     else select.value = activeId;
+    refreshGroups(); refreshSelection();
   }
   function fitImage() {
     const record = current(); if (!record) return;
@@ -117,14 +164,15 @@
     const record = current();
     if (photoUrl) URL.revokeObjectURL(photoUrl);
     photoUrl = null; $("batch-frame").hidden = !record; $("batch-image-empty").hidden = Boolean(record);
-    $("batch-fields").disabled = !record; $("batch-add-box").disabled = !record;
+    $("batch-fields").disabled = importing || !record; $("batch-add-box").disabled = importing || !record;
     if (record) {
       photoUrl = URL.createObjectURL(record.blob); $("batch-image").src = photoUrl;
       $("batch-image").alt = `Annotation photograph: ${record.originalName}`;
       $("batch-image-name").textContent = record.originalName;
       $("batch-image-dimensions").textContent = `${record.width} × ${record.height}`;
-      $("batch-group").value = record.captureGroup; $("batch-split").value = record.split;
-      $("batch-condition").value = record.condition; $("batch-annotator").value = record.annotator;
+      $("batch-split").value = record.split;
+      $("batch-condition").value = record.condition;
+      $("batch-current-annotator").textContent = record.annotator ? `Annotator: ${record.annotator}` : "Annotator not set. Enter a name above the workspace.";
       $("batch-notes").value = record.notes;
       document.querySelectorAll(".batch-tags input").forEach(input => { input.checked = record.tags.includes(input.value); });
       fitImage(); renderBoxes();
@@ -133,7 +181,8 @@
       $("batch-image").removeAttribute("src"); $("batch-layer").replaceChildren();
       $("batch-image-name").textContent = "No image selected"; $("batch-image-dimensions").textContent = "";
       $("batch-delete-box").disabled = true;
-      ["batch-group", "batch-annotator", "batch-notes"].forEach(id => { $(id).value = ""; });
+      $("batch-notes").value = "";
+      $("batch-current-annotator").textContent = "Annotator not set";
       $("batch-split").value = "unassigned"; $("batch-condition").value = "unassigned";
       $("batch-box-select").replaceChildren(new Option("No boxes"));
       coordinates.forEach(input => { input.value = ""; });
@@ -151,6 +200,7 @@
   $("batch-upload").addEventListener("change", async event => {
     const files = [...event.target.files]; event.target.value = "";
     if (!files.length || importing) return;
+    const importGroup = $("batch-import-group").value || core.makeCaptureGroupId(records);
     importing = true; $("batch-upload").disabled = true; $("batch-restore").disabled = true; refreshQueue();
     let added = 0, duplicates = 0, totalBytes = records.reduce((total, record) => total + record.blob.size, 0);
     const skipped = [];
@@ -166,14 +216,15 @@
         if (records.length >= 200 || totalBytes + file.size > 250 * 1024 * 1024) { skipped.push(`${file.name}: workspace limit reached`); continue; }
         try {
           const size = await decodeFile(file);
+          const importSplit = records.find(record => record.captureGroup.trim() === importGroup && record.split !== "unassigned")?.split || "unassigned";
           const record = { id, originalName: file.name, mime: file.type, ...size, boxes: [],
-            annotationStatus: "unlabelled", captureGroup: "", split: "unassigned", condition: "unassigned",
-            tags: [], annotator: "", notes: "", blob: file };
+            annotationStatus: "unlabelled", captureGroup: importGroup, split: importSplit, condition: "unassigned",
+            tags: [], annotator: sharedAnnotator, notes: "", blob: file };
           records.push(record); totalBytes += file.size; added++; await persist([record]);
         } catch (error) { skipped.push(`${file.name}: ${error.message}`); }
       }
       if (!activeId && records.length) selectImage(records[0].id);
-      message(`Added ${added} photographs. ${duplicates} exact duplicates skipped.${skipped.length ? ` ${skipped.length} files skipped: ${skipped.slice(0, 3).join("; ")}.` : ""}${storageFailed ? " Saving failed: download a backup before closing this tab." : ""}`);
+      message(`Added ${added} photographs${added ? ` to ${groupName(importGroup)}` : ""}. ${duplicates} exact duplicates skipped.${skipped.length ? ` ${skipped.length} files skipped: ${skipped.slice(0, 3).join("; ")}.` : ""}${storageFailed ? " Saving failed: download a backup before closing this tab." : ""}`);
     } catch (error) { message(error.message); }
     finally { importing = false; $("batch-upload").disabled = false; $("batch-restore").disabled = false; refreshQueue(); }
   });
@@ -242,21 +293,44 @@
     record.boxes.splice(selectedBox, 1); record.annotationStatus = "unlabelled";
     persist([record]); renderBoxes(); updateStatus(); message("Selected box deleted. Check the remaining objects before finishing.");
   });
-  $("batch-group").addEventListener("input", () => {
+  $("batch-group").addEventListener("change", () => {
     const record = current(); if (!record) return;
-    record.captureGroup = $("batch-group").value.trim();
-    const existing = records.find(other => other !== record && record.captureGroup && other.captureGroup === record.captureGroup && other.split !== "unassigned");
-    record.split = existing?.split || "unassigned";
-    $("batch-split").value = record.split; persist([record]);
+    try {
+      persist(core.setCaptureGroup(records, record, $("batch-group").value));
+      $("batch-split").value = record.split; refreshQueue();
+      message(`Photograph assigned to ${groupName(record.captureGroup)}. It shares this group's dataset split.`);
+    } catch (error) { refreshGroups(); message(error.message); }
   });
   $("batch-split").addEventListener("change", () => {
     const record = current(); if (!record) return;
-    if (!record.captureGroup && $("batch-split").value !== "unassigned") { $("batch-split").value = record.split; message("Enter a capture group before assigning a split. Related photographs must stay together."); return; }
-    const changed = record.captureGroup ? records.filter(other => other.captureGroup === record.captureGroup) : [record];
-    changed.forEach(other => { other.split = $("batch-split").value; }); persist(changed);
-    message(`Split applied to ${changed.length} loaded photographs in this capture group. Check near-duplicates and collection coverage separately.`);
+    try {
+      persist(core.setGroupSplit(records, record, $("batch-split").value)); refreshQueue();
+      const count = records.filter(other => other.captureGroup.trim() === record.captureGroup.trim()).length;
+      message(`Split applied to ${count} photographs in ${groupName(record.captureGroup)}. Related photographs stay together.`);
+    } catch (error) { $("batch-split").value = record.split; message(error.message); }
   });
-  ["batch-condition", "batch-annotator", "batch-notes"].forEach(id => $(id).addEventListener(id === "batch-condition" ? "change" : "input", () => {
+  $("batch-annotator").addEventListener("input", () => {
+    sharedAnnotator = $("batch-annotator").value;
+    persist(core.setAnnotator(records, sharedAnnotator));
+    rememberAnnotator();
+    $("batch-current-annotator").textContent = sharedAnnotator ? `Annotator: ${sharedAnnotator}` : "Annotator not set. Enter a name above the workspace.";
+  });
+  $("batch-selected-group").addEventListener("change", refreshSelection);
+  $("batch-select-all").addEventListener("click", () => { records.forEach(record => selectedImages.add(record.id)); refreshQueue(); });
+  $("batch-select-none").addEventListener("click", () => { selectedImages.clear(); refreshQueue(); });
+  function groupSelected(group) {
+    if (!selectedImages.size || importing) return;
+    if (coordinateDraft && !applyCoordinates()) return;
+    try {
+      const selected = records.filter(record => selectedImages.has(record.id));
+      persist(core.assignCaptureGroup(records, selected, group));
+      $("batch-split").value = current()?.split || "unassigned"; refreshQueue();
+      message(`${selected.length} selected photographs assigned to ${groupName(group)}. Choose a photograph in this group to set its dataset split.`);
+    } catch (error) { message(error.message); }
+  }
+  $("batch-new-group").addEventListener("click", () => groupSelected(core.makeCaptureGroupId(records)));
+  $("batch-assign-group").addEventListener("click", () => { if ($("batch-selected-group").value) groupSelected($("batch-selected-group").value); });
+  ["batch-condition", "batch-notes"].forEach(id => $(id).addEventListener(id === "batch-condition" ? "change" : "input", () => {
     const record = current(); if (!record) return;
     const key = { "batch-condition": "condition", "batch-annotator": "annotator", "batch-notes": "notes" }[id];
     if (key === "condition" && $(id).value === "no-duck" && record.boxes.length) {
@@ -307,7 +381,7 @@
         const transaction = database.transaction("images", "readwrite"), done = transactionDone(transaction);
         transaction.objectStore("images").clear(); await done;
       }
-      stopDrawing(); coordinateDraft = false; records.length = 0; selectImage(null);
+      stopDrawing(); coordinateDraft = false; records.length = 0; selectedImages.clear(); selectImage(null);
       try { localStorage.removeItem("hide-duck-active-image"); } catch { /* Optional. */ }
       message("Workspace cleared. Add photographs to start a new batch.");
     } catch { message("The stored workspace could not be cleared. Your current photographs and labels remain available."); }
@@ -325,7 +399,9 @@
       const combined = records.map(record => restored.find(image => image.id === record.id) || record); core.checkGroups(combined);
       stopDrawing(); coordinateDraft = false;
       const changed = restored.map(record => { const existing = records.find(image => image.id === record.id); Object.assign(existing, record); return existing; });
-      await persist(changed); selectImage(activeId || records[0]?.id); message(`Restored ${changed.length} annotations by matching image checksums. Independent review remains pending.`);
+      const migrated = core.ensureCaptureGroups(records);
+      syncSharedAnnotator();
+      await persist([...new Set([...changed, ...migrated])]); selectImage(activeId || records[0]?.id); message(`Restored ${changed.length} annotations by matching image checksums. Independent review remains pending.`);
     } catch (error) { message(`Could not restore: ${error.message}`); }
   });
   $("batch-export").addEventListener("click", async () => {
@@ -356,6 +432,8 @@
         core.validateProject(core.project(stored));
         if (stored.some(record => !(record.blob instanceof Blob))) throw new Error("Stored photographs are unavailable.");
         records.push(...stored);
+        const migrated = core.ensureCaptureGroups(records); if (migrated.length) await persist(migrated);
+        syncSharedAnnotator();
         let previous = null; try { previous = localStorage.getItem("hide-duck-active-image"); } catch { /* Optional. */ }
         selectImage(records.some(record => record.id === previous) ? previous : records[0].id);
         message(`Restored ${records.length} photographs and their annotations from this browser. Save a project JSON backup before clearing browser data.`);

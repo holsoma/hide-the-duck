@@ -40,6 +40,22 @@ Drafts and excluded images never become empty negative labels. Every exported
 record has pending independent review. No shared or cloud annotation service is
 implemented. See the [data guide](../docs/data-guide.md#browser-batch-annotation).
 
+Each import of one or more files receives one unique, stable capture-group ID by
+default. Choose an existing **Import capture group** for later photographs from
+the same scene. Queue checkboxes, **Select all**, **Clear selection**,
+**New group for selected**
+and **Assign selected to existing group** let you regroup loaded photographs
+without typing IDs. An image's **Capture group** dropdown can join it to an
+existing group. **Dataset split** applies immediately to every loaded member
+of the current group. Automatic IDs do not identify scenes: bursts, repeated
+setups and clear/occluded pairs must be joined. Older blank groups receive IDs
+by existing split, preserving previous split choices.
+
+The shared **Annotator for all loaded images** field applies edits to all loaded
+photographs and future imports. Its name is remembered after reloads and new
+batches. Restoring a project preserves its saved per-image annotator names until
+you edit the shared field. Independent review remains pending.
+
 Image files remain byte-for-byte originals. The workspace supports at most 200
 images / 250 MB, with 16 MB and 24 million pixels per image. Save project backups
 and retain the originals; browser storage can be cleared. Localhost and Pages

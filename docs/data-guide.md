@@ -43,20 +43,39 @@ with a 16 MB and 24 million pixel limit per image. No photograph or annotation i
 uploaded to the website. Browser storage is not shared with teammates and may be
 cleared by the browser.
 
-1. Add photographs and use the queue or Previous/Next controls to select an image.
-2. Draw one visible-extent box per physical duck. Select a box to edit or delete it.
+1. Enter a name in **Annotator for all loaded images**. Editing this field applies
+   the name to every loaded photograph and future imports. The browser remembers
+   it after a reload or a new batch. Restoring a project keeps its saved per-image
+   annotator names until you edit this shared field.
+2. Leave **Import capture group** on **New automatic group** to give each import
+   one unique, stable group ID. For later photographs of the same scene, choose
+   its existing group before adding the files. Use the queue or Previous/Next
+   controls to open an image.
+3. If an import contains several scenes, tick the photographs that belong
+   together and choose **New group for selected**. Use **Select all** or
+   **Clear selection** to change the ticked set. **Assign selected to existing
+   group** joins selected photographs to a group already in the workspace.
+   The current image's **Capture group** dropdown can also move that image to
+   an existing group. Group IDs are generated for you; no ID typing is required.
+4. Draw one visible-extent box per physical duck. Select a box to edit or delete it.
    After editing pixel coordinates, choose **Apply coordinates** and check the box.
-3. Record the capture group, condition, optional extra tags, annotator and notes.
-4. Choose **Mark labelled** only after checking all ducks. For a genuine negative,
+5. Record the condition, optional extra tags and notes. Choose **Mark labelled**
+   only after checking all ducks. For a genuine negative,
    choose **Mark no duck** with no boxes. Exclude unresolved or unsuitable images.
-5. Assign whole capture groups to a split. Changing a group's split applies to all
-   loaded members. Exact duplicate files are skipped, but near-duplicates still
-   require a separate check.
-6. Download **Save project JSON** regularly. To move work between browsers, add
+6. Choose the **Dataset split** for the current group. It takes effect immediately
+   and applies to every loaded member of that group. Exact duplicate files are
+   skipped, but near-duplicates still require a separate check.
+7. Download **Save project JSON** regularly. To move work between browsers, add
    the same original photographs first, then restore this JSON. Matching uses
    image SHA-256, not filenames. A backup includes labels and metadata, not images.
-7. Download **YOLO ZIP** for finished positives and explicit negatives. Unfinished
+8. Download **YOLO ZIP** for finished positives and explicit negatives. Unfinished
    and excluded images are omitted. Independent review remains pending.
+
+Automatic IDs do not detect scenes. A burst, repeated background setup and its
+clear/occluded pairs must share one group, including across separate imports.
+Separate unrelated scenes before allocating groups to different splits. Older
+projects with blank groups receive generated IDs grouped by their existing split;
+their previous split choices are preserved. Check these groups before training.
 
 Localhost and GitHub Pages have separate browser storage. Transfer work using the
 project JSON and original images. The tool does not implement shared queues,

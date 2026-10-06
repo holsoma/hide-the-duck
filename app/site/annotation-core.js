@@ -73,6 +73,73 @@
       groups.set(record.captureGroup.trim(), record.split);
     });
   }
+  function makeCaptureGroupId(records = []) {
+    const token = typeof globalThis.crypto?.randomUUID === "function" ? globalThis.crypto.randomUUID()
+      : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+    const base = `capture-${token}`, existing = new Set(records.map(record => record.captureGroup.trim()));
+    let id = base, suffix = 2;
+    while (existing.has(id)) id = `${base}-${suffix++}`;
+    return id;
+  }
+  function assignMissingCaptureGroup(records, groupId) {
+    const group = groupId.trim();
+    if (!group) throw new Error("Choose a capture group before grouping photographs.");
+    const changed = records.filter(record => !record.captureGroup.trim()), selected = new Set(changed);
+    checkGroups(records.map(record => selected.has(record) ? { ...record, captureGroup: group } : record));
+    changed.forEach(record => { record.captureGroup = group; });
+    return changed;
+  }
+  function ensureCaptureGroups(records) {
+    const groups = new Map(), proposed = records.map(record => ({ ...record }));
+    proposed.forEach(record => {
+      if (record.captureGroup.trim()) return;
+      if (!groups.has(record.split)) groups.set(record.split, makeCaptureGroupId(proposed));
+      record.captureGroup = groups.get(record.split);
+    });
+    checkGroups(proposed);
+    const changed = [];
+    records.forEach((record, index) => {
+      if (record.captureGroup === proposed[index].captureGroup) return;
+      record.captureGroup = proposed[index].captureGroup; changed.push(record);
+    });
+    return changed;
+  }
+  function assignCaptureGroup(records, selectedRecords, groupId) {
+    if (selectedRecords.some(record => !records.includes(record))) throw new Error("Only loaded photographs can be grouped.");
+    const group = groupId.trim();
+    if (!group) throw new Error("Choose a capture group before grouping photographs.");
+    if (!selectedRecords.length) return [];
+    const selected = new Set(selectedRecords);
+    const existing = records.filter(record => record.captureGroup.trim() === group);
+    const assigned = new Set(existing.filter(record => record.split !== "unassigned").map(record => record.split));
+    if (assigned.size > 1) throw new Error(`Capture group “${group}” is assigned to more than one split.`);
+    const selectedSplits = new Set(selectedRecords.filter(record => record.split !== "unassigned").map(record => record.split));
+    const split = assigned.size ? assigned.values().next().value
+      : selectedSplits.size === 1 ? selectedSplits.values().next().value : "unassigned";
+    const members = new Set([...selected, ...existing]);
+    checkGroups(records.map(record => members.has(record) ? { ...record, captureGroup: group, split } : record));
+    const changed = records.filter(record => members.has(record) && (record.captureGroup !== group || record.split !== split));
+    changed.forEach(record => { record.captureGroup = group; record.split = split; });
+    return changed;
+  }
+  function setCaptureGroup(records, record, groupId) {
+    return assignCaptureGroup(records, [record], groupId.trim() || makeCaptureGroupId(records));
+  }
+  function setGroupSplit(records, record, split) {
+    if (!records.includes(record)) throw new Error("Select a loaded photograph before assigning a split.");
+    if (!splits.includes(split)) throw new Error("Choose a valid dataset split.");
+    const changed = new Set(ensureCaptureGroups(records)), group = record.captureGroup.trim();
+    records.forEach(other => {
+      if (other.captureGroup.trim() !== group || other.split === split) return;
+      other.split = split; changed.add(other);
+    });
+    return records.filter(other => changed.has(other));
+  }
+  function setAnnotator(records, name) {
+    const changed = records.filter(record => record.annotator !== name);
+    changed.forEach(record => { record.annotator = name; });
+    return changed;
+  }
   function prepareExport(records) {
     checkGroups(records);
     const completed = records.filter(record => ["labelled", "negative"].includes(record.annotationStatus));
@@ -145,5 +212,7 @@
     view.setUint32(12, centralSize, true); view.setUint32(16, offset, true);
     return [...local, ...central, end];
   }
-  return { validBox, yoloLine, imageMetadata, project, validateProject, checkGroups, prepareExport, zipParts, crc32 };
+  return { validBox, yoloLine, imageMetadata, project, validateProject, checkGroups, makeCaptureGroupId,
+    assignMissingCaptureGroup, ensureCaptureGroups, assignCaptureGroup, setCaptureGroup, setGroupSplit,
+    setAnnotator, prepareExport, zipParts, crc32 };
 });
