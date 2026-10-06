@@ -1,6 +1,6 @@
 [
   {"id":"partial-occlusion","seed":62001,"prompt":"A realistic photograph of one small yellow moulded plastic rubber duck bath toy, partly hidden behind a ceramic mug on a table; visible head and body, clear boxable outline."},
-  {"id":"small-clutter","seed":62002,"prompt":"A realistic photograph of one small yellow moulded plastic rubber duck bath toy among stationery and household clutter on a desk; distinct visible toy."},
+  {"id":"small-clutter","seed":62002,"prompt":"Use the yellow rubber duck toy in the reference image as the same subject. Replace the white background completely with a realistic cluttered student desk with notebooks, pens, a laptop, cables and a cup. Put exactly one small duck among the stationery, occupying less than one fifth of the picture width. Show a wide detailed desk scene, not a product photograph. Preserve the duck's yellow plastic body, orange bill and black eyes."},
   {"id":"distant-target","seed":62003,"prompt":"A wide realistic photograph of one tiny yellow moulded plastic rubber duck bath toy far away on a large tabletop; much surrounding scene visible."},
   {"id":"unusual-viewpoint","seed":62004,"prompt":"A realistic photograph of one yellow moulded plastic rubber duck bath toy from a low rear three-quarter viewpoint, with its orange bill visible in profile."},
   {"id":"duck-like-distractor","seed":62005,"prompt":"A realistic photograph of one yellow moulded plastic rubber duck bath toy beside a printed drawing of a live duck and a yellow lemon; three distinct objects."}
