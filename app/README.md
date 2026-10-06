@@ -30,6 +30,22 @@ YOLO label download. Uploaded files stay in the browser. Labels use class `0`
 draft, not a reviewed dataset annotation. Candidate filters, source-document views,
 research phases and light/dark themes work without frontend dependencies.
 
+The **Annotate** chapter adds a browser-only batch workspace: multi-file import,
+multiple duck boxes, coordinate editing, explicit negatives, exclusions, condition
+tags and capture-group split assignment. IndexedDB saves photographs and labels
+locally. Project JSON exports all metadata for restoration against the same source
+images; the YOLO ZIP includes only finished images and their matching label files.
+Drafts and excluded images never become empty negative labels. Every exported
+record has pending independent review. No shared or cloud annotation service is
+implemented. See the [data guide](../docs/data-guide.md#browser-batch-annotation).
+
+Image files remain byte-for-byte originals. The workspace supports at most 200
+images / 250 MB, with 16 MB and 24 million pixels per image. Save project backups
+and retain the originals; browser storage can be cleared. Localhost and Pages
+have separate storage, so transferring a project requires the original files and
+project JSON. A training YAML is generated only with group assignments and both
+training and validation images. The ZIP is uncompressed to avoid dependencies.
+
 The training gallery and condition coverage matrix use
 `app/site/assets/collection.json`. All initial slots and counts are explicitly
 pending. Add reviewed training examples and derive counts from the split manifest;
@@ -112,6 +128,7 @@ deliverables, separate from serving this page.
 ```powershell
 python -m pytest tests/test_site_server.py tests/test_site_export.py tests/test_experiment_evidence.py
 ruff check app tests
+node --test tests/annotation_core.test.cjs
 ```
 
 The tests verify that missing evidence is reported correctly, private report fields

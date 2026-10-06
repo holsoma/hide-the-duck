@@ -15,6 +15,9 @@ rubber-duck model measurements are reported yet.
 
 The [published project notebook](https://holsoma.github.io/hide-the-duck/) documents the goal,
 raw images, draft annotation, recorded detector output and generator galleries.
+Its [batch annotation workspace](https://holsoma.github.io/hide-the-duck/#annotate)
+supports multiple boxes per image, local browser storage, project backups and YOLO
+dataset export. Annotation completion still requires an independent review.
 See the [site README](app/README.md) to run it locally or publish a manual update. Follow the
 [current two-week completion plan](docs/completion-plan.md) for the three-day check-in and submission.
 

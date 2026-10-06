@@ -34,6 +34,74 @@ Annotate the visible rubber duck as one `duck` object.
 
 ## Annotation review
 
+### Browser batch annotation
+
+The [website annotation workspace](https://holsoma.github.io/hide-the-duck/#annotate)
+accepts multiple JPEG/PNG files and stores images and draft labels in the current
+browser using IndexedDB. It supports up to 200 images and 250 MB per workspace,
+with a 16 MB and 24 million pixel limit per image. No photograph or annotation is
+uploaded to the website. Browser storage is not shared with teammates and may be
+cleared by the browser.
+
+1. Add photographs and use the queue or Previous/Next controls to select an image.
+2. Draw one visible-extent box per physical duck. Select a box to edit or delete it.
+   After editing pixel coordinates, choose **Apply coordinates** and check the box.
+3. Record the capture group, condition, optional extra tags, annotator and notes.
+4. Choose **Mark labelled** only after checking all ducks. For a genuine negative,
+   choose **Mark no duck** with no boxes. Exclude unresolved or unsuitable images.
+5. Assign whole capture groups to a split. Changing a group's split applies to all
+   loaded members. Exact duplicate files are skipped, but near-duplicates still
+   require a separate check.
+6. Download **Save project JSON** regularly. To move work between browsers, add
+   the same original photographs first, then restore this JSON. Matching uses
+   image SHA-256, not filenames. A backup includes labels and metadata, not images.
+7. Download **YOLO ZIP** for finished positives and explicit negatives. Unfinished
+   and excluded images are omitted. Independent review remains pending.
+
+Localhost and GitHub Pages have separate browser storage. Transfer work using the
+project JSON and original images. The tool does not implement shared queues,
+reviewer sign-off, polygon segmentation or model-assisted labelling.
+
+### YOLO output format
+
+Use one matching `.txt` label file per image, with one row per duck:
+
+```text
+0 0.500000 0.500000 0.250000 0.400000
+```
+
+The five values are class ID, horizontal centre, vertical centre, width and
+height. Class `0` means `duck`. All four coordinates are normalised to 0–1.
+For a 1000 × 500 image, a pixel box `[375, 150, 625, 350]` produces that row.
+Multiple ducks produce multiple rows. The tool writes an empty file for an
+explicit negative; it never exports an unfinished image as a negative. See the
+[Ultralytics detection format](https://docs.ultralytics.com/datasets/detect/).
+
+```text
+images/train/duck_<image-id>.jpg
+labels/train/duck_<image-id>.txt
+images/val/duck_<image-id>.png
+labels/val/duck_<image-id>.txt
+annotations.json
+data.yaml
+```
+
+Exported filenames contain a checksum prefix, so duplicate original filenames do
+not overwrite labels. `annotations.json` preserves the full checksum, original
+name, image dimensions, pixel boxes, condition tags, capture group, split,
+annotator, notes and pending review status. Keep this metadata with the dataset;
+YOLO text files do not preserve collection or review information.
+
+The exporter creates `data.yaml` only when all exported images have a capture
+group and split, and both training and validation images exist. Set its `path`
+to the extracted dataset's absolute directory before training. Otherwise the ZIP
+contains `SPLITS_REQUIRED.txt` and unassigned files remain under `unassigned/`.
+The presence of a configuration does not prove independent review or split
+quality. Images retain original bytes, so use an image loader that honours JPEG
+orientation metadata when decoding them.
+
+### Independent review procedure
+
 1. Calibrate all annotators on the same 30 to 50 varied images.
 2. Discuss disagreements and add visual examples to the annotation tool instructions.
 3. A second person reviews every image for class, count, box tightness and missed objects.
