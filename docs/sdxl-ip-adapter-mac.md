@@ -52,3 +52,5 @@ python scripts/sdxl_ip_adapter_mac.py --reference "$DUCK_REFERENCE" --source-id 
 ```
 
 Check whether the named surroundings and hard cases appear. If the toy identity disappears, record the failure instead of tuning against test data. Revise prompts only as a separately recorded follow-up. No model fine-tuning is needed for this diagnostic.
+
+If the outputs show a duck but omit the requested scene, count the named hard case as absent in the review. Repeated prompt changes do not establish that text-to-image can place the toy reliably. The [Diffusers IP-Adapter guide](https://huggingface.co/docs/diffusers/using-diffusers/ip_adapter) also documents image-to-image, where `image` is a starting scene and `ip_adapter_image` is the separate toy reference. A later scene-conditioned or inpainting trial would need permitted **training-split** scenes, separate manifests, and its own decision rule. It must not replace or overwrite this text-to-image trial.

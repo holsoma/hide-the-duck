@@ -1,6 +1,8 @@
 # SDXL plus IP-Adapter feasibility
 
-Status: **not run**. No candidates, measurements or reviewer decisions exist. Nothing is approved for detector training.
+Status: **Mac run reported; evidence and independent review pending**. No candidate images or manifest from the Mac are available in this checkout. Nothing is approved for detector training.
+
+The user reports that the SDXL outputs depict valid rubber-duck toys but lack backgrounds and the requested additional scene elements. The user earlier reported that outputs resembled the dark, reflective reference photograph. These are qualitative user observations, not measured candidate counts or two-reviewer decisions. The run identity, reference hash, scale, candidate files and manifest have not been checked here. A toy on an empty background does not satisfy the named hard-case requirement, even when the toy itself is recognisable and boxable. Preserve the raw Mac output and record per-candidate reviews before applying the stop rule.
 
 Question: can one train-split rubber-duck reference image plus five fixed text prompts yield recognisable, plausible, boxable rubber-duck hard cases on an Apple Silicon Mac?
 
