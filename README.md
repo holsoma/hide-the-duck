@@ -1,5 +1,13 @@
 # Hide the Duck
 
+## FLUX.2 Klein Mac trial (this branch)
+
+For reference-image generation with FLUX.2 Klein 4B on Apple Silicon, use
+[the FLUX.2 Mac guide](docs/flux2-klein-mac.md). It has a separate `.venv-flux` environment,
+pinned 4-bit weights, low-memory editing mode, five scene instructions and a run manifest.
+SDXL remains available separately. This adds offline generation, not detector training
+or a live generation website. Existing project-wide status below still applies.
+
 Hide the Duck is a university Computer Vision and Deep Learning group project. It tests whether manually validated synthetic hard examples can improve a rubber-duck object detector on unseen real photographs. The assessed result is a controlled comparison between a real-only baseline and a fine-tuned detector, plus usable local and cloud inference deployments.
 
 The project covers bounding-box detection only. Segmentation, online generation and claims of guaranteed improvement are out of scope.

@@ -26,6 +26,7 @@ Use this page to find the next task. Project-wide status stays in the [README](.
 - Eight-week tasks and fallback actions: [weekly plan](weekly-plan.md)
 - Week 1 decisions and feasibility evidence: [Week 1 feasibility record](week1-feasibility.md)
 - Mac generator setup: [LlamaGen on Apple Silicon](llamagen-mac.md)
+- FLUX.2 reference-image generation on Mac: [Klein 4B with MLX](flux2-klein-mac.md)
 - Local interface, optimisation and cloud stages: [deployment](deployment.md)
 - Evidence supporting the project rationale: [related work](related-work.md)
 

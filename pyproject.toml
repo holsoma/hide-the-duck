@@ -21,10 +21,12 @@ dev = [
 tracking = ["wandb>=0.19,<1"]
 detection = ["ultralytics>=8.3,<9"]
 app = ["gradio>=5,<7"]
+flux-mac = ["mflux==0.21.0"]
 
 [project.scripts]
 hide-duck-config = "hide_duck.config:main"
 hide-duck-detector-smoke = "hide_duck.detection.smoke:main"
+hide-duck-flux2 = "hide_duck.generation.flux2_mac:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
