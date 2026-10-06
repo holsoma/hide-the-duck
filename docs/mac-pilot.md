@@ -130,6 +130,15 @@ See [W&B conventions](wandb.md) for details.
 
 ## Limits of this pilot
 
+If an earlier run printed `No module named 'faster_coco_eval'`, it skipped an
+optional COCO-format evaluation after computing the standard detector metrics.
+That warning does not discard the trained weights or native precision, recall
+and mAP. Check that the run's `run.json` has `status: complete`.
+
+The current baseline uses native detector validation and writes `validation.json`
+with the metrics. It does not request COCO prediction JSON export or require
+`faster-coco-eval`. Metric plots and W&B logging remain enabled when requested.
+
 The validation export has one recorded capture group and no heavily occluded
 examples. Automatic group IDs represent the groups assigned in the annotator;
 they do not prove that scenes are independent. Use this pilot to get the detector

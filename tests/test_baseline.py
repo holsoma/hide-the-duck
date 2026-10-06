@@ -135,6 +135,9 @@ def test_train_records_portable_arguments_hashes_and_excludes_test_split(tmp_pat
     assert run_data["names"] == {0: "duck"}
     assert all(Path(run_data[split]).is_absolute() for split in ("train", "val"))
     assert validation[1]["split"] == "val" and validation[1]["conf"] == 0.001
+    assert validation[1]["save_json"] is False and validation[1]["plots"] is True
+    assert report["validation"]["metric_backend"] == "ultralytics-native"
+    assert report["validation"]["coco_json_evaluation"] is False
     assert report["status"] == "complete" and report["test_split_used"] is False
     assert report["dataset_fingerprint"] == "dataset-sha256"
     assert len(report["starting_checkpoint_sha256"]) == 64
@@ -197,6 +200,8 @@ def test_validation_uses_only_val_and_refuses_generic_coco_head(tmp_path, fake_e
     )
     assert len(FakeYOLO.calls) == 1 and FakeYOLO.calls[0][0] == "val"
     assert FakeYOLO.calls[0][1]["split"] == "val"
+    assert FakeYOLO.calls[0][1]["save_json"] is False
+    assert report["validation"]["validation_arguments"]["save_json"] is False
     assert report["status"] == "complete"
 
     class GenericHead(FakeYOLO):

@@ -22,7 +22,8 @@ import yaml
 ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_CONFIG = ROOT / "configs" / "baseline.yaml"
 METRIC_NOTE = (
-    "AP uses a confidence sweep. Precision and recall use the library-selected operating "
+    "Metrics use Ultralytics' native detector evaluation. AP uses a confidence sweep. "
+    "Precision and recall use the library-selected operating "
     "point on validation data; they are not measured at the deployed confidence threshold. "
     "No held-out test split is supplied to training or routine validation."
 )
@@ -327,15 +328,19 @@ def _validate_model(
     )}
     results = model.val(
         data=str(data_yaml), split="val", project=str(run), name="validation",
-        exist_ok=False, plots=True, save_json=True, half=False, **selected,
+        # COCO JSON export also triggers an optional faster-coco-eval dependency.
+        # Our duck baseline uses native metrics and writes its own validation.json.
+        exist_ok=False, plots=True, save_json=False, half=False, **selected,
     )
     report = {
         "split": "val",
         "checkpoint": str(checkpoint),
         "checkpoint_sha256": _hash_file(checkpoint),
         "metrics": _metrics(results),
+        "metric_backend": "ultralytics-native",
+        "coco_json_evaluation": False,
         "metric_interpretation": METRIC_NOTE,
-        "validation_arguments": selected,
+        "validation_arguments": {**selected, "save_json": False},
         "completed_at": _utc_now(),
     }
     _write_json(run / "validation.json", report)
