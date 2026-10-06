@@ -1,0 +1,239 @@
+# Train and use the real-image baseline
+
+This is the working baseline path for Apple Silicon: annotate real photographs,
+import the website's YOLO ZIP, review labels, train YOLO11n and serve its saved
+duck checkpoint locally. Synthetic examples belong in the later comparison.
+No reviewed real dataset or measured duck baseline is supplied by this code.
+
+## Install on the Mac
+
+Use Python 3.11 in a virtual environment. From the repository root:
+
+```bash
+git fetch origin
+git switch feat/baseline-detector
+python3.11 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -e '.[baseline,dev]'
+python -c "import torch; print('MPS available:', torch.backends.mps.is_available())"
+python -m hide_duck.detection.baseline --help
+```
+
+The baseline extra pins the tested Ultralytics version. PyTorch remains hardware
+dependent; its exact version is recorded with each training run. `--device auto`
+selects CUDA, then Apple MPS, then CPU. Use `--device mps` on the Mac to require
+Apple GPU acceleration. If this reports unavailable hardware, check the active
+Python environment and the [official PyTorch installation guide](https://pytorch.org/get-started/locally/).
+
+## Collect and annotate
+
+Start with a reviewed pilot across independent scenes. The current planning
+target is 120 to 180 training/validation photographs, including roughly 30 to 50
+validation photographs. Training can start with fewer images; those numbers do
+not guarantee accuracy. Reserve separate real test scenes during collection.
+
+1. Agree the target: physical rubber ducks, including visible beaks and tails.
+   Exclude reflections, drawings, uncertain targets and other toy types until
+   the team agrees an expanded definition.
+2. Calibrate both annotators on 15 to 20 varied photographs before bulk work.
+3. Use the [batch annotation workspace](https://holsoma.github.io/hide-the-duck/#annotate).
+   Add real photographs, draw one visible-extent box per duck and explicitly mark
+   genuine negatives. Include unobscured, partially occluded and heavily occluded
+   identifiable targets, clutter, small targets and different viewpoints.
+4. Enter an annotator name, visibility condition and capture group. A burst,
+   repeated background setup and its clear/occluded pairs share one group.
+5. Assign complete groups to training, validation or held-out test. Check visual
+   near-duplicates manually. File checksums detect identical copies, not similar
+   photographs or the same scene shot again.
+6. Save the project JSON and retain the original photographs, then download the
+   **YOLO ZIP**. The ZIP contains finished annotations with review still pending.
+
+Record contributor, capture date, scene, device and collection provenance in your
+collection register. The annotation tool's notes do not replace that register.
+Use validation photographs in the demo. Keep test photographs out of generator
+inputs, prompt design, model selection and routine inference until final evaluation.
+
+## Import the export
+
+```bash
+python -m hide_duck.data.dataset prepare \
+  ~/Downloads/hide-the-duck-annotations.zip \
+  --output data/real-v1 --source-kind real
+```
+
+The command checks image decoding, image/label pairs, class IDs, normalised
+coordinates, annotation metadata, checksums and capture-group splits. It imports
+the dataset into a new directory and creates `data.yaml`,
+`dataset-manifest.json` and `reviews.csv`. It does not overwrite an existing
+dataset or approve labels. `--source-kind real` is your declaration that this
+batch consists of photographs; the code cannot prove photographic provenance.
+
+An extracted website export is also accepted as the input directory. Exports
+without complete group/split assignments need correction in the annotation
+workspace. Both training and validation must contain positive duck examples.
+Include reviewed negatives in each split where practical.
+
+For the first pilot, export only training/validation images and prepare the sealed
+test collection separately. Every image included in a prepared version must pass
+independent review before that version is used for training.
+
+For more than one website batch or contributor, pass all exports together:
+
+```bash
+python -m hide_duck.data.dataset prepare \
+  ~/Downloads/member-one.zip ~/Downloads/member-two.zip \
+  --output data/real-v1 --source-kind real
+```
+
+The importer checks the combined set. It rejects duplicate images and conflicting
+capture-group splits across exports. Give shared scenes the same capture-group
+ID and use distinct group names for independent sessions.
+
+## Review the labels
+
+Open `data/real-v1/reviews.csv`. A second person checks every photograph against
+its boxes, including missed small ducks and empty negative labels. Fill in the
+reviewer's name, set the status to `approved` only for correct records, and keep
+issue notes. The reviewer must differ from the original annotator.
+
+For visual review, the second person can restore each contributor's saved project
+JSON in their own annotation workspace after adding the matching original
+photographs. Inspect the drawn boxes there. `annotations.json` in the prepared
+dataset maps original filenames to full image IDs and exported paths. A prepared
+filename uses the first 16 characters of its `image_id`, which identifies the
+corresponding CSV row. Save approval in the CSV after checking the image; browser
+annotation completion alone does not record that second review.
+
+If a box or target is wrong, correct it in the annotation workspace, export again
+and prepare a new version. Do not approve a faulty label to make training start.
+Reviewing a test annotation is data curation; use no detector predictions to make
+that decision.
+
+```bash
+python -m hide_duck.data.dataset validate data/real-v1/data.yaml
+```
+
+Validation reads `reviews.csv` beside the dataset by default. It reports image,
+object, negative and capture-group counts, condition coverage and a dataset
+fingerprint. Training repeats the checks. Pending reviews, invalid labels and
+split leakage stop training before the model is loaded.
+
+## Train
+
+```bash
+python -m hide_duck.detection.baseline train \
+  --data data/real-v1/data.yaml \
+  --device mps
+```
+
+Defaults in `configs/baseline.yaml` use YOLO11n, 640 px input, batch size 8,
+50 epochs, seed 42 and an explicit AdamW optimiser. The first run may download
+the generic pretrained `yolo11n.pt`; those starting weights are then fine-tuned
+on your single duck class. This is standard transfer learning. Local run records
+are written without requiring a W&B account.
+
+Before a full run, check the mechanics with a short run:
+
+```bash
+python -m hide_duck.detection.baseline train \
+  --data data/real-v1/data.yaml \
+  --device mps --epochs 2 --batch 4 \
+  --output outputs/pilot
+```
+
+Then run the full baseline from the original pretrained checkpoint, rather than
+calling that pilot your final experiment. Reduce `--batch` to 4 or 2 if memory
+is insufficient and record the change. Do not tune against the real test set.
+
+Each run has a separate directory under `outputs/baseline/`. It contains the
+effective settings, environment versions, dataset audit, checkpoint identities,
+training logs and validation results. The run prints its exact checkpoint path:
+
+```text
+outputs/baseline/<run>/train/weights/best.pt
+outputs/baseline/<run>/train/weights/last.pt
+```
+
+The trainer uses an absolute train/validation-only data configuration. The test
+path is deliberately absent. `best.pt` is selected using validation performance.
+Ultralytics precision/recall summaries use its metric operating point; they are
+not automatically precision and recall at the demo's default confidence 0.25.
+Freeze a shared validation-selected threshold before final comparisons.
+
+`last.pt` is retained for recovery, but this wrapper does not resume optimiser
+state. A new `train` command starts a separately recorded run.
+
+To rerun validation on the saved baseline:
+
+```bash
+python -m hide_duck.detection.baseline validate \
+  --data data/real-v1/data.yaml \
+  --checkpoint outputs/baseline/<run>/train/weights/best.pt \
+  --device mps
+```
+
+This command evaluates validation only. Final sealed-test evaluation, matched
+synthetic continuations and repeated-seed comparisons remain separate work.
+
+## Use the detector
+
+Single image or a folder of JPEG/PNG images:
+
+```bash
+python -m hide_duck.detection.predict \
+  outputs/baseline/<run>/train/weights/best.pt \
+  data/demo-images --output outputs/demo-predictions --device mps
+```
+
+The command writes annotated PNGs and JSON predictions. Each prediction contains
+the checkpoint identity, image dimensions, pixel boxes, confidence and timing.
+An empty detection result is valid; it does not prove the absence of a duck.
+Generic COCO checkpoints are rejected by the duck inference adapter.
+
+For the local website upload demo:
+
+```bash
+python app/serve.py \
+  --checkpoint outputs/baseline/<run>/train/weights/best.pt \
+  --device mps --conf 0.25
+```
+
+Open [the local detector](http://127.0.0.1:8000/detector.html). Choose a validation
+photograph, run prediction, then download its JSON and annotated PNG if needed.
+Uploads are processed in memory and are not retained. Prediction settings and
+model identity are shown. The first request may include warm-up and is not a
+latency benchmark. The local server is a demonstration server, not the planned
+cloud deployment.
+
+GitHub Pages continues to host documentation and browser annotation. It does
+not execute Python or load the duck model. You must run the local server for live
+inference. No automatic deployment or retraining workflow is added.
+
+## Completion checks
+
+- Reviewed real photographs cover independent scenes and the intended conditions.
+- No exact duplicate or capture group crosses splits; near-duplicates are checked.
+- The baseline trains, saves `best.pt` and reports validation results.
+- A separate validation photograph runs through the saved model in the local demo.
+- False positives on negative scenes and failures on occluded ducks are recorded.
+- Exact dataset, model and settings are frozen before the final real-test comparison.
+
+## Implementation verification
+
+On 6 October 2026, 142 Python tests and seven browser-export core tests passed.
+The scoped Python lint check passed for `src/`, `app/` and `tests/`. The baseline
+console commands were registered through a fresh editable install.
+
+A separate technical check used three artificial drawings for one epoch on the
+available Windows CUDA machine. It saved `best.pt` and `last.pt`, reloaded the
+single duck-class checkpoint, ran the inference adapter and exercised the local
+HTTP/browser upload path. A ZIP built with the website's actual export code also
+passed preparation and audit as synthetic, pending-review data; the baseline
+training command correctly refused it. These checks establish software operation,
+not duck accuracy or a reviewed real dataset. Apple MPS still requires the short
+pilot run on the user's Mac.
+
+Sources: [Ultralytics training](https://docs.ultralytics.com/modes/train/),
+[prediction](https://docs.ultralytics.com/modes/predict/) and
+[validation](https://docs.ultralytics.com/modes/val/).

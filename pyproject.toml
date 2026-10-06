@@ -20,11 +20,15 @@ dev = [
 ]
 tracking = ["wandb>=0.19,<1"]
 detection = ["ultralytics>=8.3,<9"]
+baseline = ["ultralytics==8.4.157", "Pillow>=10,<13"]
 app = ["gradio>=5,<7"]
 
 [project.scripts]
 hide-duck-config = "hide_duck.config:main"
 hide-duck-detector-smoke = "hide_duck.detection.smoke:main"
+hide-duck-data = "hide_duck.data.dataset:main"
+hide-duck-baseline = "hide_duck.detection.baseline:main"
+hide-duck-predict = "hide_duck.detection.predict:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

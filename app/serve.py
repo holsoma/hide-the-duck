@@ -1,11 +1,15 @@
-"""Serve the project documentation and recorded evidence without loading a model."""
+"""Serve project documentation and optionally a local duck detector."""
 
 from __future__ import annotations
 
 import argparse
+import base64
+import hashlib
 import importlib.util
 import json
+import logging
 import mimetypes
+import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path, PureWindowsPath
 from typing import Any
@@ -29,6 +33,7 @@ DOCUMENTS = {
         "weekly-plan.md",
         "week1-feasibility.md",
         "data-guide.md",
+        "baseline.md",
         "evaluation.md",
         "deployment.md",
         "experiments.md",
@@ -160,10 +165,31 @@ def project_status(root: Path) -> dict[str, Any]:
 
 
 class SiteServer(ThreadingHTTPServer):
-    def __init__(self, address: tuple[str, int], repository_root: Path):
+    def __init__(self, address: tuple[str, int], repository_root: Path, detector=None):
         self.repository_root = repository_root.resolve()
         self.site_root = self.repository_root / "app" / "site"
+        self.detector = detector
+        self.prediction_slot = threading.BoundedSemaphore(1)
         super().__init__(address, SiteHandler)
+
+    def detector_status(self) -> dict[str, Any]:
+        """Return serving settings without exposing a model's private path."""
+        if self.detector is None:
+            return {"configured": False, "state": "not_connected", "live_inference": False}
+        return {
+            "configured": True,
+            "state": "checkpoint_loaded",
+            "live_inference": True,
+            "backend": "local",
+            "model": self.detector.checkpoint.name,
+            "version": self.detector.version,
+            "device": self.detector.device,
+            "confidence": self.detector.confidence,
+            "iou": self.detector.iou,
+            "image_size": self.detector.image_size,
+            "maximum_image_bytes": 16 * 1024 * 1024,
+            "maximum_image_pixels": 24000000,
+        }
 
 
 class SiteHandler(BaseHTTPRequestHandler):
@@ -176,11 +202,116 @@ class SiteHandler(BaseHTTPRequestHandler):
         self._dispatch(send_body=False)
 
     def do_POST(self) -> None:
-        self._json(
-            {"error": "method_not_allowed", "message": "Live inference is not connected."},
-            405,
-            True,
-        )
+        if urlsplit(self.path).path != "/api/predict":
+            self._json(
+                {"error": "method_not_allowed", "message": "Unknown upload endpoint."}, 405, True
+            )
+            return
+        origin = self.headers.get("Origin")
+        try:
+            same_origin = not origin or urlsplit(origin).netloc == self.headers.get("Host")
+            host_name = urlsplit(f"http://{self.headers.get('Host', '')}").hostname
+        except ValueError:
+            same_origin, host_name = False, None
+        if (
+            not same_origin
+            or self.server.server_address[0] in {"127.0.0.1", "::1"}
+            and host_name not in {"localhost", "127.0.0.1", "::1"}
+        ):
+            self._json(
+                {"error": "wrong_origin", "message": "Use the local detector page."}, 403, True
+            )
+            return
+        if self.server.detector is None:
+            self._json(
+                {
+                    "error": "not_connected",
+                    "message": "Start the local server with a duck checkpoint.",
+                },
+                503,
+                True,
+            )
+            return
+        if self.headers.get("Content-Type", "").split(";")[0] not in {"image/jpeg", "image/png"}:
+            self._json({"error": "image_type", "message": "Choose a JPEG or PNG image."}, 415, True)
+            return
+        try:
+            size = int(self.headers.get("Content-Length", "0"))
+        except ValueError:
+            size = 0
+        if not 0 < size <= 16 * 1024 * 1024 or self.headers.get("Transfer-Encoding"):
+            self._json(
+                {
+                    "error": "image_size",
+                    "message": "Choose a non-empty image no larger than 16 MB.",
+                },
+                413,
+                True,
+            )
+            return
+        if not self.server.prediction_slot.acquire(blocking=False):
+            self._json(
+                {
+                    "error": "busy",
+                    "message": "The detector is processing another image. Try again shortly.",
+                },
+                429,
+                True,
+            )
+            return
+        try:
+            self.connection.settimeout(20)
+            image = self.rfile.read(size)
+            if len(image) != size:
+                raise ValueError("The image upload was incomplete. Choose the image again.")
+            prediction = self.server.detector.predict(image)
+            from hide_duck.detection.predict import render_prediction
+
+            annotated = render_prediction(image, prediction)
+            record = prediction.as_dict()
+            record.update(
+                checkpoint=self.server.detector.checkpoint.name,
+                input_sha256=hashlib.sha256(image).hexdigest(),
+                backend="local",
+                device=self.server.detector.device,
+                settings={
+                    "confidence": self.server.detector.confidence,
+                    "iou": self.server.detector.iou,
+                    "image_size": self.server.detector.image_size,
+                },
+                timing_note="Decoding plus model processing; excludes loading, queueing and PNG rendering.",
+            )
+            self._json(
+                {
+                    "prediction": record,
+                    "annotated_png": base64.b64encode(annotated).decode("ascii"),
+                },
+                200,
+                True,
+            )
+        except TimeoutError:
+            self._json(
+                {
+                    "error": "upload_timeout",
+                    "message": "The image upload timed out. Try a smaller image.",
+                },
+                408,
+                True,
+            )
+        except ValueError as error:
+            self._json({"error": "invalid_image", "message": str(error)}, 422, True)
+        except Exception:
+            logging.getLogger(__name__).exception("Duck prediction failed")
+            self._json(
+                {
+                    "error": "prediction_failed",
+                    "message": "Prediction failed. Check the local server and model settings.",
+                },
+                500,
+                True,
+            )
+        finally:
+            self.server.prediction_slot.release()
 
     def _dispatch(self, send_body: bool) -> None:
         try:
@@ -194,7 +325,14 @@ class SiteHandler(BaseHTTPRequestHandler):
 
         root = self.server.repository_root
         if path == "/api/status":
-            self._json(project_status(root), 200, send_body)
+            status = project_status(root)
+            if self.server.detector is not None:
+                status["mode"] = "local_detector"
+                status["baseline"] = self.server.detector_status()
+            self._json(status, 200, send_body)
+            return
+        if path == "/api/detector":
+            self._json(self.server.detector_status(), 200, send_body)
             return
         if path == "/api/experiments":
             self._json(experiments.experiment_registry(root), 200, send_body)
@@ -256,7 +394,7 @@ class SiteHandler(BaseHTTPRequestHandler):
         self._response(body, content_type or "application/octet-stream", 200, send_body)
 
     def _json(self, value: dict[str, Any], status: int, send_body: bool) -> None:
-        body = json.dumps(value, ensure_ascii=False, indent=2).encode("utf-8")
+        body = json.dumps(value, ensure_ascii=False, indent=2, allow_nan=False).encode("utf-8")
         self._response(body, "application/json; charset=utf-8", status, send_body)
 
     def _not_found(self, send_body: bool) -> None:
@@ -279,11 +417,40 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--host", default="127.0.0.1", help="Bind address (default: 127.0.0.1).")
     parser.add_argument("--port", type=int, default=8000, help="Port (default: 8000).")
+    parser.add_argument(
+        "--checkpoint", type=Path, help="Local trained duck checkpoint for the upload demo."
+    )
+    parser.add_argument("--device", default="auto", help="auto, mps, cpu or CUDA device number")
+    parser.add_argument("--conf", type=float, default=0.25, help="Deployment confidence threshold")
+    parser.add_argument(
+        "--iou", type=float, default=0.7, help="Non-maximum suppression IoU threshold"
+    )
+    parser.add_argument("--imgsz", type=int, default=640, help="Prediction image size")
     args = parser.parse_args()
-    with SiteServer((args.host, args.port), REPOSITORY_ROOT) as server:
+    detector = None
+    if args.checkpoint:
+        from hide_duck.detection.predict import UltralyticsDuckDetector
+
+        try:
+            detector = UltralyticsDuckDetector(
+                args.checkpoint,
+                device=args.device,
+                confidence=args.conf,
+                iou=args.iou,
+                image_size=args.imgsz,
+            )
+        except (ValueError, RuntimeError, FileNotFoundError) as error:
+            parser.exit(2, f"Cannot start the detector: {error}\n")
+    with SiteServer((args.host, args.port), REPOSITORY_ROOT, detector=detector) as server:
         actual_port = server.server_address[1]
         print(f"Hide the Duck documentation: http://{args.host}:{actual_port}", flush=True)
-        print("Serving recorded evidence. A trained duck baseline is not connected.", flush=True)
+        if detector:
+            print(f"Local detector: http://{args.host}:{actual_port}/detector.html", flush=True)
+            print("Uploaded images are processed in memory and are not stored.", flush=True)
+        else:
+            print(
+                "Serving recorded evidence. A trained duck baseline is not connected.", flush=True
+            )
         try:
             server.serve_forever()
         except KeyboardInterrupt:

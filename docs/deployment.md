@@ -52,5 +52,14 @@ The interface may call local adapters or cloud endpoints through the same contra
 - [ ] No credential or private path appears in client code, Git or logs.
 - [ ] Generator code and weights are absent from serving images.
 
-Detector and UI integrations are currently **planned**. Ultralytics documents distinct train, validation, prediction, export and benchmark modes, which may support this staged flow if selected after the smoke test: [configuration and modes](https://docs.ultralytics.com/usage/cfg) and [benchmark mode](https://docs.ultralytics.com/modes/benchmark).
+The single-model local adapter and upload demo are implemented. Start
+`python app/serve.py --checkpoint <best.pt>` and open `/detector.html`, following
+the [baseline guide](baseline.md). The server accepts one inference request at a
+time and retains no uploads. Requests and decoded images have size limits. The
+browser stops waiting after two minutes; this does not cancel computation already
+running in the Python process. Use the supplied local bind address for the demo.
+
+The two-model comparison, export optimisation and cloud deployment remain planned.
+Ultralytics documents the supporting modes in [configuration and modes](https://docs.ultralytics.com/usage/cfg)
+and [benchmark mode](https://docs.ultralytics.com/modes/benchmark).
 

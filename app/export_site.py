@@ -20,6 +20,7 @@ PUBLIC_DOCUMENTS = (
     "research-phases.md",
     "generator-evidence.md",
     "data-guide.md",
+    "baseline.md",
     "experiments.md",
     "evaluation.md",
     "deployment.md",

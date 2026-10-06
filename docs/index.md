@@ -21,10 +21,11 @@ comparison, real evaluation and conditional retraining extension without deadlin
 
 ## Run an experiment
 
-1. Use the [experiment procedure](experiments.md).
-2. Copy the [`experiments/template`](../experiments/template/README.md).
-3. Track inputs, runs and checkpoints using [W&B conventions](wandb.md).
-4. Report metrics using the [evaluation protocol](evaluation.md).
+1. For the real-only baseline, follow the [working Apple Silicon commands](baseline.md).
+2. Use the [experiment procedure](experiments.md) for later controlled comparisons.
+3. Copy the [`experiments/template`](../experiments/template/README.md).
+4. Track inputs, runs and checkpoints using [W&B conventions](wandb.md).
+5. Report metrics using the [evaluation protocol](evaluation.md).
 
 ## Build or deliver a system
 

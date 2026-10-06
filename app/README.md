@@ -14,7 +14,8 @@ The page documents collection, annotation, baseline training, synthetic curation
 the planned evaluation. Its evidence viewer displays files already present in the
 checkout. The existing YOLO smoke test is a recorded run of a generic detector. It is
 not a trained rubber-duck baseline and its detections are not duck accuracy results.
-There is no live image inference endpoint yet.
+Live inference is available locally when a trained single-class duck checkpoint
+is supplied. Documentation mode does not load a model.
 
 The generator gallery includes the five recorded LlamaGen 256 px candidates, two
 five-image LlamaGen 512 px prompt batches and two five-image SDXL retries. The
@@ -50,6 +51,26 @@ The training gallery and condition coverage matrix use
 `app/site/assets/collection.json`. All initial slots and counts are explicitly
 pending. Add reviewed training examples and derive counts from the split manifest;
 do not infer dataset balance from the gallery sample.
+
+## Local baseline upload demo
+
+Prepare reviewed real data and train the checkpoint using the
+[Apple Silicon baseline guide](../docs/baseline.md), then run:
+
+```bash
+python app/serve.py --checkpoint outputs/baseline/<run>/train/weights/best.pt --device mps
+```
+
+Open [the local detector](http://127.0.0.1:8000/detector.html). It shows original and
+annotated photographs, confidence, checkpoint identity and prediction settings,
+with PNG and JSON downloads. Uploads are processed in memory and are not retained.
+The adapter rejects generic COCO checkpoints. Use validation/demo photographs;
+sealed test images are not demonstration inputs during model development.
+
+The server handles one prediction at a time and returns a retryable busy response
+for concurrent uploads. It checks image type, a 16 MB byte limit and a 24 million
+pixel limit. This is a local demonstration server, not a cloud production service.
+Running without `--checkpoint` keeps the documentation/annotation site available.
 
 ## Manual GitHub Pages publication
 
@@ -88,6 +109,9 @@ assets and source-document links support a project URL such as `/hide-the-duck/`
 | `/` | `app/site/index.html` and static files inside `app/site/` |
 | `/api/status` | File availability and explicit baseline/inference status |
 | `/api/experiments` | Sanitised registry of the two 512 px batches, incomplete SDXL manifest and two SDXL retries |
+| `/api/detector` | Local checkpoint connection and prediction settings, without private paths |
+| `POST /api/predict` | JPEG/PNG bytes to an enabled local duck detector; PNG and JSON response |
+| `/detector.html` | Local single-model image-upload demonstration |
 | `/evidence/raw-image.jpg` | `data/samples/duck-smoke.jpg` |
 | `/evidence/smoke-prediction.jpg` | `outputs/smoke/detector/prediction.jpg` |
 | `/evidence/smoke-report.json` | Selected fields from `outputs/smoke/detector/report.json` |

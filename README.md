@@ -6,12 +6,15 @@ The project covers bounding-box detection only. Segmentation, online generation 
 
 ## Current status
 
-Repository and experiment scaffolding are implemented. Configuration loading, environment checks,
-the detector smoke-test command and the detector-independent inference contract have tests. A local
-generic YOLO smoke run and one raw sample are available in ignored local files; they do not establish
-a trained rubber-duck baseline or duck-detection accuracy. Reviewed dataset collection, duck-model
-training, live comparison inference and local/cloud model deployment remain **planned**. No
-rubber-duck model measurements are reported yet.
+The baseline implementation imports browser annotation exports, checks grouped
+splits and independent reviews, trains YOLO11n, records validation results and
+runs image/folder inference. A local website upload demo uses the saved duck
+checkpoint. See the [Apple Silicon baseline guide](docs/baseline.md).
+
+A reviewed real dataset and the first measured rubber-duck baseline are still
+required. The available generic smoke test and technical test fixtures do not
+establish duck accuracy. Synthetic comparisons, sealed-test evaluation and cloud
+deployment remain planned.
 
 The [published project notebook](https://holsoma.github.io/hide-the-duck/) documents the goal,
 raw images, draft annotation, recorded detector output and generator galleries.
@@ -49,7 +52,10 @@ hide-duck-config configs/baseline.yaml
 pytest
 ```
 
-For GPU, W&B and training dependencies, continue with [first-time setup](docs/setup.md). Do not run planned training commands until the dataset, model and configuration decisions marked `PENDING` are resolved.
+For the Mac baseline, install `python -m pip install -e '.[baseline,dev]'` and follow
+the [collection-to-detector commands](docs/baseline.md). Dataset review and grouped
+split checks are enforced before training. W&B is optional and disabled in this
+baseline runner. General environment guidance is in [first-time setup](docs/setup.md).
 
 For the Week 1 generator feasibility spike on an Apple Silicon Mac, follow [the LlamaGen setup](docs/llamagen-mac.md). The separate stage-two 512 px follow-up is documented in [the LlamaGen 512 px Mac trial guide](docs/llamagen-512-mac.md).
 
@@ -65,6 +71,7 @@ The [generator evidence guide](docs/generator-evidence.md) inventories the uploa
 - [Earlier eight-week delivery plan](docs/weekly-plan.md)
 - [Repository guide](docs/repository-guide.md)
 - [Data and annotation guide](docs/data-guide.md)
+- [Working real-image baseline on Apple Silicon](docs/baseline.md)
 - [Experiment procedure](docs/experiments.md)
 - [W&B conventions](docs/wandb.md)
 - [Evaluation protocol](docs/evaluation.md)

@@ -62,6 +62,11 @@ Localhost and GitHub Pages have separate browser storage. Transfer work using th
 project JSON and original images. The tool does not implement shared queues,
 reviewer sign-off, polygon segmentation or model-assisted labelling.
 
+The [baseline importer](baseline.md#import-the-export) combines one or more YOLO
+exports, checks files and grouped splits, and creates a pending `reviews.csv`.
+A second reviewer signs off there before the training command accepts the data.
+Complete the annotator and visibility fields before exporting a baseline batch.
+
 ### YOLO output format
 
 Use one matching `.txt` label file per image, with one row per duck:

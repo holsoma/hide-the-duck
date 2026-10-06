@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+import io
 import json
 import threading
 from http.client import HTTPConnection
@@ -186,3 +187,113 @@ def test_experiment_registry_and_sanitised_manifest(running_server, repository):
 )
 def test_missing_and_traversed_generation_routes_return_not_found(running_server, path):
     assert request(running_server, path)[0] == 404
+
+
+def post_image(server, body=b"photo", content_type="image/png", extra_headers=None):
+    connection = HTTPConnection("127.0.0.1", server.server_address[1], timeout=5)
+    try:
+        connection.request(
+            "POST",
+            "/api/predict",
+            body=body,
+            headers={"Content-Type": content_type, **(extra_headers or {})},
+        )
+        response = connection.getresponse()
+        return response.status, json.loads(response.read())
+    finally:
+        connection.close()
+
+
+def test_detector_endpoint_reports_disconnected_and_refuses_upload(running_server):
+    status, _, body = request(running_server, "/api/detector")
+    assert status == 200
+    assert json.loads(body)["configured"] is False
+    assert post_image(running_server)[0] == 503
+
+
+@pytest.fixture
+def live_server(repository):
+    from hide_duck.inference import BoundingBox, Prediction, Timing
+
+    class TestDetector:
+        checkpoint = Path("private/checkpoint/best.pt")
+        version = "sha256:fixture"
+        device = "cpu"
+        confidence = 0.25
+        iou = 0.7
+        image_size = 640
+
+        def predict(self, image):
+            from PIL import Image
+
+            with Image.open(io.BytesIO(image)) as photo:
+                width, height = photo.size
+            return Prediction(
+                "test-only detector",
+                self.version,
+                width,
+                height,
+                [BoundingBox(1, 1, 20, 20, "duck", 0.8)],
+                Timing(1, 2, 3),
+            )
+
+    server = site_server.SiteServer(("127.0.0.1", 0), repository, detector=TestDetector())
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    yield server
+    server.shutdown()
+    server.server_close()
+    thread.join(timeout=2)
+
+
+def test_live_prediction_returns_png_identity_settings_and_no_stored_upload(
+    live_server, repository
+):
+    import base64
+
+    from PIL import Image
+
+    buffer = io.BytesIO()
+    Image.new("RGB", (32, 24), "grey").save(buffer, format="PNG")
+    before = set(repository.rglob("*"))
+    status, payload = post_image(live_server, buffer.getvalue())
+    assert status == 200
+    prediction = payload["prediction"]
+    assert prediction["checkpoint"] == "best.pt"
+    assert prediction["settings"]["confidence"] == 0.25
+    assert prediction["device"] == "cpu"
+    assert len(prediction["input_sha256"]) == 64
+    assert prediction["boxes"][0]["label"] == "duck"
+    assert base64.b64decode(payload["annotated_png"]).startswith(b"\x89PNG")
+    assert set(repository.rglob("*")) == before
+    assert b"private" not in request(live_server, "/api/detector")[2]
+    assert json.loads(request(live_server, "/api/status")[2])["baseline"]["live_inference"]
+
+
+def test_live_upload_rejects_wrong_type_oversize_and_external_origin(live_server):
+    assert post_image(live_server, content_type="text/plain")[0] == 415
+    assert (
+        post_image(live_server, extra_headers={"Content-Length": str(17 * 1024 * 1024)})[0] == 413
+    )
+    assert post_image(live_server, extra_headers={"Origin": "https://unrelated.example"})[0] == 403
+    assert post_image(live_server, extra_headers={"Host": "unrelated.example"})[0] == 403
+
+
+def test_live_upload_busy_is_retryable(live_server):
+    live_server.prediction_slot.acquire()
+    try:
+        assert post_image(live_server)[0] == 429
+    finally:
+        live_server.prediction_slot.release()
+
+
+def test_prediction_error_is_safe_and_releases_busy_slot(live_server):
+    def fail(_):
+        raise RuntimeError("private/checkpoint/internal-details")
+
+    live_server.detector.predict = fail
+    status, payload = post_image(live_server)
+    assert status == 500
+    assert "private" not in json.dumps(payload)
+    assert live_server.prediction_slot.acquire(blocking=False)
+    live_server.prediction_slot.release()

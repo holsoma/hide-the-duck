@@ -5,7 +5,8 @@ This page owns environment setup. Paths in configuration are resolved from the r
 ## Assumptions and pending decisions
 
 - Supported development Python: 3.10 to 3.12. The team should standardise one minor version, preferably 3.11.
-- `PENDING`: select the detector and its exact pretrained checkpoint after a smoke test.
+- The baseline uses YOLO11n pretrained weights and Ultralytics 8.4.157. Follow the
+  [baseline guide](baseline.md) for Apple Silicon, reviewed data and training.
 - `PENDING`: select a visual autoregressive generator only after its licence, input modes, target quality, VRAM and run time are checked.
 - PyTorch installation varies by operating system and accelerator. Use the [official selector](https://docs.pytorch.org/get-started/locally/) rather than copying a CUDA command from another machine.
 
@@ -44,9 +45,14 @@ The editable install is required by the `src/` package layout. Dependency groups
 | Configuration and package | `python -m pip install -e .` | working |
 | Tests and linting | `python -m pip install -e ".[dev]"` | working |
 | Detector and W&B | `python -m pip install -r requirements/training.txt` | install works; integration planned |
+| Real-only baseline | `python -m pip install -e ".[baseline,dev]"` | import, training, validation and local inference implemented |
 | Interface | `python -m pip install -r requirements/app.txt` | install works; interface planned |
 
 Install the correct PyTorch build first using the official selector, then install the training group. Dependency ranges are guidance, not a lock file. Record `python --version`, `python -m pip freeze` and GPU details with each important run.
+
+The baseline runner needs no W&B login. It records settings and environment
+versions locally, with external experiment integrations disabled. The W&B steps
+below apply only when separately adding tracking to later experiments.
 
 ## GPU checks
 

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en-GB" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Hide the Duck | Local detector</title>
+  <meta name="theme-color" content="#13221c">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="detector.css">
+  <script src="detector.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header wrap"><a class="wordmark" href="./">HIDE THE DUCK<span>LOCAL DETECTOR</span></a><nav aria-label="Detector navigation"><a href="./#annotate">Annotate images</a><a href="./">Project notebook</a></nav></header>
+  <main id="main" class="wrap detector-main">
+    <div class="detector-heading"><span class="mono">REAL PHOTOGRAPHS / ONE DUCK CLASS</span><h1>TRY THE DETECTOR.</h1><p>Select a photograph, then run the loaded checkpoint. Every result identifies the model and its prediction settings.</p></div>
+    <div class="detector-connection"><span id="detector-status" class="stage-status">CHECKING LOCAL MODEL</span><p id="detector-setup" class="small-copy">Connecting to the local Python server…</p></div>
+    <div class="detector-toolbar"><label for="detector-upload" class="outline-button">Choose photograph <span aria-hidden="true">+</span></label><input id="detector-upload" class="visually-hidden" type="file" accept="image/jpeg,image/png"><button id="detector-sample" class="text-button">Use project sample</button><button id="detector-run" class="primary-button" disabled>Run detector <span aria-hidden="true">↗</span></button><span class="small-copy">JPEG/PNG · maximum 16 MB and 24 million pixels</span></div>
+    <p id="detector-message" class="detector-message" role="status" aria-live="polite">Choose a photograph from your validation or demonstration images.</p>
+    <div class="detector-images"><figure><figcaption><span>01 / ORIGINAL</span><span id="detector-image-name">No image selected</span></figcaption><div class="detector-image-frame"><img id="detector-original" alt="Selected photograph" hidden><p id="detector-original-empty">Your photograph will appear here.</p></div></figure><figure><figcaption><span>02 / DETECTION</span><span id="detector-result-count">Awaiting prediction</span></figcaption><div class="detector-image-frame"><img id="detector-result" alt="Photograph with duck detections" hidden><p id="detector-result-empty">Run the detector to see boxes and confidence values.</p></div></figure></div>
+    <section id="detector-details" class="detector-details" hidden aria-labelledby="results-title"><div class="detector-result-heading"><h2 id="results-title">PREDICTION RECORD</h2><div><button id="detector-json" class="text-link">Download JSON ↓</button><button id="detector-png" class="text-link">Download annotated PNG ↓</button></div></div><dl id="detector-facts" class="facts"></dl><div class="detector-table-scroll"><table class="detector-table"><caption>Detected ducks in pixel coordinates</caption><thead><tr><th scope="col">Duck</th><th scope="col">Confidence</th><th scope="col">X min</th><th scope="col">Y min</th><th scope="col">X max</th><th scope="col">Y max</th></tr></thead><tbody id="detector-boxes"></tbody></table></div></section>
+    <p class="detector-note">Images are processed in memory by your local server and are not retained. The first prediction can include model warm-up. These timings are individual requests, not a latency benchmark. Keep held-out test images out of this demo until your final evaluation is frozen.</p>
+    <details class="detector-help"><summary>Start the local detector</summary><p>After training, pass the saved <code>best.pt</code> checkpoint to the server:</p><pre><code>python app/serve.py --checkpoint outputs/baseline/&lt;run&gt;/train/weights/best.pt --device mps</code></pre><p>Open <code>http://127.0.0.1:8000/detector.html</code>. The GitHub Pages site hosts documentation and annotation; it does not run Python model inference.</p><a id="detector-guide" class="text-link" href="docs/baseline.md">Read the baseline guide ↗</a></details>
+  </main>
+</body>
+</html>
