@@ -41,6 +41,34 @@ If a run fails after creating its output directory, preserve that directory and 
 
 ## If the reference scene dominates
 
+### Run just one desk-clutter image
+
+The runner also accepts `--case small-clutter`. Add `--prompt "..."` to override
+that case's text for a separately recorded exploratory run; its seed remains 62002.
+The prompt JSON and previous runs are not modified. The dry run prints the selected
+prompt, and the generation manifest records the actual prompt and its override source.
+
+Activate the existing `.venv-sdxl`, not `.venv-flux`. For example:
+
+```bash
+python scripts/sdxl_ip_adapter_mac.py \
+  --reference ../ref_duck.jpg \
+  --source-id duck_ref_01 \
+  --model-revision 462165984030d82259a11f4367a4eed129e94a7b \
+  --adapter-revision 018e402774aeeddd60609b4ecdb7e298259dc729 \
+  --case small-clutter \
+  --prompt "A realistic wide photograph of a cluttered student desk in a furnished room, with notebooks, pens, a laptop, cables and a cup. Exactly one small yellow plastic rubber duck with an orange bill and black eyes among the stationery, under one fifth of the image width. Detailed room background." \
+  --device mps \
+  --ip-adapter-scale 0.35 \
+  --output-dir "outputs/generator/sdxl-small-clutter-$(date +%Y%m%d-%H%M%S)" \
+  --run
+```
+
+This single-image command is dry-run tested. It uses a new prompt and lower adapter
+scale than the original batch, so it does not isolate the effect of either change.
+There is no promise that SDXL will obey the scene or scale instruction. Remove `--run`
+to inspect the selected prompt without generating or downloading weights.
+
 The `ip_adapter_image` conditions on the entire photo. A black backdrop and reflection can therefore recur in all candidates. Prepare a separate reference that tightly frames the rubber-duck toy, excludes its reflection, and uses a plain, non-reflective background. A transparent PNG is not required. This runner converts the supplied reference to RGB, so do not rely on transparency to remove the background; flatten any transparent image onto a neutral background before use. Keep the original reference and record the new file's source ID and hash through the manifest.
 
 For one exploratory follow-up, use the same five prompts and seeds with the cleaned reference and a lower image-conditioning scale. Diffusers documents that reducing IP-Adapter scale allows text to influence the result more. Changing both the reference and scale together will not isolate which change helped. This is a new run, not a replacement for the first batch:

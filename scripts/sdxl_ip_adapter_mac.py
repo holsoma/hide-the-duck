@@ -1,4 +1,4 @@
-"""Five-image SDXL IP-Adapter feasibility run. Downloads only with --run."""
+"""SDXL IP-Adapter feasibility run (all five cases or one). Downloads only with --run."""
 
 import argparse
 import hashlib
@@ -23,10 +23,25 @@ def digest(path):
     return h.hexdigest()
 
 
+def select_entries(entries, case=None, prompt=None):
+    selected = [dict(entry) for entry in entries if case is None or entry["id"] == case]
+    if not selected:
+        raise ValueError(f"Unknown case: {case}")
+    if prompt is not None:
+        if case is None:
+            raise ValueError("--prompt requires --case so only one image is generated")
+        if not prompt.strip():
+            raise ValueError("--prompt must not be blank")
+        selected[0]["prompt"] = prompt.strip()
+    return selected
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--reference", type=Path, required=True)
     p.add_argument("--source-id", required=True)
+    p.add_argument("--case", help="Generate only this case id from the prompt file")
+    p.add_argument("--prompt", help="Override the selected case prompt; requires --case")
     p.add_argument("--model-revision", required=True, help="Full Hugging Face commit SHA")
     p.add_argument("--adapter-revision", required=True, help="Full Hugging Face commit SHA")
     p.add_argument("--device", choices=("mps", "cpu"), default="mps")
@@ -37,6 +52,10 @@ def main():
     a = p.parse_args()
     entries = json.loads(PROMPTS.read_text(encoding="utf-8"))
     assert len(entries) == 5 and len({e["seed"] for e in entries}) == 5
+    try:
+        entries = select_entries(entries, a.case, a.prompt)
+    except ValueError as exc:
+        p.error(str(exc))
     assert a.reference.is_file(), "Reference file missing"
     assert a.source_id.strip()
     assert len(a.model_revision) == len(a.adapter_revision) == 40
@@ -46,12 +65,13 @@ def main():
     assert not a.output_dir.exists(), "Use a fresh output directory"
     if not a.run:
         print("Configuration valid. No models loaded or downloaded.")
+        print(json.dumps(entries, indent=2))
         return
 
     import torch
-    from PIL import Image
     from diffusers import AutoPipelineForText2Image
     from huggingface_hub import hf_hub_download
+    from PIL import Image
     from transformers import CLIPVisionModelWithProjection
 
     if a.device == "mps" and not torch.backends.mps.is_available():
@@ -79,6 +99,7 @@ def main():
         "adapter_weight": WEIGHT, "adapter_weight_sha256": digest(Path(weight_path)),
         "reference_source_id": a.source_id, "reference_sha256": digest(a.reference),
         "prompt_file_sha256": digest(PROMPTS),
+        "case_selected": a.case, "prompt_source": "cli_override" if a.prompt else "prompt_file",
         "device_requested": a.device, "device_used": str(pipe.device),
         "settings": {"width": 1024, "height": 1024, "steps": 30,
                      "guidance_scale": 7.0, "ip_adapter_scale": a.ip_adapter_scale,
