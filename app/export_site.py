@@ -18,6 +18,7 @@ SPEC.loader.exec_module(evidence)
 
 PUBLIC_DOCUMENTS = (
     "research-phases.md",
+    "generator-evidence.md",
     "data-guide.md",
     "experiments.md",
     "evaluation.md",
@@ -95,7 +96,9 @@ def export_site(destination: Path, root: Path = ROOT) -> Path:
     html = index.read_text(encoding="utf-8")
     if 'data-site-mode="local"' not in html:
         raise ValueError("The source index must declare local site mode.")
-    index.write_text(html.replace('data-site-mode="local"', 'data-site-mode="static"'), encoding="utf-8")
+    index.write_text(
+        html.replace('data-site-mode="local"', 'data-site-mode="static"'), encoding="utf-8"
+    )
     (destination / ".nojekyll").write_text("", encoding="utf-8")
 
     for route, relative in evidence.EVIDENCE.items():
@@ -109,6 +112,21 @@ def export_site(destination: Path, root: Path = ROOT) -> Path:
     report = evidence.read_public_report(root)
     if report:
         write_json(destination / "evidence" / "smoke-report.json", report)
+
+    registry = evidence.experiments.experiment_registry(root)
+    write_json(destination / "experiment-evidence.json", registry)
+    for batch in registry["batches"]:
+        manifest, _ = evidence.experiments.read_manifest(root, batch["id"])
+        if manifest is not None:
+            write_json(destination / batch["manifest_url"], batch)
+        for record in batch["records"]:
+            if not record["available"] or not record["image_url"]:
+                continue
+            source = evidence.experiments.generation_image(
+                root, batch["id"], record["image_url"].rsplit("/", 1)[-1]
+            )
+            if source:
+                copy_image(source, destination / record["image_url"])
 
     documents = []
     for name in PUBLIC_DOCUMENTS:

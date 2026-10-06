@@ -13,8 +13,9 @@ a trained rubber-duck baseline or duck-detection accuracy. Reviewed dataset coll
 training, live comparison inference and local/cloud model deployment remain **planned**. No
 rubber-duck model measurements are reported yet.
 
-The [local documentation site](app/README.md) documents the goal and the raw-image, annotation and
-baseline stages, with available evidence separated from missing outputs. Follow the
+The [published project notebook](https://holsoma.github.io/hide-the-duck/) documents the goal,
+raw images, draft annotation, recorded detector output and generator galleries.
+See the [site README](app/README.md) to run it locally or publish a manual update. Follow the
 [current two-week completion plan](docs/completion-plan.md) for the three-day check-in and submission.
 
 ## Quick start
@@ -49,13 +50,14 @@ For GPU, W&B and training dependencies, continue with [first-time setup](docs/se
 
 For the Week 1 generator feasibility spike on an Apple Silicon Mac, follow [the LlamaGen setup](docs/llamagen-mac.md). The separate stage-two 512 px follow-up is documented in [the LlamaGen 512 px Mac trial guide](docs/llamagen-512-mac.md).
 
-The unresolved LlamaGen evidence is recorded in [the audit](experiments/llamagen-512-feasibility/audit.md). The [SDXL IP-Adapter Mac feasibility trial](docs/sdxl-ip-adapter-mac.md) has setup instructions; a Mac run was reported, but its candidate evidence and independent review are still pending in [the trial record](experiments/sdxl-image-conditioned-feasibility/results.md). Further SDXL tuning is paused until the real baseline and local demonstration work.
+The [generator evidence guide](docs/generator-evidence.md) inventories the uploaded batches. Both LlamaGen 512 px prompt batches and both completed SDXL retries now have five images and a manifest each; independent reviews remain pending. The original SDXL directory has an incomplete manifest and no images. The remaining LlamaGen review and provenance checks are recorded in [the audit](experiments/llamagen-512-feasibility/audit.md), and the SDXL settings and changed reference hashes are recorded in [the trial record](experiments/sdxl-image-conditioned-feasibility/results.md). Further SDXL tuning is paused until the real baseline and local demonstration work.
 
 ## Documentation
 
 - [Start by task](docs/index.md)
 - [Current two-week completion plan](docs/completion-plan.md)
 - [Local documentation and evidence site](app/README.md)
+- [Uploaded generator evidence and review status](docs/generator-evidence.md)
 - [Project plan and acceptance criteria](docs/project-plan.md)
 - [Earlier eight-week delivery plan](docs/weekly-plan.md)
 - [Repository guide](docs/repository-guide.md)

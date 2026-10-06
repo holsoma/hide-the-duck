@@ -298,6 +298,7 @@ function showCandidate(candidate) {
   byId("candidate-image").alt = `LlamaGen feasibility output for ${candidate.name.toLowerCase()}, seed ${candidate.seed}`;
   byId("candidate-decision").textContent = candidate.decision === "accept" ? "ACCEPTED IN FEASIBILITY REVIEW" : "REJECTED IN FEASIBILITY REVIEW";
   byId("candidate-prompt").textContent = `Requested: ${candidate.prompt}`;
+  byId("candidate-review-note").textContent = "A recorded feasibility decision. This candidate is not approved detector-training data.";
   setFacts(byId("candidate-facts"), [
     ["Seed", String(candidate.seed)], ["Generation time", `${candidate.seconds.toFixed(3)} s`],
     ...["Recognisable duck", "Box can be labelled", "Plausible image", "Intended hard case"].map((label, index) => [label, candidate.checks[index]]),
@@ -340,10 +341,150 @@ byId("candidate-image").addEventListener("error", () => {
 });
 document.querySelectorAll("[data-filter]").forEach((button) => button.addEventListener("click", () => renderGallery(button.dataset.filter)));
 
+const experimentDescriptions = {
+  "llamagen-xl-stage2-512:partial-occlusion": "A yellow duckling's head and neck emerge from a cream and yellow cup on a dark table.",
+  "llamagen-xl-stage2-512:small-clutter": "A yellow duckling stands among small white and yellow objects on a desk.",
+  "llamagen-xl-stage2-512:distant-target": "Several yellow duck shapes sit on a yellow tabletop with water and a distant shoreline behind them.",
+  "llamagen-xl-stage2-512:unusual-viewpoint": "A yellow duck head rises from a broad yellow surface beside grey metal rails.",
+  "llamagen-xl-stage2-512:duck-like-distractor": "A collage combines duck figures, lemons, lemon slices and blocks of text.",
+  "llamagen-xl-stage2-512-prompt-v2:partial-occlusion": "A close-up yellow duck face has large black eyes and an orange bill, with containers behind it.",
+  "llamagen-xl-stage2-512-prompt-v2:small-clutter": "A large yellow duck figure faces forward on a grey surface, with white drawers behind it.",
+  "llamagen-xl-stage2-512-prompt-v2:distant-target": "A yellow duck figure with a broad rounded body faces forward against a white background.",
+  "llamagen-xl-stage2-512-prompt-v2:unusual-viewpoint": "A yellow duck figure with black eyes and a curved bill sits against a white background.",
+  "llamagen-xl-stage2-512-prompt-v2:duck-like-distractor": "Two upright duck figures stand behind a yellow, scale-textured duck shape lying on a white surface.",
+  "sdxl-ip-adapter-feasibility-retry1:partial-occlusion": "A yellow toy duck with a red bill faces right on a dark reflective surface, with its whole body and reflection visible.",
+  "sdxl-ip-adapter-feasibility-retry1:small-clutter": "A yellow toy duck faces slightly left near the centre of a dark reflective surface, with its reflection below.",
+  "sdxl-ip-adapter-feasibility-retry1:distant-target": "A yellow toy duck faces right in the lower left of a mostly empty dark scene, with its reflection beneath it.",
+  "sdxl-ip-adapter-feasibility-retry1:unusual-viewpoint": "A yellow toy duck faces left on a dark reflective surface, with its whole body visible above its reflection.",
+  "sdxl-ip-adapter-feasibility-retry1:duck-like-distractor": "A single yellow toy duck faces left near the centre of a dark reflective surface, with a reflection directly below.",
+  "sdxl-ip-adapter-feasibility-retry2:partial-occlusion": "A yellow toy duck with a red bill faces right against a plain light grey background, with its whole body visible.",
+  "sdxl-ip-adapter-feasibility-retry2:small-clutter": "A single yellow toy duck faces slightly left near the centre of a plain grey background.",
+  "sdxl-ip-adapter-feasibility-retry2:distant-target": "Two yellow toy ducks face right against a plain grey background, a smaller duck on the left and a larger duck lower right.",
+  "sdxl-ip-adapter-feasibility-retry2:unusual-viewpoint": "A large yellow toy duck faces slightly left against a plain pale yellow background, with its face, chest and side visible.",
+  "sdxl-ip-adapter-feasibility-retry2:duck-like-distractor": "A single yellow toy duck with a red bill faces slightly left against a plain beige background.",
+};
+function experimentAlt(batch, record) {
+  return experimentDescriptions[`${batch.id}:${record.id}`] || `${batch.title}, generated candidate ${record.id}`;
+}
+function hardCaseLabel(record) {
+  const labels = {
+    "partial-occlusion": "Partial occlusion", "small-clutter": "Small target in clutter",
+    "distant-target": "Small distant target", "unusual-viewpoint": "Unusual viewpoint",
+    "duck-like-distractor": "Duck-like distractor",
+  };
+  return labels[record.id] || String(record.hard_case || record.id).replaceAll("-", " ").replace(/^./, (letter) => letter.toUpperCase());
+}
+function batchFacts(batch) {
+  const settings = batch.settings || {};
+  const metadata = batch.metadata || {};
+  const facts = [];
+  if (settings.image_size) facts.push(["Resolution", `${settings.image_size} × ${settings.image_size}`]);
+  if (settings.width && settings.height) facts.push(["Resolution", `${settings.width} × ${settings.height}`]);
+  if (metadata.checkpoint) facts.push(["Checkpoint", metadata.checkpoint]);
+  if (metadata.model) facts.push(["Model", metadata.model]);
+  if (settings.steps != null) facts.push(["Steps", String(settings.steps)]);
+  if (settings.cfg_scale != null || settings.guidance_scale != null) facts.push(["Guidance", String(settings.cfg_scale ?? settings.guidance_scale)]);
+  if (settings.ip_adapter_scale != null) facts.push(["IP-Adapter scale", String(settings.ip_adapter_scale)]);
+  if (settings.temperature != null) facts.push(["Temperature", String(settings.temperature)]);
+  if (settings.top_k != null) facts.push(["Top-k / top-p", `${settings.top_k} / ${settings.top_p ?? "Not recorded"}`]);
+  if (metadata.device_used) facts.push(["Recorded device", metadata.device_used]);
+  if (metadata.reference_sha256) facts.push(["Reference SHA-256", metadata.reference_sha256]);
+  if (metadata.prompt_file_sha256) facts.push(["Prompt file SHA-256", metadata.prompt_file_sha256]);
+  return facts;
+}
+function showExperimentCandidate(batch, record) {
+  const label = hardCaseLabel(record);
+  byId("candidate-title").textContent = `${batch.title} / ${label}`;
+  const preview = byId("candidate-image");
+  preview.hidden = !record.available;
+  byId("candidate-unavailable").hidden = Boolean(record.available);
+  if (record.available && record.image_url) preview.src = siteUrl(record.image_url);
+  else preview.removeAttribute("src");
+  preview.alt = experimentAlt(batch, record);
+  byId("candidate-decision").textContent = "INDEPENDENT REVIEW PENDING";
+  byId("candidate-prompt").textContent = `Requested: ${record.prompt || "Prompt not recorded"}`;
+  setFacts(byId("candidate-facts"), [
+    ["Seed", String(record.seed ?? "Not recorded")],
+    ["Generation time", Number.isFinite(record.generation_seconds) ? `${record.generation_seconds.toFixed(3)} s` : "Not recorded"],
+    ["Requested hard case", label], ...batchFacts(batch),
+  ]);
+  byId("candidate-review-note").textContent = "Raw experiment candidate. Independent validity checks and annotations are pending. Not approved training data.";
+  byId("candidate-dialog").showModal();
+  byId("candidate-dialog").scrollTop = 0;
+}
+function renderExperimentBatch(batch) {
+  const section = document.createElement("section");
+  section.className = "experiment-batch";
+  section.id = batch.id;
+  const header = document.createElement("div"); header.className = "batch-heading";
+  const heading = document.createElement("h3"); heading.textContent = batch.title;
+  const count = document.createElement("span"); count.className = "mono batch-count";
+  count.textContent = batch.record_count ? `${batch.image_count} / ${batch.record_count} IMAGES AVAILABLE` : "MANIFEST ONLY";
+  header.append(heading, count); section.append(header);
+  const settings = batch.settings || {};
+  const summary = document.createElement("p"); summary.className = "batch-settings";
+  summary.textContent = batch.family === "llamagen512"
+    ? `${settings.image_size ?? "Unknown"} px · Guidance ${settings.cfg_scale ?? "not recorded"} · Temperature ${settings.temperature ?? "not recorded"} · Top-k ${settings.top_k ?? "not recorded"}`
+    : `${settings.width ?? "Unknown"} px · ${settings.steps ?? "Unknown"} steps · Guidance ${settings.guidance_scale ?? "not recorded"} · IP-Adapter ${settings.ip_adapter_scale ?? "not recorded"}`;
+  section.append(summary);
+  if (batch.metadata?.reference_sha256) {
+    const reference = document.createElement("p"); reference.className = "batch-reference";
+    reference.textContent = `Reference SHA-256: ${batch.metadata.reference_sha256.slice(0, 12)}…`;
+    section.append(reference);
+  }
+  if (batch.records?.length) {
+    const gallery = document.createElement("div"); gallery.className = "candidate-gallery";
+    gallery.setAttribute("aria-label", batch.title);
+    batch.records.forEach((record) => {
+      const card = document.createElement("button"); card.className = "candidate-card";
+      const label = hardCaseLabel(record);
+      card.setAttribute("aria-label", `View ${batch.title}, ${label}, review pending`);
+      if (record.available && record.image_url) {
+        const photo = document.createElement("img"); photo.src = siteUrl(record.image_url);
+        photo.alt = experimentAlt(batch, record);
+        photo.loading = "lazy"; photo.width = settings.image_size || settings.width || 512; photo.height = settings.image_size || settings.height || 512;
+        photo.addEventListener("error", () => photo.replaceWith(missingCandidateImage()));
+        card.append(photo);
+      } else card.append(missingCandidateImage());
+      const caption = document.createElement("span"); caption.className = "candidate-caption"; caption.textContent = label;
+      const meta = document.createElement("span"); meta.className = "candidate-meta";
+      const review = document.createElement("span"); review.textContent = "Unreviewed";
+      const seed = document.createElement("span"); seed.textContent = `Seed ${record.seed ?? "?"}`;
+      meta.append(review, seed); card.append(caption, meta);
+      card.addEventListener("click", () => showExperimentCandidate(batch, record));
+      gallery.append(card);
+    });
+    section.append(gallery);
+  } else {
+    const empty = document.createElement("p"); empty.className = "batch-empty";
+    empty.textContent = `No candidate images or records were uploaded for this attempt. The saved manifest says “${batch.manifest_status}”; this is a historical record, not a live process status.`;
+    section.append(empty);
+  }
+  if (!["missing", "invalid"].includes(batch.manifest_status)) {
+    const manifest = document.createElement("a"); manifest.className = "text-link batch-manifest";
+    manifest.href = siteUrl(batch.manifest_url); manifest.target = "_blank"; manifest.rel = "noreferrer";
+    manifest.textContent = "Open recorded settings ↗"; section.append(manifest);
+  }
+  return section;
+}
+async function loadExperiments() {
+  const families = { llamagen512: byId("llamagen512-batches"), sdxl: byId("sdxl-batches") };
+  try {
+    const response = await fetch(siteUrl(staticSite ? "experiment-evidence.json" : "api/experiments"));
+    if (!response.ok) throw new Error("unavailable");
+    const evidence = await response.json();
+    Object.values(families).forEach((container) => container.replaceChildren());
+    evidence.batches.forEach((batch) => families[batch.family]?.append(renderExperimentBatch(batch)));
+  } catch {
+    Object.values(families).forEach((container) => { container.textContent = "The uploaded experiment evidence is unavailable in this copy of the site. Read the trial record for its documented status."; });
+  }
+}
+
 const documentLabels = {
   "research-phases.md": "Research phases", "data-guide.md": "Data and annotation guide",
   "experiments.md": "Training experiment procedure", "evaluation.md": "Evaluation protocol",
   "deployment.md": "Deployment plan", "related-work.md": "Related work",
+  "generator-evidence.md": "Uploaded generator evidence",
   "experiments/week1-llamagen-feasibility/results.md": "LlamaGen 256 px trial",
   "experiments/llamagen-512-feasibility/results.md": "LlamaGen 512 px trial",
   "experiments/sdxl-image-conditioned-feasibility/results.md": "SDXL feasibility trial",
@@ -531,3 +672,4 @@ async function loadEvidence() {
 renderBox();
 loadEvidence();
 loadCollection();
+loadExperiments();

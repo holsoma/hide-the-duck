@@ -16,6 +16,14 @@ checkout. The existing YOLO smoke test is a recorded run of a generic detector. 
 not a trained rubber-duck baseline and its detections are not duck accuracy results.
 There is no live image inference endpoint yet.
 
+The generator gallery includes the five recorded LlamaGen 256 px candidates, two
+five-image LlamaGen 512 px prompt batches and two five-image SDXL retries. The
+original SDXL directory has an incomplete manifest and no candidate images. New
+candidates remain unreviewed. Prompts, seeds and settings describe the recorded
+requests; they do not establish that an output contains its intended hard case.
+See [generator evidence](../docs/generator-evidence.md) for batch identity, inspected
+files and review limits.
+
 The page includes a browser-only JPEG/PNG preview, a draft bounding-box editor and
 YOLO label download. Uploaded files stay in the browser. Labels use class `0`
 (`duck`) and still require review before training. The sample box is an illustrative
@@ -29,6 +37,10 @@ do not infer dataset balance from the gallery sample.
 
 ## Manual GitHub Pages publication
 
+The published notebook is at [holsoma.github.io/hide-the-duck](https://holsoma.github.io/hide-the-duck/).
+Its first publication on 6 October 2026 includes all 25 distinct generator candidates.
+The 20 candidates from the uploaded 512 px and SDXL batches remain pending review.
+
 Build a fresh static snapshot:
 
 ```powershell
@@ -37,10 +49,12 @@ python app/export_site.py
 
 The command prints the release directory under `outputs/`. It packages the site,
 available recorded sample images, the sanitised smoke report, five LlamaGen 256 px
-candidates and selected source documents. It omits private home paths from the
+candidates, twenty uploaded 512 px/SDXL candidates, sanitised generator metadata and
+selected source documents. It omits private home paths from the
 document copies and JPEG EXIF/XMP metadata from the sample images. It does not
-include model weights, full datasets, the internal timetable or generator output
-directories.
+include model weights, full datasets, private reference files, the internal timetable
+or raw generator manifests. It copies only allowlisted candidate images and selected
+metadata; it does not publish the generator output directories as directory listings.
 
 Publish the release directory as the root of the repository's `gh-pages` branch.
 Configure GitHub Pages to **Deploy from a branch**, select `gh-pages` and `/ (root)`.
@@ -57,18 +71,28 @@ assets and source-document links support a project URL such as `/hide-the-duck/`
 | --- | --- |
 | `/` | `app/site/index.html` and static files inside `app/site/` |
 | `/api/status` | File availability and explicit baseline/inference status |
+| `/api/experiments` | Sanitised registry of the two 512 px batches, incomplete SDXL manifest and two SDXL retries |
 | `/evidence/raw-image.jpg` | `data/samples/duck-smoke.jpg` |
 | `/evidence/smoke-prediction.jpg` | `outputs/smoke/detector/prediction.jpg` |
 | `/evidence/smoke-report.json` | Selected fields from `outputs/smoke/detector/report.json` |
 | `/evidence/candidates/00.png` through `/evidence/candidates/04.png` | Committed LlamaGen feasibility candidates |
+| `/evidence/generation/<batch>/manifest.json` | Sanitised metadata for an allowlisted uploaded generator batch |
+| `/evidence/generation/<batch>/<candidate.png>` | Allowlisted PNG named by that batch's manifest |
 | `/docs/data-guide.md` and other listed document names | Allowlisted Markdown files from `docs/` |
 | `/docs/experiments/week1-llamagen-feasibility/results.md` | Allowlisted experiment report |
+| `/docs/generator-evidence.md` | Uploaded batch inventory, reference comparison and review limits |
+| `/docs/experiments/llamagen-512-feasibility/results.md` and `/docs/experiments/sdxl-image-conditioned-feasibility/results.md` | Updated generator trial evidence |
 
 The status endpoint lists available document routes. Markdown is served as plain
 text. Missing local evidence returns HTTP 404 and its availability is false in the
 status response. The report omits the absolute input image path and unknown fields;
 checkpoint paths are reduced to their filename. The server does not serve arbitrary
 repository paths or directory listings.
+
+The static snapshot stores the same sanitised batch registry in
+`experiment-evidence.json` and copies the corresponding candidate images. Completed
+512 px and SDXL retry records have pending review status. The empty original SDXL
+manifest remains visible as incomplete evidence, rather than a successful batch.
 
 ## Connecting a trained model later
 
@@ -86,8 +110,8 @@ deliverables, separate from serving this page.
 ## Verification
 
 ```powershell
-python -m pytest tests/test_site_server.py tests/test_site_export.py
-ruff check app/serve.py app/export_site.py tests/test_site_server.py tests/test_site_export.py
+python -m pytest tests/test_site_server.py tests/test_site_export.py tests/test_experiment_evidence.py
+ruff check app tests
 ```
 
 The tests verify that missing evidence is reported correctly, private report fields

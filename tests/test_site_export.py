@@ -25,7 +25,8 @@ def source_repository(tmp_path):
     docs = root / "docs"
     docs.mkdir()
     (docs / "research-phases.md").write_text(
-        "# Phases\nExample: /Users/example/project and C:\\Users\\example\\project", encoding="utf-8"
+        "# Phases\nExample: /Users/example/project and C:\\Users\\example\\project",
+        encoding="utf-8",
     )
     (docs / "completion-plan.md").write_text("internal timetable", encoding="utf-8")
     return root
@@ -48,6 +49,9 @@ def test_static_release_has_truthful_status_and_no_private_files(source_reposito
     document = (destination / "source-docs" / "research-phases.md.txt").read_text()
     assert "example" not in document
     assert "<home>" in document
+    registry = json.loads((destination / "experiment-evidence.json").read_text())
+    assert len(registry["batches"]) == 5
+    assert all(batch["manifest_status"] == "missing" for batch in registry["batches"])
 
 
 def test_export_does_not_overwrite_existing_files(source_repository, tmp_path):
@@ -75,3 +79,36 @@ def test_corrupt_jpeg_is_rejected(tmp_path):
     source.write_bytes(b"\xff\xd8broken")
     with pytest.raises(ValueError):
         exporter.copy_image(source, tmp_path / "public.jpg")
+
+
+def test_export_copies_only_recorded_generator_images_and_public_manifests(
+    source_repository, tmp_path
+):
+    batch_id = "llamagen-xl-stage2-512"
+    source = source_repository / "outputs" / "generator" / batch_id
+    source.mkdir(parents=True)
+    (source / "candidate.png").write_bytes(b"public image fixture")
+    (source / "model.pt").write_bytes(b"private model")
+    (source / "unlisted.png").write_bytes(b"unlisted image")
+    (source / "manifest.json").write_text(
+        json.dumps(
+            {
+                "checkpoint": {"filename": "model.pt", "path": "/Users/private/model.pt"},
+                "records": [
+                    {"id": "partial-occlusion", "output_path": "/Users/private/candidate.png"}
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+    destination = exporter.export_site(tmp_path / "release", source_repository)
+    registry = json.loads((destination / "experiment-evidence.json").read_text())
+    batch = next(item for item in registry["batches"] if item["id"] == batch_id)
+    assert batch["image_count"] == 1
+    assert (destination / batch["records"][0]["image_url"]).read_bytes() == b"public image fixture"
+    public_manifest = (destination / batch["manifest_url"]).read_text()
+    assert "/Users/" not in public_manifest
+    assert "private" not in public_manifest
+    assert json.loads(public_manifest)["records"][0]["review_status"] == "pending"
+    assert not (destination / "evidence" / "generation" / batch_id / "model.pt").exists()
+    assert not (destination / "evidence" / "generation" / batch_id / "unlisted.png").exists()

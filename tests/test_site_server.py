@@ -141,3 +141,48 @@ def test_containment_rejects_file_outside_root(tmp_path):
     outside.write_text("secret", encoding="utf-8")
     assert site_server.contained_file(root, "../secret.txt") is None
     assert site_server.contained_file(root, str(outside)) is None
+
+
+def test_experiment_registry_and_sanitised_manifest(running_server, repository):
+    batch_id = "sdxl-ip-adapter-feasibility-retry1"
+    directory = repository / "outputs" / "generator" / batch_id
+    directory.mkdir(parents=True)
+    (directory / "candidate.png").write_bytes(b"image fixture")
+    (directory / "manifest.json").write_text(
+        json.dumps(
+            {
+                "status": "generated_unreviewed",
+                "checkpoint": "C:\\private\\model.pt",
+                "records": [{"id": "partial-occlusion", "file": "candidate.png", "seed": 9}],
+            }
+        ),
+        encoding="utf-8",
+    )
+    status, _, body = request(running_server, "/api/experiments")
+    assert status == 200
+    batch = next(item for item in json.loads(body)["batches"] if item["id"] == batch_id)
+    assert batch["image_count"] == 1
+    assert batch["records"][0]["review_status"] == "pending"
+    status, content_type, body = request(
+        running_server, f"/evidence/generation/{batch_id}/manifest.json"
+    )
+    assert status == 200
+    assert content_type.startswith("application/json")
+    assert b"private" not in body
+    assert (
+        request(running_server, f"/evidence/generation/{batch_id}/candidate.png")[2]
+        == b"image fixture"
+    )
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "/evidence/generation/unknown/manifest.json",
+        "/evidence/generation/llamagen-xl-stage2-512/manifest.json",
+        "/evidence/generation/../.env",
+        "/evidence/generation/llamagen-xl-stage2-512/%2e%2e/%2e%2e/.env",
+    ],
+)
+def test_missing_and_traversed_generation_routes_return_not_found(running_server, path):
+    assert request(running_server, path)[0] == 404

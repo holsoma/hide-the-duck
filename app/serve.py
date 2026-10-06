@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import json
 import mimetypes
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -11,6 +12,12 @@ from typing import Any
 from urllib.parse import unquote, urlsplit
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
+EXPERIMENT_SPEC = importlib.util.spec_from_file_location(
+    "experiment_evidence", REPOSITORY_ROOT / "app" / "experiment_evidence.py"
+)
+assert EXPERIMENT_SPEC is not None and EXPERIMENT_SPEC.loader is not None
+experiments = importlib.util.module_from_spec(EXPERIMENT_SPEC)
+EXPERIMENT_SPEC.loader.exec_module(experiments)
 DOCUMENTS = {
     name: f"docs/{name}"
     for name in (
@@ -18,6 +25,7 @@ DOCUMENTS = {
         "project-plan.md",
         "completion-plan.md",
         "research-phases.md",
+        "generator-evidence.md",
         "weekly-plan.md",
         "week1-feasibility.md",
         "data-guide.md",
@@ -187,6 +195,24 @@ class SiteHandler(BaseHTTPRequestHandler):
         root = self.server.repository_root
         if path == "/api/status":
             self._json(project_status(root), 200, send_body)
+            return
+        if path == "/api/experiments":
+            self._json(experiments.experiment_registry(root), 200, send_body)
+            return
+        if path.startswith("/evidence/generation/"):
+            parts = path.removeprefix("/evidence/generation/").split("/")
+            if len(parts) != 2:
+                self._not_found(send_body)
+                return
+            batch_id, name = parts
+            if name == "manifest.json":
+                manifest, _ = experiments.read_manifest(root, batch_id)
+                if manifest is None:
+                    self._not_found(send_body)
+                else:
+                    self._json(experiments.public_batch(root, batch_id), 200, send_body)
+            else:
+                self._file(experiments.generation_image(root, batch_id, name), send_body)
             return
         if path == "/evidence/smoke-report.json":
             report = read_public_report(root)

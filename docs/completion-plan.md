@@ -17,10 +17,10 @@ Pause SDXL tuning until the real baseline and local demonstration work. Further 
 - One raw local sample exists at `data/samples/duck-smoke.jpg`.
 - A local generic `yolo11n.pt` smoke run is recorded in `outputs/smoke/detector/report.json`, with a saved prediction image. This establishes that a detector command ran; it does not establish rubber-duck accuracy, a duck-specific checkpoint or a trained baseline. The recorded duration includes initialisation and is not a deployment latency benchmark.
 - No reviewed duck dataset or completed duck-training experiment is established by those files.
-- SDXL results are reported by the user, but candidate images and a reviewed manifest are absent from this checkout. The [trial record](../experiments/sdxl-image-conditioned-feasibility/results.md) remains evidence-pending.
+- Both LlamaGen 512 px prompt batches and both completed SDXL retries now have uploaded manifests and five images each. Independent reviews remain pending. The original SDXL directory has an incomplete manifest and no candidate images. The [generator evidence guide](generator-evidence.md) separates recorded settings and inspected files from pending acceptance decisions.
 - The first local site is a documentation and evidence viewer. Annotation examples, trained-baseline results and live duck inference must be added with real artefacts, rather than invented outputs.
 
-The sample, smoke report, prediction image and model weights are ignored local files. A fresh checkout needs its own inputs or deliberately packaged demonstration assets. See the [app README](../app/README.md) for the site command and available evidence.
+The sample, smoke report, prediction image, uploaded generator evidence and model weights are ignored local files. A fresh checkout needs its own inputs or deliberately packaged demonstration assets. See the [app README](../app/README.md) for the site command, public export and available evidence.
 
 ## People and review
 
