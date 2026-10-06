@@ -3,7 +3,9 @@
 This is the working baseline path for Apple Silicon: annotate real photographs,
 import the website's YOLO ZIP, review labels, train YOLO11n and serve its saved
 duck checkpoint locally. Synthetic examples belong in the later comparison.
-No reviewed real dataset or measured duck baseline is supplied by this code.
+The repository includes the 55-image real pilot dataset with approved review
+records. No trained real-image checkpoint or measured duck baseline is supplied.
+Follow [the Mac pilot instructions](mac-pilot.md) to pull this dataset and train it.
 
 ## Install on the Mac
 

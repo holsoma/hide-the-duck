@@ -1,0 +1,1528 @@
+{
+  "format": "hide-the-duck-dataset",
+  "version": 1,
+  "created_at": "2026-10-06T18:32:14.786281+00:00",
+  "source_kind": "real",
+  "box_rule": "visible-extent",
+  "input_manifest_sha256": "59599a255990ef69b582d9f77f57912fa9934dabecb641f86cebca9a7f709d16",
+  "dataset_fingerprint": "ae96eb944f904139f3cd45aeab5d1582d7904e726f0747514f8e365e79959528",
+  "records": [
+    {
+      "id": "008626c7881cf0efb2deb1537a6d12f695c8c2df74151f49761d927af88b52f6",
+      "originalName": "IMG_0220.jpeg",
+      "mime": "image/jpeg",
+      "width": 3024,
+      "height": 4032,
+      "boxes": [
+        [
+          629,
+          2119,
+          1086,
+          2616
+        ]
+      ],
+      "annotationStatus": "labelled",
+      "reviewStatus": "pending",
+      "captureGroup": "capture-2f32dd16-7373-48d7-ba4a-5acbd0065064",
+      "split": "train",
+      "condition": "unobscured",
+      "tags": [
+        "unusual-viewpoint"
+      ],
+      "annotator": "zh",
+      "notes": "",
+      "imagePath": "images/train/duck_008626c7881cf0ef.jpg",
+      "labelPath": "labels/train/duck_008626c7881cf0ef.txt",
+      "image_sha256": "008626c7881cf0efb2deb1537a6d12f695c8c2df74151f49761d927af88b52f6",
+      "label_sha256": "f7304e862a0902db637cb9ba924f819177501937b5610c83d9adec750c1cfcaf"
+    },
+    {
+      "id": "06c59e93bd4ab479a8b98975ecfd341d52c2538ad11fec658bf8e62d0e31e30d",
+      "originalName": "IMG_0285.jpeg",
+      "mime": "image/jpeg",
+      "width": 3024,
+      "height": 4032,
+      "boxes": [
+        [
+          1179,
+          2334,
+          1763,
+          2911
+        ]
+      ],
+      "annotationStatus": "labelled",
+      "reviewStatus": "pending",
+      "captureGroup": "capture-2f32dd16-7373-48d7-ba4a-5acbd0065064",
+      "split": "train",
+      "condition": "unobscured",
+      "tags": [
+        "distractors"
+      ],
+      "annotator": "zh",
+      "notes": "",
+      "imagePath": "images/train/duck_06c59e93bd4ab479.jpg",
+      "labelPath": "labels/train/duck_06c59e93bd4ab479.txt",
+      "image_sha256": "06c59e93bd4ab479a8b98975ecfd341d52c2538ad11fec658bf8e62d0e31e30d",
+      "label_sha256": "35119d85c71ca8f8052d642c5ea356945b7c13244a91021fef276bf22859f92c"
+    },
+    {
+      "id": "08e4b89d0a996f8da74ab099f03330224e51046c463b3252ec662561379bab08",
+      "originalName": "IMG_0376.jpeg",
+      "mime": "image/jpeg",
+      "width": 3024,
+      "height": 4032,
+      "boxes": [],
+      "annotationStatus": "negative",
+      "reviewStatus": "pending",
+      "captureGroup": "capture-316af9c7-dcd4-4e06-97bb-ed5315227172",
+      "split": "train",
+      "condition": "no-duck",
+      "tags": [],
+      "annotator": "zh",
+      "notes": "",
+      "imagePath": "images/train/duck_08e4b89d0a996f8d.jpg",
+      "labelPath": "labels/train/duck_08e4b89d0a996f8d.txt",
+      "image_sha256": "08e4b89d0a996f8da74ab099f03330224e51046c463b3252ec662561379bab08",
+      "label_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "0fc8a783d2d5f0ca3cd84657935c105aaa46ed2ebbacf2a4360da19e3fbab876",
+      "originalName": "IMG_0340.jpeg",
+      "mime": "image/jpeg",
+      "width": 3024,
+      "height": 4032,
+      "boxes": [
+        [
+          2270,
+          1183,
+          2966,
+          1871
+        ]
+      ],
+      "annotationStatus": "labelled",
+      "reviewStatus": "pending",
+      "captureGroup": "capture-87a78462-3474-4460-847a-cd8be13d857d",
+      "split": "train",
+      "condition": "unobscured",
+      "tags": [],
+      "annotator": "amos",
+      "notes": "",
+      "imagePath": "images/train/duck_0fc8a783d2d5f0ca.jpg",
+      "labelPath": "labels/train/duck_0fc8a783d2d5f0ca.txt",
+      "image_sha256": "0fc8a783d2d5f0ca3cd84657935c105aaa46ed2ebbacf2a4360da19e3fbab876",
+      "label_sha256": "e4d5f00a9d78a4f00159cd06f14470c7d79d9b34c3133037c93d9748d7ea16cf"
+    },
+    {
+      "id": "233d7ea230efa6597800e08ce70ddd8e4ff5ec8a30c767f05439b81e1ddac81c",
+      "originalName": "IMG_0317.jpeg",
+      "mime": "image/jpeg",
+      "width": 3024,
+      "height": 4032,
+      "boxes": [
+        [
+          1735,
+          2578,
+          2302,
+          3128
+        ]
+      ],
+      "annotationStatus": "labelled",
+      "reviewStatus": "pending",
+      "captureGroup": "capture-e3a28db6-a7cd-4fc6-a8c9-8345b80ae059",
+      "split": "val",
+      "condition": "unobscured",
+      "tags": [
+        "unusual-viewpoint"
+      ],
+      "annotator": "amos",
+      "notes": "",
+      "imagePath": "images/val/duck_233d7ea230efa659.jpg",
+      "labelPath": "labels/val/duck_233d7ea230efa659.txt",
+      "image_sha256": "233d7ea230efa6597800e08ce70ddd8e4ff5ec8a30c767f05439b81e1ddac81c",
+      "label_sha256": "3178793af07d34324e49cc1d59f198b672b16a1a058af8771922ce79feaffb2e"
+    },
+    {
+      "id": "2cf7ff719c7069734d6da61502226a08efbd6c7dc84673b791beddc0d0571042",
+      "originalName": "IMG_0338.jpeg",
+      "mime": "image/jpeg",
+      "width": 3024,
+      "height": 4032,
+      "boxes": [
+        [
+          894,
+          1305,
+          1527,
+          1993
+        ]
+      ],
+      "annotationStatus": "labelled",
+      "reviewStatus": "pending",
+      "captureGroup": "capture-87a78462-3474-4460-847a-cd8be13d857d",
+      "split": "train",
+      "condition": "unobscured",
+      "tags": [
+        "unusual-viewpoint"
+      ],
+      "annotator": "amos",
+      "notes": "",
+      "imagePath": "images/train/duck_2cf7ff719c706973.jpg",
+      "labelPath": "labels/train/duck_2cf7ff719c706973.txt",
+      "image_sha256": "2cf7ff719c7069734d6da61502226a08efbd6c7dc84673b791beddc0d0571042",
+      "label_sha256": "1b7639f82403ad3272995767d34819333b6bda7c97c79725f89e2d8ea80927bc"
+    },
+    {
+      "id": "2e1c01660f4a21add7d64e93e6fd06913e01c775215732397c38cc239b623a25",
+      "originalName": "IMG_0236.jpeg",
+      "mime": "image/jpeg",
+      "width": 3024,
+      "height": 4032,
+      "boxes": [
+        [
+          49,
+          1759,
+          737,
+          2422
+        ]
+      ],
+      "annotationStatus": "labelled",
+      "reviewStatus": "pending",
+      "captureGroup": "capture-2f32dd16-7373-48d7-ba4a-5acbd0065064",
+      "split": "train",
+      "condition": "unobscured",
+      "tags": [
+        "clutter"
+      ],
+      "annotator": "zh",
+      "notes": "",
+      "imagePath": "images/train/duck_2e1c01660f4a21ad.jpg",
+      "labelPath": "labels/train/duck_2e1c01660f4a21ad.txt",
+      "image_sha256": "2e1c01660f4a21add7d64e93e6fd06913e01c775215732397c38cc239b623a25",
+      "label_sha256": "1eea2288b49d87ae19baf1c5fc1c0847d63a6c0c6932663c7dbfd65bec285f68"
+    },
+    {
+      "id": "345f0de7e0b561096a9f341b3f28608eca0367b98da0046d3394bff1484ffd3e",
+      "originalName": "IMG_0260.jpeg",
+      "mime": "image/jpeg",
+      "width": 3024,
+      "height": 4032,
+      "boxes": [
+        [
+          1868,
+          2006,
+          2506,
+          2679
+        ]
+      ],
+      "annotationStatus": "labelled",
+      "reviewStatus": "pending",
+      "captureGroup": "capture-2f32dd16-7373-48d7-ba4a-5acbd0065064",
+      "split": "train",
+      "condition": "unobscured",
+      "tags": [
+        "unusual-viewpoint",
+        "distractors"
+      ],
+      "annotator": "zh",
+      "notes": "",
+      "imagePath": "images/train/duck_345f0de7e0b56109.jpg",
+      "labelPath": "labels/train/duck_345f0de7e0b56109.txt",
+      "image_sha256": "345f0de7e0b561096a9f341b3f28608eca0367b98da0046d3394bff1484ffd3e",
+      "label_sha256": "b6eb50c676fd1366bee9a302287931e9e05ea693d5b30b1dbe086c29bf20e019"
+    },
+    {
+      "id": "36ad0207e8d79e539f30d6bf9eafcd526b2aa12073b83f787f698a6d25c52656",
+      "originalName": "IMG_0307.jpeg",
+      "mime": "image/jpeg",
+      "width": 3024,
+      "height": 4032,
+      "boxes": [
+        [
+          304,
+          2327,
+          723,
+          2706
+        ]
+      ],
+      "annotationStatus": "labelled",
+      "reviewStatus": "pending",
+      "captureGroup": "capture-e3a28db6-a7cd-4fc6-a8c9-8345b80ae059",
+      "split": "val",
+      "condition": "unobscured",
+      "tags": [
+        "unusual-viewpoint"
+      ],
+      "annotator": "amos",
+      "notes": "",
+      "imagePath": "images/val/duck_36ad0207e8d79e53.jpg",
+      "labelPath": "labels/val/duck_36ad0207e8d79e53.txt",
+      "image_sha256": "36ad0207e8d79e539f30d6bf9eafcd526b2aa12073b83f787f698a6d25c52656",
+      "label_sha256": "0d5f16851b6d90e0a01d3460a20d15de978f9fc228020bb50634b62a1408d38d"
+    },
+    {
+      "id": "3731dcf3d941326cdedcfa40b956ca95beb848635b39338019b15e7b743e8043",
+      "originalName": "IMG_0210.jpeg",
+      "mime": "image/jpeg",
+      "width": 3024,
+      "height": 4032,
+      "boxes": [
+        [
+          1281,
+          1629,
+          1914,
+          2265
+        ]
+      ],
+      "annotationStatus": "labelled",
+      "reviewStatus": "pending",
+      "captureGroup": "capture-87a78462-3474-4460-847a-cd8be13d857d",
+      "split": "train",
+      "condition": "unobscured",
+      "tags": [
+        "distractors"
+      ],
+      "annotator": "amos",
+      "notes": "",
+      "imagePath": "images/train/duck_3731dcf3d941326c.jpg",
+      "labelPath": "labels/train/duck_3731dcf3d941326c.txt",
+      "image_sha256": "3731dcf3d941326cdedcfa40b956ca95beb848635b39338019b15e7b743e8043",
+      "label_sha256": "25b73519cfc0c0feb1edac24b52cf12a39fecee4ef8796acd157d9e40a9708ee"
+    },
+    {
+      "id": "39edbd03d9ac9122d43a0135fa77bc826b2c13e2cc619ebcde72dafc8cbac3b3",
+      "originalName": "IMG_0196.jpeg",
+      "mime": "image/jpeg",
+      "width": 3024,
+      "height": 4032,
+      "boxes": [
+        [
+          903,
+          2026,
+          2106,
+          3157
+        ]
+      ],
+      "annotationStatus": "labelled",
+      "reviewStatus": "pending",
+      "captureGroup": "capture-2f32dd16-7373-48d7-ba4a-5acbd0065064",
+      "split": "train",
+      "condition": "partial-occlusion",
+      "tags": [
+        "unusual-viewpoint"
+      ],
+      "annotator": "zh",
+      "notes": "",
+      "imagePath": "images/train/duck_39edbd03d9ac9122.jpg",
+      "labelPath": "labels/train/duck_39edbd03d9ac9122.txt",
+      "image_sha256": "39edbd03d9ac9122d43a0135fa77bc826b2c13e2cc619ebcde72dafc8cbac3b3",
+      "label_sha256": "3c07ecbd2a3b50461f95bf9a08372ab88bb32aa6a04ad215c98082b8d5c065f0"
+    },
+    {
+      "id": "416b0538beeaeff8eb6e5677651f3f3f2f224a57d1b430f6f95523956250e834",
+      "originalName": "IMG_0361.jpeg",
+      "mime": "image/jpeg",
+      "width": 3024,
+      "height": 4032,
+      "boxes": [],
+      "annotationStatus": "negative",
+      "reviewStatus": "pending",
+      "captureGroup": "capture-e3a28db6-a7cd-4fc6-a8c9-8345b80ae059",
+      "split": "val",
+      "condition": "no-duck",
+      "tags": [],
+      "annotator": "amos",
+      "notes": "",
+      "imagePath": "images/val/duck_416b0538beeaeff8.jpg",
+      "labelPath": "labels/val/duck_416b0538beeaeff8.txt",
+      "image_sha256": "416b0538beeaeff8eb6e5677651f3f3f2f224a57d1b430f6f95523956250e834",
+      "label_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "486616711f5b7219b95d9378b4191d202c4740fda4d77faaf5341117206bf092",
+      "originalName": "IMG_0375.jpeg",
+      "mime": "image/jpeg",
+      "width": 3024,
+      "height": 4032,
+      "boxes": [],
+      "annotationStatus": "negative",
+      "reviewStatus": "pending",
+      "captureGroup": "capture-316af9c7-dcd4-4e06-97bb-ed5315227172",
+      "split": "train",
+      "condition": "no-duck",
+      "tags": [],
+      "annotator": "zh",
+      "notes": "",
+      "imagePath": "images/train/duck_486616711f5b7219.jpg",
+      "labelPath": "labels/train/duck_486616711f5b7219.txt",
+      "image_sha256": "486616711f5b7219b95d9378b4191d202c4740fda4d77faaf5341117206bf092",
+      "label_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "4ca1bdc4aaa0927f1a16a5eef050f54578dd89938f98a60328e672dd1bb63770",
+      "originalName": "IMG_0189.jpeg",
+      "mime": "image/jpeg",
+      "width": 3024,
+      "height": 4032,
+      "boxes": [
+        [
+          773,
+          1238,
+          2292,
+          2869
+        ]
+      ],
+      "annotationStatus": "labelled",
+      "reviewStatus": "pending",
+      "captureGroup": "capture-2f32dd16-7373-48d7-ba4a-5acbd0065064",
+      "split": "train",
+      "condition": "unobscured",
+      "tags": [],
+      "annotator": "zh",
+      "notes": "",
+      "imagePath": "images/train/duck_4ca1bdc4aaa0927f.jpg",
+      "labelPath": "labels/train/duck_4ca1bdc4aaa0927f.txt",
+      "image_sha256": "4ca1bdc4aaa0927f1a16a5eef050f54578dd89938f98a60328e672dd1bb63770",
+      "label_sha256": "7b408ae5b2d680f9194f3ddae6dd4e0786739373e6a985fa1f17816244b1c383"
+    },
+    {
+      "id": "55ffaba0c3a4c2e9a5f78f20a9bf7c9fcd408ca4298e8c7bdbe6f52f6f942faa",
+      "originalName": "IMG_0296.jpeg",
+      "mime": "image/jpeg",
+      "width": 3024,
+      "height": 4032,
+      "boxes": [
+        [
+          2213,
+          1887,
+          2901,
+          2496
+        ]
+      ],
+      "annotationStatus": "labelled",
+      "reviewStatus": "pending",
+      "captureGroup": "capture-e3a28db6-a7cd-4fc6-a8c9-8345b80ae059",
+      "split": "val",
+      "condition": "partial-occlusion",
+      "tags": [
+        "clutter",
+        "distractors"
+      ],
+      "annotator": "amos",
+      "notes": "",
+      "imagePath": "images/val/duck_55ffaba0c3a4c2e9.jpg",
+      "labelPath": "labels/val/duck_55ffaba0c3a4c2e9.txt",
+      "image_sha256": "55ffaba0c3a4c2e9a5f78f20a9bf7c9fcd408ca4298e8c7bdbe6f52f6f942faa",
+      "label_sha256": "926c40e0048ea8eac55aa13ecfb44cae9c391b1e246cf420524e171c22a702f1"
+    },
+    {
+      "id": "59ccd7d96ea4bb826a209f83e37f3bc5b32709bcb75cd19265151775d16b61c5",
+      "originalName": "IMG_0201.jpeg",
+      "mime": "image/jpeg",
+      "width": 3024,
+      "height": 4032,
+      "boxes": [
+        [
+          1145,
+          2079,
+          1457,
+          2656
+        ]
+      ],
+      "annotationStatus": "labelled",
+      "reviewStatus": "pending",
+      "captureGroup": "capture-2f32dd16-7373-48d7-ba4a-5acbd0065064",
+      "split": "train",
+      "condition": "partial-occlusion",
+      "tags": [],
+      "annotator": "zh",
+      "notes": "",
+      "imagePath": "images/train/duck_59ccd7d96ea4bb82.jpg",
+      "labelPath": "labels/train/duck_59ccd7d96ea4bb82.txt",
+      "image_sha256": "59ccd7d96ea4bb826a209f83e37f3bc5b32709bcb75cd19265151775d16b61c5",
+      "label_sha256": "2dbc907aecf126b33aa6373ea5fcc2571a923b7783f086a76813e8aacc46d5c8"
+    },
+    {
+      "id": "612a7f3d966b3dd7aa75b7751a8aeeab8b018fba7bc3fb8c262df7434e25a996",
+      "originalName": "IMG_0206.jpeg",
+      "mime": "image/jpeg",
+      "width": 3024,
+      "height": 4032,
+      "boxes": [
+        [
+          1010,
+          1258,
+          1321,
+          1562
+        ]
+      ],
+      "annotationStatus": "labelled",
+      "reviewStatus": "pending",
+      "captureGroup": "capture-87a78462-3474-4460-847a-cd8be13d857d",
+      "split": "train",
+      "condition": "unobscured",
+      "tags": [
+        "small-target"
+      ],
+      "annotator": "amos",
+      "notes": "",
+      "imagePath": "images/train/duck_612a7f3d966b3dd7.jpg",
+      "labelPath": "labels/train/duck_612a7f3d966b3dd7.txt",
+      "image_sha256": "612a7f3d966b3dd7aa75b7751a8aeeab8b018fba7bc3fb8c262df7434e25a996",
+      "label_sha256": "3fa6c2d40ee06c3bc54238ba09a1d41d26710730dcce5f89a8b613c4f3b2169d"
+    },
+    {
+      "id": "6d65a999d515f654371bed34c4cebe4e8842acff9196ef6adea68fc1bb59a07d",
+      "originalName": "IMG_0378.jpeg",
+      "mime": "image/jpeg",
+      "width": 3024,
+      "height": 4032,
+      "boxes": [],
+      "annotationStatus": "negative",
+      "reviewStatus": "pending",
+      "captureGroup": "capture-316af9c7-dcd4-4e06-97bb-ed5315227172",
+      "split": "train",
+      "condition": "no-duck",
+      "tags": [],
+      "annotator": "zh",
+      "notes": "",
+      "imagePath": "images/train/duck_6d65a999d515f654.jpg",
+      "labelPath": "labels/train/duck_6d65a999d515f654.txt",
+      "image_sha256": "6d65a999d515f654371bed34c4cebe4e8842acff9196ef6adea68fc1bb59a07d",
+      "label_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "7817a897d62eaae3b67f84e531bc56abe7e6f7004cdc4ae1d94904cc0418ed45",
+      "originalName": "IMG_0276.jpeg",
+      "mime": "image/jpeg",
+      "width": 3024,
+      "height": 4032,
+      "boxes": [
+        [
+          1708,
+          2356,
+          2324,
+          3015
+        ]
+      ],
+      "annotationStatus": "labelled",
+      "reviewStatus": "pending",
+      "captureGroup": "capture-2f32dd16-7373-48d7-ba4a-5acbd0065064",
+      "split": "train",
+      "condition": "unobscured",
+      "tags": [
+        "distractors"
+      ],
+      "annotator": "zh",
+      "notes": "",
+      "imagePath": "images/train/duck_7817a897d62eaae3.jpg",
+      "labelPath": "labels/train/duck_7817a897d62eaae3.txt",
+      "image_sha256": "7817a897d62eaae3b67f84e531bc56abe7e6f7004cdc4ae1d94904cc0418ed45",
+      "label_sha256": "cfad4e102174661e9b7a03387b777e9ec7e410f12350c337d92bb54fe1a43f98"
+    },
+    {
+      "id": "8635dd34fb582f636e2f0a3ddf483f85135389ede2c7a0e90c847b277654a1d0",
+      "originalName": "IMG_0360.jpeg",
+      "mime": "image/jpeg",
+      "width": 3024,
+      "height": 4032,
+      "boxes": [],
+      "annotationStatus": "negative",
+      "reviewStatus": "pending",
+      "captureGroup": "capture-e3a28db6-a7cd-4fc6-a8c9-8345b80ae059",
+      "split": "val",
+      "condition": "no-duck",
+      "tags": [],
+      "annotator": "amos",
+      "notes": "",
+      "imagePath": "images/val/duck_8635dd34fb582f63.jpg",
+      "labelPath": "labels/val/duck_8635dd34fb582f63.txt",
+      "image_sha256": "8635dd34fb582f636e2f0a3ddf483f85135389ede2c7a0e90c847b277654a1d0",
+      "label_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "86ff1b6d092bb47fe1ac5b4fd8c4a16a723073e8b38bb2c0922c009d669f26cd",
+      "originalName": "IMG_0256.jpeg",
+      "mime": "image/jpeg",
+      "width": 3024,
+      "height": 4032,
+      "boxes": [
+        [
+          1990,
+          1994,
+          2463,
+          2434
+        ]
+      ],
+      "annotationStatus": "labelled",
+      "reviewStatus": "pending",
+      "captureGroup": "capture-2f32dd16-7373-48d7-ba4a-5acbd0065064",
+      "split": "train",
+      "condition": "unobscured",
+      "tags": [
+        "clutter",
+        "distractors"
+      ],
+      "annotator": "zh",
+      "notes": "",
+      "imagePath": "images/train/duck_86ff1b6d092bb47f.jpg",
+      "labelPath": "labels/train/duck_86ff1b6d092bb47f.txt",
+      "image_sha256": "86ff1b6d092bb47fe1ac5b4fd8c4a16a723073e8b38bb2c0922c009d669f26cd",
+      "label_sha256": "f40103ee3af0501761460d46ca659c7e1ccf83289671c17bfc0203d62dfd6c3e"
+    },
+    {
+      "id": "875f01c5dbf4256d7a431a05e23ef651d53655855f0abaed3edfb834b7f59e2b",
+      "originalName": "IMG_0359.jpeg",
+      "mime": "image/jpeg",
+      "width": 3024,
+      "height": 4032,
+      "boxes": [],
+      "annotationStatus": "negative",
+      "reviewStatus": "pending",
+      "captureGroup": "capture-e3a28db6-a7cd-4fc6-a8c9-8345b80ae059",
+      "split": "val",
+      "condition": "no-duck",
+      "tags": [],
+      "annotator": "amos",
+      "notes": "",
+      "imagePath": "images/val/duck_875f01c5dbf4256d.jpg",
+      "labelPath": "labels/val/duck_875f01c5dbf4256d.txt",
+      "image_sha256": "875f01c5dbf4256d7a431a05e23ef651d53655855f0abaed3edfb834b7f59e2b",
+      "label_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "8967b96a4d80e700573d0b109e9a849d4cd9a1a6d9136dc53fdd3ef4e18724b5",
+      "originalName": "IMG_0293.jpeg",
+      "mime": "image/jpeg",
+      "width": 3024,
+      "height": 4032,
+      "boxes": [
+        [
+          14,
+          2853,
+          579,
+          3445
+        ]
+      ],
+      "annotationStatus": "labelled",
+      "reviewStatus": "pending",
+      "captureGroup": "capture-2f32dd16-7373-48d7-ba4a-5acbd0065064",
+      "split": "train",
+      "condition": "unobscured",
+      "tags": [
+        "distractors"
+      ],
+      "annotator": "zh",
+      "notes": "",
+      "imagePath": "images/train/duck_8967b96a4d80e700.jpg",
+      "labelPath": "labels/train/duck_8967b96a4d80e700.txt",
+      "image_sha256": "8967b96a4d80e700573d0b109e9a849d4cd9a1a6d9136dc53fdd3ef4e18724b5",
+      "label_sha256": "713943be55123893e5624782c8e43e6cc24826fff56d68bb674233c7f4b2895b"
+    },
+    {
+      "id": "8bd19dd8e228fc78593a94a6b000373441ba6df768c83eed4d0fbb01e18ea33b",
+      "originalName": "IMG_0195.jpeg",
+      "mime": "image/jpeg",
+      "width": 3024,
+      "height": 4032,
+      "boxes": [
+        [
+          1040,
+          1653,
+          2009,
+          2658
+        ]
+      ],
+      "annotationStatus": "labelled",
+      "reviewStatus": "pending",
+      "captureGroup": "capture-87a78462-3474-4460-847a-cd8be13d857d",
+      "split": "train",
+      "condition": "partial-occlusion",
+      "tags": [],
+      "annotator": "amos",
+      "notes": "",
+      "imagePath": "images/train/duck_8bd19dd8e228fc78.jpg",
+      "labelPath": "labels/train/duck_8bd19dd8e228fc78.txt",
+      "image_sha256": "8bd19dd8e228fc78593a94a6b000373441ba6df768c83eed4d0fbb01e18ea33b",
+      "label_sha256": "0f8ffee728d3e65bcdfb57883f44f0ab9481812bfa1fa03564af67cf90b4aba0"
+    },
+    {
+      "id": "a0ba5bcd5a5fd8187183ff6f5527282130eec1a33118aa37f14ac820fa846d83",
+      "originalName": "IMG_0324.jpeg",
+      "mime": "image/jpeg",
+      "width": 3024,
+      "height": 4032,
+      "boxes": [
+        [
+          1852,
+          2040,
+          2431,
+          2526
+        ]
+      ],
+      "annotationStatus": "labelled",
+      "reviewStatus": "pending",
+      "captureGroup": "capture-2f32dd16-7373-48d7-ba4a-5acbd0065064",
+      "split": "train",
+      "condition": "unobscured",
+      "tags": [
+        "unusual-viewpoint",
+        "distractors"
+      ],
+      "annotator": "zh",
+      "notes": "Visibility condition set to unobscured during merge after image inspection; original export had unassigned. Independent label review remains pending.",
+      "imagePath": "images/train/duck_a0ba5bcd5a5fd818.jpg",
+      "labelPath": "labels/train/duck_a0ba5bcd5a5fd818.txt",
+      "image_sha256": "a0ba5bcd5a5fd8187183ff6f5527282130eec1a33118aa37f14ac820fa846d83",
+      "label_sha256": "8c64e652d0efd09d5f432a65ac0cd07ee07ca4f2589c488d2e16484dc8d662e4"
+    },
+    {
+      "id": "a2570e912aac50a73a352b8c728bb78c930c7c2e244ff4e2a74c1055ce087171",
+      "originalName": "IMG_0300.jpeg",
+      "mime": "image/jpeg",
+      "width": 3024,
+      "height": 4032,
+      "boxes": [
+        [
+          2490,
+          2351,
+          3024,
+          2968
+        ]
+      ],
+      "annotationStatus": "labelled",
+      "reviewStatus": "pending",
+      "captureGroup": "capture-e3a28db6-a7cd-4fc6-a8c9-8345b80ae059",
+      "split": "val",
+      "condition": "partial-occlusion",
+      "tags": [
+        "unusual-viewpoint"
+      ],
+      "annotator": "amos",
+      "notes": "",
+      "imagePath": "images/val/duck_a2570e912aac50a7.jpg",
+      "labelPath": "labels/val/duck_a2570e912aac50a7.txt",
+      "image_sha256": "a2570e912aac50a73a352b8c728bb78c930c7c2e244ff4e2a74c1055ce087171",
+      "label_sha256": "d22b6b9e2bae47b5972f3ae8b9860499a97f6aa2948368e648997806ea6c29ff"
+    },
+    {
+      "id": "a4cbd21094cd2ffe5334502900b2f475e7a2a51b973795c9662db9cd973c7f7a",
+      "originalName": "IMG_0336.jpeg",
+      "mime": "image/jpeg",
+      "width": 3024,
+      "height": 4032,
+      "boxes": [
+        [
+          2001,
+          2045,
+          2428,
+          2435
+        ]
+      ],
+      "annotationStatus": "labelled",
+      "reviewStatus": "pending",
+      "captureGroup": "capture-87a78462-3474-4460-847a-cd8be13d857d",
+      "split": "train",
+      "condition": "unobscured",
+      "tags": [
+        "clutter"
+      ],
+      "annotator": "amos",
+      "notes": "",
+      "imagePath": "images/train/duck_a4cbd21094cd2ffe.jpg",
+      "labelPath": "labels/train/duck_a4cbd21094cd2ffe.txt",
+      "image_sha256": "a4cbd21094cd2ffe5334502900b2f475e7a2a51b973795c9662db9cd973c7f7a",
+      "label_sha256": "457f4f475e7b3367964eb813962765b81746f20d50aecc9814f2dba818dc1587"
+    },
+    {
+      "id": "a50ab4b97a312cdd1c9d424af8bce5a1921796adbf82a7393096530f6ebfe1ea",
+      "originalName": "IMG_0257.jpeg",
+      "mime": "image/jpeg",
+      "width": 3024,
+      "height": 4032,
+      "boxes": [
+        [
+          246,
+          1383,
+          910,
+          1892
+        ]
+      ],
+      "annotationStatus": "labelled",
+      "reviewStatus": "pending",
+      "captureGroup": "capture-2f32dd16-7373-48d7-ba4a-5acbd0065064",
+      "split": "train",
+      "condition": "unobscured",
+      "tags": [
+        "unusual-viewpoint"
+      ],
+      "annotator": "zh",
+      "notes": "",
+      "imagePath": "images/train/duck_a50ab4b97a312cdd.jpg",
+      "labelPath": "labels/train/duck_a50ab4b97a312cdd.txt",
+      "image_sha256": "a50ab4b97a312cdd1c9d424af8bce5a1921796adbf82a7393096530f6ebfe1ea",
+      "label_sha256": "a9e7b2fc2a4be2ade0753a38d608b27df5ed8d1c11ffc8bd21e71120889974fe"
+    },
+    {
+      "id": "a72180b1fa00ec54b3262326edfc203bf6f90801109696628c3485226db4c098",
+      "originalName": "IMG_0203.jpeg",
+      "mime": "image/jpeg",
+      "width": 3024,
+      "height": 4032,
+      "boxes": [
+        [
+          2096,
+          1300,
+          2673,
+          1849
+        ]
+      ],
+      "annotationStatus": "labelled",
+      "reviewStatus": "pending",
+      "captureGroup": "capture-87a78462-3474-4460-847a-cd8be13d857d",
+      "split": "train",
+      "condition": "unobscured",
+      "tags": [],
+      "annotator": "amos",
+      "notes": "",
+      "imagePath": "images/train/duck_a72180b1fa00ec54.jpg",
+      "labelPath": "labels/train/duck_a72180b1fa00ec54.txt",
+      "image_sha256": "a72180b1fa00ec54b3262326edfc203bf6f90801109696628c3485226db4c098",
+      "label_sha256": "8391a80cdb33c7104125889c408893f30df9c0e4cef14af12bc3a3fdb9fc14b0"
+    },
+    {
+      "id": "a9e0b86b9591fb168c123e8060c2e73d7a3aff61f4a6c79ab0ca02f8fb47a928",
+      "originalName": "IMG_0205.jpeg",
+      "mime": "image/jpeg",
+      "width": 3024,
+      "height": 4032,
+      "boxes": [
+        [
+          1297,
+          2285,
+          1542,
+          2909
+        ]
+      ],
+      "annotationStatus": "labelled",
+      "reviewStatus": "pending",
+      "captureGroup": "capture-87a78462-3474-4460-847a-cd8be13d857d",
+      "split": "train",
+      "condition": "heavy-occlusion",
+      "tags": [
+        "clutter"
+      ],
+      "annotator": "amos",
+      "notes": "",
+      "imagePath": "images/train/duck_a9e0b86b9591fb16.jpg",
+      "labelPath": "labels/train/duck_a9e0b86b9591fb16.txt",
+      "image_sha256": "a9e0b86b9591fb168c123e8060c2e73d7a3aff61f4a6c79ab0ca02f8fb47a928",
+      "label_sha256": "c36019bff45303f4db067fbe6006ef79962f4d8e025247c374ab3d0e2db67947"
+    },
+    {
+      "id": "ab0b748d41aab2ca1a4f0183d722a5b28656d30976e6127b86c34c883c7e8c50",
+      "originalName": "IMG_0231.jpeg",
+      "mime": "image/jpeg",
+      "width": 3024,
+      "height": 4032,
+      "boxes": [
+        [
+          1898,
+          884,
+          3024,
+          2667
+        ]
+      ],
+      "annotationStatus": "labelled",
+      "reviewStatus": "pending",
+      "captureGroup": "capture-2f32dd16-7373-48d7-ba4a-5acbd0065064",
+      "split": "train",
+      "condition": "partial-occlusion",
+      "tags": [],
+      "annotator": "zh",
+      "notes": "",
+      "imagePath": "images/train/duck_ab0b748d41aab2ca.jpg",
+      "labelPath": "labels/train/duck_ab0b748d41aab2ca.txt",
+      "image_sha256": "ab0b748d41aab2ca1a4f0183d722a5b28656d30976e6127b86c34c883c7e8c50",
+      "label_sha256": "c6d02e67e83a83a9e9e3e119eae6ec347810ea09efc36281a5e165f1f2867c74"
+    },
+    {
+      "id": "aba3c0f62752b3cb288ad8a9a23c9c6089489a9a579097eafd0e9351f39ae753",
+      "originalName": "IMG_0240.jpeg",
+      "mime": "image/jpeg",
+      "width": 3024,
+      "height": 4032,
+      "boxes": [
+        [
+          460,
+          631,
+          681,
+          878
+        ]
+      ],
+      "annotationStatus": "labelled",
+      "reviewStatus": "pending",
+      "captureGroup": "capture-2f32dd16-7373-48d7-ba4a-5acbd0065064",
+      "split": "train",
+      "condition": "unobscured",
+      "tags": [
+        "small-target"
+      ],
+      "annotator": "zh",
+      "notes": "",
+      "imagePath": "images/train/duck_aba3c0f62752b3cb.jpg",
+      "labelPath": "labels/train/duck_aba3c0f62752b3cb.txt",
+      "image_sha256": "aba3c0f62752b3cb288ad8a9a23c9c6089489a9a579097eafd0e9351f39ae753",
+      "label_sha256": "71883df6f7e3428d7407a2c3cf99af16d37ca01d0485512194e0f421cc230730"
+    },
+    {
+      "id": "aead06c84fc852bf04f3e6a9bb091e1e26106bb14e55cfbf4d08d8a28a922c6b",
+      "originalName": "IMG_0221.jpeg",
+      "mime": "image/jpeg",
+      "width": 3024,
+      "height": 4032,
+      "boxes": [
+        [
+          1320,
+          1938,
+          1842,
+          2471
+        ]
+      ],
+      "annotationStatus": "labelled",
+      "reviewStatus": "pending",
+      "captureGroup": "capture-2f32dd16-7373-48d7-ba4a-5acbd0065064",
+      "split": "train",
+      "condition": "unobscured",
+      "tags": [
+        "unusual-viewpoint"
+      ],
+      "annotator": "zh",
+      "notes": "",
+      "imagePath": "images/train/duck_aead06c84fc852bf.jpg",
+      "labelPath": "labels/train/duck_aead06c84fc852bf.txt",
+      "image_sha256": "aead06c84fc852bf04f3e6a9bb091e1e26106bb14e55cfbf4d08d8a28a922c6b",
+      "label_sha256": "e1e3f9fd5e1ce6d7f156c8d44ea8adf72b143eaf98b9704025f5cb26a0b978d0"
+    },
+    {
+      "id": "b236b49ceb9337df95bddc3a07fc8459f4cbd038cb8d80f3fc5a4f50402acc9b",
+      "originalName": "IMG_0217.jpeg",
+      "mime": "image/jpeg",
+      "width": 3024,
+      "height": 4032,
+      "boxes": [
+        [
+          872,
+          1469,
+          2510,
+          3189
+        ]
+      ],
+      "annotationStatus": "labelled",
+      "reviewStatus": "pending",
+      "captureGroup": "capture-2f32dd16-7373-48d7-ba4a-5acbd0065064",
+      "split": "train",
+      "condition": "unobscured",
+      "tags": [],
+      "annotator": "zh",
+      "notes": "",
+      "imagePath": "images/train/duck_b236b49ceb9337df.jpg",
+      "labelPath": "labels/train/duck_b236b49ceb9337df.txt",
+      "image_sha256": "b236b49ceb9337df95bddc3a07fc8459f4cbd038cb8d80f3fc5a4f50402acc9b",
+      "label_sha256": "5b81296364db5517ad2790948ee01b7e7bff600939a8f1efa5eae0328d613da8"
+    },
+    {
+      "id": "b2a307c638e737dc05946b0a5140fd948289410cc33b28093676c2dd3f7c97a7",
+      "originalName": "IMG_0207.jpeg",
+      "mime": "image/jpeg",
+      "width": 3024,
+      "height": 4032,
+      "boxes": [
+        [
+          904,
+          1748,
+          1470,
+          2308
+        ]
+      ],
+      "annotationStatus": "labelled",
+      "reviewStatus": "pending",
+      "captureGroup": "capture-2f32dd16-7373-48d7-ba4a-5acbd0065064",
+      "split": "train",
+      "condition": "unobscured",
+      "tags": [
+        "unusual-viewpoint"
+      ],
+      "annotator": "zh",
+      "notes": "",
+      "imagePath": "images/train/duck_b2a307c638e737dc.jpg",
+      "labelPath": "labels/train/duck_b2a307c638e737dc.txt",
+      "image_sha256": "b2a307c638e737dc05946b0a5140fd948289410cc33b28093676c2dd3f7c97a7",
+      "label_sha256": "12eae2608c6b9e6bc1f9e27f2ccaee08d498c600ac641ce25db86fc7d5003663"
+    },
+    {
+      "id": "b4ebb9bfb3cc9642c816dc7c082e7e7a1018e9c7020527649ea9d080348d5b55",
+      "originalName": "IMG_0348.jpeg",
+      "mime": "image/jpeg",
+      "width": 3024,
+      "height": 4032,
+      "boxes": [
+        [
+          1733,
+          2093,
+          2332,
+          2679
+        ]
+      ],
+      "annotationStatus": "labelled",
+      "reviewStatus": "pending",
+      "captureGroup": "capture-2f32dd16-7373-48d7-ba4a-5acbd0065064",
+      "split": "train",
+      "condition": "unobscured",
+      "tags": [],
+      "annotator": "zh",
+      "notes": "",
+      "imagePath": "images/train/duck_b4ebb9bfb3cc9642.jpg",
+      "labelPath": "labels/train/duck_b4ebb9bfb3cc9642.txt",
+      "image_sha256": "b4ebb9bfb3cc9642c816dc7c082e7e7a1018e9c7020527649ea9d080348d5b55",
+      "label_sha256": "bad07fa9187dfeac5e341bdd0a98334a1f17073e115fb9e7c30abf955431510c"
+    },
+    {
+      "id": "b7b07a7fef7874c33f66f7e41f2d681732eb473a4d367022774de5ed2033ef48",
+      "originalName": "IMG_0355.jpeg",
+      "mime": "image/jpeg",
+      "width": 3024,
+      "height": 4032,
+      "boxes": [
+        [
+          1471,
+          1727,
+          2167,
+          2431
+        ]
+      ],
+      "annotationStatus": "labelled",
+      "reviewStatus": "pending",
+      "captureGroup": "capture-87a78462-3474-4460-847a-cd8be13d857d",
+      "split": "train",
+      "condition": "unobscured",
+      "tags": [],
+      "annotator": "amos",
+      "notes": "",
+      "imagePath": "images/train/duck_b7b07a7fef7874c3.jpg",
+      "labelPath": "labels/train/duck_b7b07a7fef7874c3.txt",
+      "image_sha256": "b7b07a7fef7874c33f66f7e41f2d681732eb473a4d367022774de5ed2033ef48",
+      "label_sha256": "e5eb2c18ac79d11a5cceda80e067a7baeb1333c654c92952a56ea29a33c8734a"
+    },
+    {
+      "id": "b9b352d6d1bdba0964d69c26baa8fa22e32d8ca7cdeec4979850b7fa566a1835",
+      "originalName": "IMG_0344.jpeg",
+      "mime": "image/jpeg",
+      "width": 3024,
+      "height": 4032,
+      "boxes": [
+        [
+          660,
+          2090,
+          1240,
+          2665
+        ]
+      ],
+      "annotationStatus": "labelled",
+      "reviewStatus": "pending",
+      "captureGroup": "capture-2f32dd16-7373-48d7-ba4a-5acbd0065064",
+      "split": "train",
+      "condition": "unobscured",
+      "tags": [
+        "clutter",
+        "distractors"
+      ],
+      "annotator": "zh",
+      "notes": "",
+      "imagePath": "images/train/duck_b9b352d6d1bdba09.jpg",
+      "labelPath": "labels/train/duck_b9b352d6d1bdba09.txt",
+      "image_sha256": "b9b352d6d1bdba0964d69c26baa8fa22e32d8ca7cdeec4979850b7fa566a1835",
+      "label_sha256": "c8014d358b1e639a14cb2f09c931d50946c15c075855c3c8450ec8e5ca556a3c"
+    },
+    {
+      "id": "c2080d2ee463e4cbf7fc9349f894d98a50f4e01c4a34bc605772460f2bb7bf3f",
+      "originalName": "IMG_0211.jpeg",
+      "mime": "image/jpeg",
+      "width": 3024,
+      "height": 4032,
+      "boxes": [
+        [
+          452,
+          2281,
+          1035,
+          2796
+        ]
+      ],
+      "annotationStatus": "labelled",
+      "reviewStatus": "pending",
+      "captureGroup": "capture-2f32dd16-7373-48d7-ba4a-5acbd0065064",
+      "split": "train",
+      "condition": "partial-occlusion",
+      "tags": [],
+      "annotator": "zh",
+      "notes": "",
+      "imagePath": "images/train/duck_c2080d2ee463e4cb.jpg",
+      "labelPath": "labels/train/duck_c2080d2ee463e4cb.txt",
+      "image_sha256": "c2080d2ee463e4cbf7fc9349f894d98a50f4e01c4a34bc605772460f2bb7bf3f",
+      "label_sha256": "6db30b4749a0e3322fed05dfe6c2a71a7319f150d86cb8424dff9559e9d25926"
+    },
+    {
+      "id": "c50ea5778f66c98c14a3729bbcd59ecd7b9fad9118d863f2d7639e9ab7fd558d",
+      "originalName": "IMG_0266.jpeg",
+      "mime": "image/jpeg",
+      "width": 3024,
+      "height": 4032,
+      "boxes": [
+        [
+          1253,
+          1775,
+          1683,
+          2222
+        ]
+      ],
+      "annotationStatus": "labelled",
+      "reviewStatus": "pending",
+      "captureGroup": "capture-2f32dd16-7373-48d7-ba4a-5acbd0065064",
+      "split": "train",
+      "condition": "heavy-occlusion",
+      "tags": [
+        "clutter"
+      ],
+      "annotator": "zh",
+      "notes": "",
+      "imagePath": "images/train/duck_c50ea5778f66c98c.jpg",
+      "labelPath": "labels/train/duck_c50ea5778f66c98c.txt",
+      "image_sha256": "c50ea5778f66c98c14a3729bbcd59ecd7b9fad9118d863f2d7639e9ab7fd558d",
+      "label_sha256": "70c4012e67f03b138748a91cf182a0b38cc68240f5a9668c1d30e3beba9fa48c"
+    },
+    {
+      "id": "cbe4f76daaae81078f9534d58d4da06fc98ae18503d4d9d9d55f9b74f8148b85",
+      "originalName": "IMG_0328.jpeg",
+      "mime": "image/jpeg",
+      "width": 3024,
+      "height": 4032,
+      "boxes": [
+        [
+          498,
+          1782,
+          1993,
+          3501
+        ]
+      ],
+      "annotationStatus": "labelled",
+      "reviewStatus": "pending",
+      "captureGroup": "capture-2f32dd16-7373-48d7-ba4a-5acbd0065064",
+      "split": "train",
+      "condition": "unobscured",
+      "tags": [
+        "distractors"
+      ],
+      "annotator": "zh",
+      "notes": "",
+      "imagePath": "images/train/duck_cbe4f76daaae8107.jpg",
+      "labelPath": "labels/train/duck_cbe4f76daaae8107.txt",
+      "image_sha256": "cbe4f76daaae81078f9534d58d4da06fc98ae18503d4d9d9d55f9b74f8148b85",
+      "label_sha256": "536cb9923da5eb0e5e2eff0faeac018d3cd0337bbab9d0cfbd4ddaebdab8d9a4"
+    },
+    {
+      "id": "cd464847ab2da32a7865a3698072779b9c4cbb8cd5a67f9375b3073932810a1b",
+      "originalName": "IMG_0374.jpeg",
+      "mime": "image/jpeg",
+      "width": 3024,
+      "height": 4032,
+      "boxes": [],
+      "annotationStatus": "negative",
+      "reviewStatus": "pending",
+      "captureGroup": "capture-316af9c7-dcd4-4e06-97bb-ed5315227172",
+      "split": "train",
+      "condition": "no-duck",
+      "tags": [],
+      "annotator": "zh",
+      "notes": "",
+      "imagePath": "images/train/duck_cd464847ab2da32a.jpg",
+      "labelPath": "labels/train/duck_cd464847ab2da32a.txt",
+      "image_sha256": "cd464847ab2da32a7865a3698072779b9c4cbb8cd5a67f9375b3073932810a1b",
+      "label_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "d02f189f7b437291611e0231bf1cd011b5a06963970c3fc3c4799e1e2759e392",
+      "originalName": "IMG_0216.jpeg",
+      "mime": "image/jpeg",
+      "width": 3024,
+      "height": 4032,
+      "boxes": [
+        [
+          2144,
+          2093,
+          3002,
+          2899
+        ]
+      ],
+      "annotationStatus": "labelled",
+      "reviewStatus": "pending",
+      "captureGroup": "capture-2f32dd16-7373-48d7-ba4a-5acbd0065064",
+      "split": "train",
+      "condition": "partial-occlusion",
+      "tags": [],
+      "annotator": "zh",
+      "notes": "",
+      "imagePath": "images/train/duck_d02f189f7b437291.jpg",
+      "labelPath": "labels/train/duck_d02f189f7b437291.txt",
+      "image_sha256": "d02f189f7b437291611e0231bf1cd011b5a06963970c3fc3c4799e1e2759e392",
+      "label_sha256": "12ad9c1877b900354ba663733d88e0e789787e61abdd56c7be59fb4fcd9e8fdd"
+    },
+    {
+      "id": "d269ea098dec970fcc0437d9d994241e99c69aff9e749ad6c6c72851042ed57e",
+      "originalName": "IMG_0377.jpeg",
+      "mime": "image/jpeg",
+      "width": 3024,
+      "height": 4032,
+      "boxes": [],
+      "annotationStatus": "negative",
+      "reviewStatus": "pending",
+      "captureGroup": "capture-316af9c7-dcd4-4e06-97bb-ed5315227172",
+      "split": "train",
+      "condition": "no-duck",
+      "tags": [],
+      "annotator": "zh",
+      "notes": "",
+      "imagePath": "images/train/duck_d269ea098dec970f.jpg",
+      "labelPath": "labels/train/duck_d269ea098dec970f.txt",
+      "image_sha256": "d269ea098dec970fcc0437d9d994241e99c69aff9e749ad6c6c72851042ed57e",
+      "label_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "d2ab4916444733cced718e619441bc93b9d42d6bc2455e58b0477d39688f013c",
+      "originalName": "IMG_0333.jpeg",
+      "mime": "image/jpeg",
+      "width": 3024,
+      "height": 4032,
+      "boxes": [
+        [
+          1562,
+          2238,
+          2332,
+          2997
+        ]
+      ],
+      "annotationStatus": "labelled",
+      "reviewStatus": "pending",
+      "captureGroup": "capture-2f32dd16-7373-48d7-ba4a-5acbd0065064",
+      "split": "train",
+      "condition": "unobscured",
+      "tags": [],
+      "annotator": "zh",
+      "notes": "",
+      "imagePath": "images/train/duck_d2ab4916444733cc.jpg",
+      "labelPath": "labels/train/duck_d2ab4916444733cc.txt",
+      "image_sha256": "d2ab4916444733cced718e619441bc93b9d42d6bc2455e58b0477d39688f013c",
+      "label_sha256": "22964e3e71bb56bca7828c766fe4bf82c585658fcebf7272ede5529f3c51814c"
+    },
+    {
+      "id": "d2ba11fa1351fe00738e9c7b539f492e66f0bb1f793bc40ec08aa82b5fef1cdd",
+      "originalName": "IMG_0246.jpeg",
+      "mime": "image/jpeg",
+      "width": 3024,
+      "height": 4032,
+      "boxes": [
+        [
+          2250,
+          2537,
+          2501,
+          2786
+        ]
+      ],
+      "annotationStatus": "labelled",
+      "reviewStatus": "pending",
+      "captureGroup": "capture-2f32dd16-7373-48d7-ba4a-5acbd0065064",
+      "split": "train",
+      "condition": "unobscured",
+      "tags": [
+        "clutter",
+        "small-target",
+        "distractors"
+      ],
+      "annotator": "zh",
+      "notes": "",
+      "imagePath": "images/train/duck_d2ba11fa1351fe00.jpg",
+      "labelPath": "labels/train/duck_d2ba11fa1351fe00.txt",
+      "image_sha256": "d2ba11fa1351fe00738e9c7b539f492e66f0bb1f793bc40ec08aa82b5fef1cdd",
+      "label_sha256": "df662a845e9c7e1ee419e74ca3ac3a468ccc56faaeabe5950955a71526790e4e"
+    },
+    {
+      "id": "d4db4e55b9cd4a2eaffdbcfd0682f9b777d6c1feda800ea1af7d7a8c38d439f3",
+      "originalName": "IMG_0232.jpeg",
+      "mime": "image/jpeg",
+      "width": 3024,
+      "height": 4032,
+      "boxes": [
+        [
+          823,
+          3106,
+          1139,
+          3422
+        ]
+      ],
+      "annotationStatus": "labelled",
+      "reviewStatus": "pending",
+      "captureGroup": "capture-87a78462-3474-4460-847a-cd8be13d857d",
+      "split": "train",
+      "condition": "unobscured",
+      "tags": [
+        "clutter",
+        "small-target"
+      ],
+      "annotator": "amos",
+      "notes": "",
+      "imagePath": "images/train/duck_d4db4e55b9cd4a2e.jpg",
+      "labelPath": "labels/train/duck_d4db4e55b9cd4a2e.txt",
+      "image_sha256": "d4db4e55b9cd4a2eaffdbcfd0682f9b777d6c1feda800ea1af7d7a8c38d439f3",
+      "label_sha256": "f90f50f043e3ebecc01069e30464e42e3fe57c5b8ab378eee5dedd20fae13c71"
+    },
+    {
+      "id": "d75f49519e99ca674482cb4b3326f0044c3937b04eed7290051dde6f246f285e",
+      "originalName": "IMG_0197.jpeg",
+      "mime": "image/jpeg",
+      "width": 3024,
+      "height": 4032,
+      "boxes": [
+        [
+          850,
+          1243,
+          2080,
+          2635
+        ]
+      ],
+      "annotationStatus": "labelled",
+      "reviewStatus": "pending",
+      "captureGroup": "capture-87a78462-3474-4460-847a-cd8be13d857d",
+      "split": "train",
+      "condition": "partial-occlusion",
+      "tags": [
+        "clutter",
+        "unusual-viewpoint"
+      ],
+      "annotator": "amos",
+      "notes": "",
+      "imagePath": "images/train/duck_d75f49519e99ca67.jpg",
+      "labelPath": "labels/train/duck_d75f49519e99ca67.txt",
+      "image_sha256": "d75f49519e99ca674482cb4b3326f0044c3937b04eed7290051dde6f246f285e",
+      "label_sha256": "61d1a69df7a27a81218a85f8eea2ad18a8ed1e246e276846c7be5720685f9431"
+    },
+    {
+      "id": "de83c03492d55bb6345c9bbaa76d5a16695164e3d7aedd7798e937b4f5625bd7",
+      "originalName": "IMG_0215.jpeg",
+      "mime": "image/jpeg",
+      "width": 3024,
+      "height": 4032,
+      "boxes": [
+        [
+          981,
+          2100,
+          1840,
+          2795
+        ]
+      ],
+      "annotationStatus": "labelled",
+      "reviewStatus": "pending",
+      "captureGroup": "capture-87a78462-3474-4460-847a-cd8be13d857d",
+      "split": "train",
+      "condition": "partial-occlusion",
+      "tags": [],
+      "annotator": "amos",
+      "notes": "",
+      "imagePath": "images/train/duck_de83c03492d55bb6.jpg",
+      "labelPath": "labels/train/duck_de83c03492d55bb6.txt",
+      "image_sha256": "de83c03492d55bb6345c9bbaa76d5a16695164e3d7aedd7798e937b4f5625bd7",
+      "label_sha256": "0c0d4a9cc1dfa4471012b8cbca256829a22dabe12a099108127184071431152c"
+    },
+    {
+      "id": "df92c4b042aa5c090838bbcb50c67d4e95cb8a523a5b44c9fd1a00549e920bce",
+      "originalName": "IMG_0314.jpeg",
+      "mime": "image/jpeg",
+      "width": 3024,
+      "height": 4032,
+      "boxes": [
+        [
+          2278,
+          1150,
+          3024,
+          2330
+        ]
+      ],
+      "annotationStatus": "labelled",
+      "reviewStatus": "pending",
+      "captureGroup": "capture-e3a28db6-a7cd-4fc6-a8c9-8345b80ae059",
+      "split": "val",
+      "condition": "partial-occlusion",
+      "tags": [],
+      "annotator": "amos",
+      "notes": "",
+      "imagePath": "images/val/duck_df92c4b042aa5c09.jpg",
+      "labelPath": "labels/val/duck_df92c4b042aa5c09.txt",
+      "image_sha256": "df92c4b042aa5c090838bbcb50c67d4e95cb8a523a5b44c9fd1a00549e920bce",
+      "label_sha256": "7c4efc78ceac0adc7b509a4a41ae0f948c598b093b589a575438782afb84db46"
+    },
+    {
+      "id": "e224024454fe65fc7c7f6b6f1a0bdf5b976282d1ab1e03edbe911fffd73ad623",
+      "originalName": "IMG_0224.jpeg",
+      "mime": "image/jpeg",
+      "width": 3024,
+      "height": 4032,
+      "boxes": [
+        [
+          965,
+          1808,
+          1471,
+          2290
+        ]
+      ],
+      "annotationStatus": "labelled",
+      "reviewStatus": "pending",
+      "captureGroup": "capture-87a78462-3474-4460-847a-cd8be13d857d",
+      "split": "train",
+      "condition": "unobscured",
+      "tags": [
+        "clutter",
+        "unusual-viewpoint"
+      ],
+      "annotator": "amos",
+      "notes": "",
+      "imagePath": "images/train/duck_e224024454fe65fc.jpg",
+      "labelPath": "labels/train/duck_e224024454fe65fc.txt",
+      "image_sha256": "e224024454fe65fc7c7f6b6f1a0bdf5b976282d1ab1e03edbe911fffd73ad623",
+      "label_sha256": "4f7679f2612e2a90e9f3f942be33bccf26be14d725acc6db3939d1964d6c2251"
+    },
+    {
+      "id": "ea3955ca77d025c9a7dab25ebda5326b7a8676c02e74ca251fcb09deb2fbe385",
+      "originalName": "IMG_0244.jpeg",
+      "mime": "image/jpeg",
+      "width": 3024,
+      "height": 4032,
+      "boxes": [
+        [
+          280,
+          153,
+          1471,
+          1450
+        ]
+      ],
+      "annotationStatus": "labelled",
+      "reviewStatus": "pending",
+      "captureGroup": "capture-87a78462-3474-4460-847a-cd8be13d857d",
+      "split": "train",
+      "condition": "unobscured",
+      "tags": [],
+      "annotator": "amos",
+      "notes": "",
+      "imagePath": "images/train/duck_ea3955ca77d025c9.jpg",
+      "labelPath": "labels/train/duck_ea3955ca77d025c9.txt",
+      "image_sha256": "ea3955ca77d025c9a7dab25ebda5326b7a8676c02e74ca251fcb09deb2fbe385",
+      "label_sha256": "6362333e099042357a1c41bc57f87e1ad414e966f175d64a2aa8528e84489d19"
+    },
+    {
+      "id": "ed802d46aa5c94254b683ef5d87d7b0d334c8ab5d026f216e3d54e3bca737e12",
+      "originalName": "IMG_0321.jpeg",
+      "mime": "image/jpeg",
+      "width": 3024,
+      "height": 4032,
+      "boxes": [
+        [
+          2325,
+          2089,
+          2933,
+          2656
+        ]
+      ],
+      "annotationStatus": "labelled",
+      "reviewStatus": "pending",
+      "captureGroup": "capture-e3a28db6-a7cd-4fc6-a8c9-8345b80ae059",
+      "split": "val",
+      "condition": "unobscured",
+      "tags": [],
+      "annotator": "amos",
+      "notes": "",
+      "imagePath": "images/val/duck_ed802d46aa5c9425.jpg",
+      "labelPath": "labels/val/duck_ed802d46aa5c9425.txt",
+      "image_sha256": "ed802d46aa5c94254b683ef5d87d7b0d334c8ab5d026f216e3d54e3bca737e12",
+      "label_sha256": "037389db78788adcfa8c094fdd42afffc320ddfe25eefc0a435e172058db84e0"
+    },
+    {
+      "id": "f139c3ba24e58f5095834e856d6cc9c0021989d934b28068d050256b5729065e",
+      "originalName": "IMG_0291.jpeg",
+      "mime": "image/jpeg",
+      "width": 3024,
+      "height": 4032,
+      "boxes": [
+        [
+          2100,
+          2220,
+          2634,
+          2714
+        ]
+      ],
+      "annotationStatus": "labelled",
+      "reviewStatus": "pending",
+      "captureGroup": "capture-e3a28db6-a7cd-4fc6-a8c9-8345b80ae059",
+      "split": "val",
+      "condition": "unobscured",
+      "tags": [],
+      "annotator": "amos",
+      "notes": "",
+      "imagePath": "images/val/duck_f139c3ba24e58f50.jpg",
+      "labelPath": "labels/val/duck_f139c3ba24e58f50.txt",
+      "image_sha256": "f139c3ba24e58f5095834e856d6cc9c0021989d934b28068d050256b5729065e",
+      "label_sha256": "3d388402e26328066d4307ce984c5b6f47ffe6c724b0bad7a25489ad2bdf5a4e"
+    },
+    {
+      "id": "fa1c72bce607dae4c181936ab6e8914012cf3d6dec5f6a6392a08dec5ff362c6",
+      "originalName": "IMG_0251.jpeg",
+      "mime": "image/jpeg",
+      "width": 3024,
+      "height": 4032,
+      "boxes": [
+        [
+          1220,
+          1802,
+          1693,
+          2213
+        ]
+      ],
+      "annotationStatus": "labelled",
+      "reviewStatus": "pending",
+      "captureGroup": "capture-87a78462-3474-4460-847a-cd8be13d857d",
+      "split": "train",
+      "condition": "unobscured",
+      "tags": [
+        "unusual-viewpoint",
+        "distractors"
+      ],
+      "annotator": "amos",
+      "notes": "",
+      "imagePath": "images/train/duck_fa1c72bce607dae4.jpg",
+      "labelPath": "labels/train/duck_fa1c72bce607dae4.txt",
+      "image_sha256": "fa1c72bce607dae4c181936ab6e8914012cf3d6dec5f6a6392a08dec5ff362c6",
+      "label_sha256": "21640d9a493be8528fd36786d0fccae63ff3ddf2a87c75c78d1f076ad4f62548"
+    }
+  ],
+  "source_exports": [
+    {
+      "name": "hide-the-duck-annotations",
+      "images": 30,
+      "annotations_sha256": "672d992f3fac57a1da510a403377302d13ea23bd6ae070fbca47096cfd384817"
+    },
+    {
+      "name": "training-15-labelled",
+      "images": 15,
+      "annotations_sha256": "a40987ab4e335b2de69c861f33ccecee6f56ea02948171ea3692a91ed2b2162a"
+    },
+    {
+      "name": "validation-10-labelled",
+      "images": 10,
+      "annotations_sha256": "16335cab60cc14384d37b7970f95942542bf986e590a2401b0634037cdf5088d"
+    }
+  ]
+}
