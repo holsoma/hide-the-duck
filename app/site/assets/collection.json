@@ -1,0 +1,20 @@
+{
+  "status": "planned",
+  "gallery": [
+    {"id": "real-01", "condition": "Unobscured", "description": "The whole duck is visible.", "image": null},
+    {"id": "real-02", "condition": "Partial occlusion", "description": "An object covers part of a recognisable duck.", "image": null},
+    {"id": "real-03", "condition": "Heavy occlusion", "description": "Most of the duck is hidden, but its identity remains clear.", "image": null},
+    {"id": "real-04", "condition": "Clutter and distractors", "description": "Objects compete with the duck in the same scene.", "image": null},
+    {"id": "real-05", "condition": "Small target", "description": "The duck occupies a small part of the photograph.", "image": null},
+    {"id": "real-06", "condition": "Unusual viewpoint", "description": "A high, low or rear view changes the visible shape.", "image": null}
+  ],
+  "matrix": [
+    {"condition": "Unobscured", "rule": "The target is fully visible.", "counts": null},
+    {"condition": "Partial occlusion", "rule": "Some target parts are covered; identity and visible extent are clear.", "counts": null},
+    {"condition": "Heavy occlusion", "rule": "Most target parts are covered; a reviewer still recognises the duck.", "counts": null},
+    {"condition": "No duck / negative", "rule": "Two reviewers confirm that no approved target is present.", "counts": null},
+    {"condition": "Clutter / distractors", "rule": "Additional scene tag; may occur with any visibility condition.", "counts": null},
+    {"condition": "Small target", "rule": "Additional size tag using the recorded image and box dimensions.", "counts": null},
+    {"condition": "Unusual viewpoint", "rule": "Additional viewpoint tag recorded during collection.", "counts": null}
+  ]
+}

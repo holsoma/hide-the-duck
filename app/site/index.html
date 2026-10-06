@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en-GB" data-theme="dark" data-site-mode="local">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Hide the Duck: a documented experiment in real photographs, synthetic occlusions and object detection.">
+    <meta name="theme-color" content="#13221c">
+    <title>Hide the Duck | Project notebook</title>
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+    <link rel="preload" href="assets/fonts/BarlowCondensed-Bold.ttf" as="font" type="font/ttf" crossorigin>
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header wrap">
+      <a class="wordmark" href="#main" aria-label="Hide the Duck home">HIDE THE DUCK<span>PROJECT NOTEBOOK</span></a>
+      <button class="menu-button small-button" aria-expanded="false" aria-controls="navigation">Menu</button>
+      <nav id="navigation" aria-label="Main navigation">
+        <a href="#process">Process</a>
+        <a href="#journal">Experiments</a>
+        <a href="#delivery">Phases</a>
+        <a href="#documents">Docs</a>
+        <button id="theme-toggle" class="theme-button" aria-label="Switch to light mode">Light mode</button>
+        <a class="outline-button repo-link" href="https://github.com/holsoma/hide-the-duck" target="_blank" rel="noreferrer">Repository <span aria-hidden="true">↗</span></a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <section class="hero wrap" aria-labelledby="project-title">
+        <div class="hero-frame">
+          <div class="hero-meta"><span>COMPUTER VISION, DOCUMENTED</span><span>AAI3001</span></div>
+          <h1 id="project-title">HIDE THE <span class="photo-type">DUCK</span></h1>
+          <div class="hero-bottom">
+            <p>Can carefully selected synthetic occlusions help a detector find rubber ducks in unseen real photographs?</p>
+            <a class="primary-button" href="#process">Explore the process <span aria-hidden="true">↘</span></a>
+          </div>
+        </div>
+      </section>
+
+      <div class="intro wrap">
+        <p class="intro-statement">One small object.<br>A test of <span>what makes useful training data.</span></p>
+        <div class="intro-detail">
+          <p>We collect real photographs, label the visible duck, train a baseline, then test whether selecting difficult synthetic examples improves detection.</p>
+          <p class="current-status"><span class="status-dot" aria-hidden="true"></span><strong>Current focus:</strong> real data and baseline training. SDXL tuning is paused until the local demo works.</p>
+        </div>
+      </div>
+
+      <nav class="chapter-nav wrap" aria-label="Project chapters">
+        <a href="#question"><span>01</span>The question<span aria-hidden="true">↗</span></a>
+        <a href="#process"><span>02</span>The process<span aria-hidden="true">↗</span></a>
+        <a href="#journal"><span>03</span>The experiments<span aria-hidden="true">↗</span></a>
+        <a href="#delivery"><span>04</span>The research phases<span aria-hidden="true">↗</span></a>
+      </nav>
+
+      <section id="question" class="question-section wrap section" aria-labelledby="question-title">
+        <h2 id="question-title">HARDER IS ONLY USEFUL<br>IF THE DUCK IS STILL THERE.</h2>
+        <div class="question-body">
+          <p>A low detector score can mean a useful challenge. It can also mean a malformed duck, an ambiguous label or an impossible scene. Every synthetic example needs a validity check before it becomes training data.</p>
+          <div class="scope-note"><span class="mono">THE EXPERIMENT</span><p>Compare real-only training with equal amounts of random valid and detector-selected synthetic data. Evaluate all models on the same held-out real photographs.</p><a class="text-link" href="#comparison">See the comparison <span aria-hidden="true">↗</span></a></div>
+        </div>
+      </section>
+
+      <section id="process" class="process-section wrap section" aria-labelledby="process-title">
+        <div class="section-heading"><h2 id="process-title">ONE IMAGE.<br>THREE DIFFERENT JOBS.</h2><p>Explore the sample, create a draft annotation and inspect the recorded detector output.</p></div>
+        <div class="process-workbench">
+          <div class="workbench-main">
+            <div class="stage-tabs" role="tablist" aria-label="Image workflow">
+              <button id="tab-raw" role="tab" aria-selected="true" aria-controls="stage-panel" tabindex="0" data-stage="raw"><span>01</span>Raw image</button>
+              <button id="tab-annotation" role="tab" aria-selected="false" aria-controls="stage-panel" tabindex="-1" data-stage="annotation"><span>02</span>Annotation</button>
+              <button id="tab-detection" role="tab" aria-selected="false" aria-controls="stage-panel" tabindex="-1" data-stage="detection"><span>03</span>Detection</button>
+            </div>
+            <div id="stage-panel" role="tabpanel" aria-labelledby="tab-raw" tabindex="0">
+              <div id="image-frame" class="image-frame">
+                <img id="process-image" src="evidence/raw-image.jpg" alt="Local sample of a yellow rubber duck on a table beside a plant and chair" width="1448" height="1086">
+                <div id="annotation-layer" class="annotation-layer" hidden aria-label="Draft bounding box editor">
+                  <div id="annotation-box" class="annotation-box"><span>duck / draft</span></div>
+                </div>
+                <div id="image-empty" class="image-empty" hidden><p>No sample photograph is available.</p><p>Choose a JPEG or PNG to explore the annotation workflow.</p></div>
+              </div>
+              <div class="image-caption"><span id="image-name">duck-smoke.jpg</span><span id="image-dimensions">1448 × 1086</span></div>
+            </div>
+            <div class="upload-row"><label class="outline-button" for="image-upload">Choose your image <span aria-hidden="true">↗</span></label><input id="image-upload" class="visually-hidden" type="file" accept="image/jpeg,image/png"><button id="reset-sample" class="text-button">Reset sample</button><span>JPEG or PNG, up to 8 MB. Stays in your browser.</span></div>
+            <p id="upload-message" class="inline-message" role="status" aria-live="polite"></p>
+          </div>
+          <aside class="stage-inspector" aria-labelledby="stage-title">
+            <div class="stage-status" id="stage-status">LOCAL SAMPLE</div>
+            <h3 id="stage-title">Start with the photograph.</h3>
+            <p id="stage-description">Keep the original image and record its source, scene group and conditions before labelling.</p>
+            <dl id="stage-facts" class="facts"><div><dt>Image source</dt><dd>Local sample</dd></div><div><dt>Dataset split</dt><dd>Not assigned</dd></div><div><dt>Review status</dt><dd>Awaiting review</dd></div></dl>
+            <div id="annotation-controls" hidden>
+              <p id="annotation-instructions" class="small-copy">This example box is a draft. Drag a new box on the image, or edit its pixel coordinates below.</p>
+              <button id="draw-box" class="outline-button">Draw a new box</button>
+              <div class="coordinate-fields">
+                <label>X minimum<input id="box-x-min" type="number" min="0" step="1"></label>
+                <label>Y minimum<input id="box-y-min" type="number" min="0" step="1"></label>
+                <label>X maximum<input id="box-x-max" type="number" min="0" step="1"></label>
+                <label>Y maximum<input id="box-y-max" type="number" min="0" step="1"></label>
+              </div>
+              <p id="box-error" class="inline-message" role="status"></p>
+              <button id="export-label" class="primary-button">Export draft label <span aria-hidden="true">↓</span></button>
+              <code id="yolo-label" class="label-preview"></code>
+            </div>
+            <div id="detection-note" hidden><p class="evidence-note">The recorded general detector identifies the plant, vase, chair and table. It does not identify the duck. This is an environment check, not a trained duck baseline.</p><a id="smoke-report-link" class="text-link" href="evidence/smoke-report.json" target="_blank" rel="noreferrer">Open recorded report <span aria-hidden="true">↗</span></a></div>
+            <button id="stage-document" class="text-link" data-document="data-guide.md">Read the data guide <span aria-hidden="true">↗</span></button>
+          </aside>
+        </div>
+        <p class="evidence-footnote">This sample demonstrates the workflow. A reviewed dataset, trained duck checkpoint and baseline accuracy results are still required. Uploaded images are previews; live detector inference is not connected yet.</p>
+      </section>
+
+      <section class="collection-section wrap section" aria-labelledby="collection-title">
+        <h2 id="collection-title">COLLECT THE CONDITIONS.<br>KEEP THE SCENES SEPARATE.</h2>
+        <div class="collection-grid">
+          <div class="collection-lead"><span class="large-number">REAL<br>FIRST.</span><p>Reviewed photographs establish the baseline and the final test.</p><span class="small-copy">Dataset counts await a reviewed split manifest.</span></div>
+          <div class="collection-conditions"><h3>Look for variation.</h3><div class="condition-list"><span>Clear views</span><span>Partial occlusion</span><span>Clutter</span><span>Small targets</span><span>Unusual viewpoints</span><span>No-duck scenes</span></div><p>Collect different scenes before taking more photographs of one setup. Include yellow non-ducks and duck-like distractors.</p></div>
+          <div class="split-rule"><h3>The split follows the scene.</h3><p>Keep bursts, near-duplicates and clear/occluded pairs in one split. Use separate validation scenes for decisions. Seal independent real test scenes for final evaluation.</p><button class="text-link" data-document="evaluation.md">Read the evaluation protocol <span aria-hidden="true">↗</span></button></div>
+        </div>
+        <div class="collection-evidence">
+          <div class="gallery-header"><h3>The real training image gallery</h3><span class="small-copy">PLACEHOLDERS / PHOTOGRAPHS PENDING</span></div>
+          <p class="section-copy gallery-intro">These slots show the conditions to collect. They do not represent images already in the training set. Each published example will identify its condition, annotation review and assigned split.</p>
+          <div id="training-gallery" class="training-gallery" aria-label="Planned real training image examples"></div>
+          <div class="matrix-heading"><h3>Collection coverage matrix</h3><span class="stage-status">PLANNED COVERAGE / COUNTS PENDING</span></div>
+          <p class="matrix-intro">Tag each photograph, assign whole capture groups to one split, then count reviewed images for every condition. Check that training, validation and test cover the intended conditions without sharing scenes.</p>
+          <div class="comparison-table-container"><table class="coverage-table"><caption class="visually-hidden">Planned collection conditions across training, validation and held-out real test. Reviewed counts have not been supplied.</caption><thead><tr><th scope="col">Condition</th><th scope="col">Review rule</th><th scope="col">Train</th><th scope="col">Validation</th><th scope="col">Real test</th></tr></thead><tbody id="coverage-matrix"></tbody></table></div>
+          <p class="small-copy matrix-note">Partial obscuration is partial occlusion. Clutter, target size and viewpoint are separate tags and may overlap the visibility groups. Fully hidden or unidentifiable ducks are excluded from positive examples. Pending cells are not zero counts or proof of a balanced dataset.</p>
+          <button class="text-link" data-document="data-guide.md">Read the collection and split rules <span aria-hidden="true">↗</span></button>
+        </div>
+        <div class="pipeline-strip" aria-label="Complete research workflow"><span>Collect real images</span><span aria-hidden="true">→</span><span>Review labels</span><span aria-hidden="true">→</span><span>Train baseline</span><span aria-hidden="true">→</span><span>Curate synthetic data</span><span aria-hidden="true">→</span><span>Retrain &amp; evaluate</span></div>
+      </section>
+
+      <section id="journal" class="journal-section wrap section" aria-labelledby="journal-title">
+        <div class="section-heading"><h2 id="journal-title">KEEP THE FAILURES<br>IN THE RECORD.</h2><p>Generator feasibility is part of the process. Attractive images do not automatically become training examples.</p></div>
+        <div class="experiment-log">
+          <details open><summary><span class="experiment-name">LlamaGen / 256 px</span><span class="experiment-state">Stopped</span><span class="summary-symbol" aria-hidden="true">+</span></summary><div class="experiment-body"><p>The recorded trial accepted two of five candidates. The batch was unsuitable for detector training and the method was stopped.</p><button class="text-link" data-document="experiments/week1-llamagen-feasibility/results.md">Read the trial record <span aria-hidden="true">↗</span></button><div class="gallery-header"><h3>The original five candidates</h3><div class="gallery-filters" role="group" aria-label="Filter recorded candidate decisions"><button class="filter-button" data-filter="all" aria-pressed="true">All</button><button class="filter-button" data-filter="accept" aria-pressed="false">Accepted</button><button class="filter-button" data-filter="reject" aria-pressed="false">Rejected</button></div></div><div id="candidate-gallery" class="candidate-gallery"></div><p class="small-copy">Recorded decisions from this trial only. These files remain feasibility evidence and are not approved training data.</p></div></details>
+          <details><summary><span class="experiment-name">LlamaGen / 512 px</span><span class="experiment-state">Halted</span><span class="summary-symbol" aria-hidden="true">+</span></summary><div class="experiment-body"><p>Reported outputs resembled live ducks rather than rubber toys. The candidate images and full review evidence are not available in this checkout.</p><button class="text-link" data-document="experiments/llamagen-512-feasibility/results.md">Read the trial record <span aria-hidden="true">↗</span></button></div></details>
+          <details><summary><span class="experiment-name">SDXL + IP-Adapter</span><span class="experiment-state">Paused</span><span class="summary-symbol" aria-hidden="true">+</span></summary><div class="experiment-body"><p>The reported images preserve the toy but omit the requested scenes and hard cases. Raw outputs and independent reviews are pending. Real-data collection and baseline training take priority.</p><p>A later constrained editing trial has a four-hour active-work limit. If it fails its fixed review rule, use controlled pasted occlusions.</p><button class="text-link" data-document="experiments/sdxl-image-conditioned-feasibility/results.md">Read the trial record <span aria-hidden="true">↗</span></button></div></details>
+        </div>
+      </section>
+
+      <section id="comparison" class="comparison-section wrap section" aria-labelledby="comparison-title">
+        <h2 id="comparison-title">SAME START.<br>DIFFERENT TRAINING DATA.</h2>
+        <p class="section-copy">The question is whether selecting hard examples helps beyond adding an equal number of valid synthetic images.</p>
+        <div class="comparison-table-container"><table class="comparison-table"><caption class="visually-hidden">Planned matched continuation experiments. No results are recorded yet.</caption><thead><tr><th scope="col">Run</th><th scope="col">Training data</th><th scope="col">Question</th><th scope="col">Result</th></tr></thead><tbody><tr><th scope="row">A <span>Real-only</span></th><td>Real training images</td><td>Does extra training help?</td><td class="pending">Not run</td></tr><tr><th scope="row">B <span>Random synthetic</span></th><td>Real + random valid synthetic images</td><td>Does synthetic data help?</td><td class="pending">Not run</td></tr><tr class="key-run"><th scope="row">C <span>Detector-selected</span></th><td>Real + selected valid synthetic images</td><td>Does selection add value over B?</td><td class="pending">Not run</td></tr></tbody></table></div>
+        <div class="comparison-notes"><p><strong>Keep the comparison fair.</strong> Same baseline checkpoint, optimiser steps, batch size, resolution and standard augmentation. B and C use the same valid candidate pool, equal synthetic counts and the same sampling ratio.</p><p><strong>Test on real photographs.</strong> Report AP50-95, AP50 and recall, with ordinary and occluded scenes shown separately. A small, single-seed study supports a limited conclusion.</p></div>
+        <button class="text-link" data-document="experiments.md">Read the experiment procedure <span aria-hidden="true">↗</span></button>
+      </section>
+
+      <section id="delivery" class="delivery-section wrap section" aria-labelledby="delivery-title">
+        <div class="section-heading"><h2 id="delivery-title">FROM A REAL BASELINE<br>TO SYNTHETIC COMPARISONS.</h2><p>Each phase produces the evidence needed for the next. Automatic retraining is a possible extension if the comparison supports it.</p></div>
+        <div class="delivery-layout"><aside class="phase-principle"><span class="stage-status">THE DECISION RULE</span><h3>Let the real results decide.</h3><p>A synthetic method is useful only if valid examples improve detection on unseen real scenes. Keep the baseline, candidate reviews and matched comparisons traceable.</p><p class="small-copy">The later CI/CD phase is a proposal. No automatic training or deployment workflow is implemented here.</p><button class="text-link" data-document="research-phases.md">Read the research phases <span aria-hidden="true">↗</span></button></aside><ol class="research-phases"><li><span class="phase-number">PHASE 01</span><div><h3>Establish the real baseline.</h3><p>Collect and review real photographs, isolate capture groups, train the detector and record validation performance.</p></div></li><li><span class="phase-number">PHASE 02</span><div><h3>Introduce synthetic examples.</h3><p>Review generated or composited candidates. Compare real-only continuation, random valid synthetic examples and detector-selected examples with matched training budgets.</p></div></li><li><span class="phase-number">PHASE 03</span><div><h3>Evaluate on unseen real scenes.</h3><p>Freeze model choices before the held-out test. Report ordinary and occluded scene results, failure cases and the cost of generation and review.</p></div></li><li><span class="phase-number">PHASE 04</span><div><h3>Extend to retraining and data logging.</h3><p>If repeated comparisons show a useful gain, explore a CI/CD pipeline that versions reviewed data, retrains the detector and logs runs. Validation checks would control which checkpoints are promoted.</p><span class="small-copy">CONDITIONAL FUTURE EXTENSION</span></div></li></ol></div>
+        <details class="rubric-disclosure"><summary>How the deliverables address the rubric <span aria-hidden="true">+</span></summary><div class="rubric-grid"><div><h3>Dataset</h3><p>Own collection, annotations, review log and scene-grouped splits.</p></div><div><h3>Model development</h3><p>Fine-tuning and an evaluated data-selection strategy. Its novelty level needs examiner clarification.</p></div><div><h3>Deployment</h3><p>Working local and cloud inference, with measured optimisation and accuracy checks.</p></div><div><h3>Interface</h3><p>Readable detections, image upload, clear errors and comparison results.</p></div><div><h3>Scalability</h3><p>Configurable classes, datasets and checkpoints, plus documented retraining for another class.</p></div></div></details>
+      </section>
+
+      <section id="documents" class="documents-section wrap section" aria-labelledby="documents-title"><h2 id="documents-title">THE METHODS<br>BEHIND THE DEMO.</h2><div class="document-links"><button data-document="research-phases.md"><span>Research phases</span><span>Baseline, comparison and possible extension</span><span aria-hidden="true">↗</span></button><button data-document="data-guide.md"><span>Data &amp; annotation</span><span>Collection, boxes, review and splits</span><span aria-hidden="true">↗</span></button><button data-document="experiments.md"><span>Training experiments</span><span>Matched runs and reproducibility</span><span aria-hidden="true">↗</span></button><button data-document="evaluation.md"><span>Evaluation protocol</span><span>Validation and sealed real test data</span><span aria-hidden="true">↗</span></button><button data-document="deployment.md"><span>Deployment</span><span>Local, cloud and optimisation checks</span><span aria-hidden="true">↗</span></button><button data-document="related-work.md"><span>Related work</span><span>What the experiment builds on</span><span aria-hidden="true">↗</span></button></div></section>
+    </main>
+
+    <footer class="wrap site-footer"><a class="wordmark" href="#main">HIDE THE DUCK</a><p>A computer vision project.<br>Keep the data, the decisions and the results together.</p><a class="text-link" href="https://github.com/holsoma/hide-the-duck" target="_blank" rel="noreferrer">View source <span aria-hidden="true">↗</span></a></footer>
+
+    <dialog id="document-dialog" aria-labelledby="document-title"><div class="dialog-heading"><h2 id="document-title">Project document</h2><button class="outline-button" data-close-dialog>Close <span aria-hidden="true">×</span></button></div><div id="document-content" class="document-content"></div><a id="document-source" class="text-link" href="#" target="_blank" rel="noreferrer">Open source text <span aria-hidden="true">↗</span></a></dialog>
+    <dialog id="candidate-dialog" aria-labelledby="candidate-title"><div class="dialog-heading"><h2 id="candidate-title">Generator candidate</h2><button class="outline-button" data-close-dialog>Close <span aria-hidden="true">×</span></button></div><div class="candidate-detail"><img id="candidate-image" alt=""><p id="candidate-unavailable" class="candidate-missing" hidden>The image is unavailable in this checkout. The original review remains documented.</p><div><p id="candidate-decision" class="stage-status"></p><p id="candidate-prompt"></p><dl id="candidate-facts" class="facts"></dl><p class="small-copy">A recorded feasibility decision. This candidate is not approved detector-training data.</p></div></div></dialog>
+  </body>
+</html>

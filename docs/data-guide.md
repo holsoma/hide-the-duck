@@ -54,6 +54,42 @@ Assign complete capture groups, not individual images, to train, validation or t
 
 The exact split proportions are `PENDING` until collection volume is known. A starting proposal is 70/15/15 by groups, adjusted only to preserve enough independent test scenes. Record image, object and group counts for every split and condition.
 
+### Collection coverage matrix
+
+Maintain the following matrix from the reviewed split manifest. The site currently
+shows planned conditions and pending counts; it does not establish that the
+collection or balancing checks have been completed.
+
+| Condition | Review rule | Train | Validation | Real test |
+| --- | --- | --- | --- | --- |
+| Unobscured | The target is fully visible | Pending | Pending | Pending |
+| Partial occlusion | Some target parts are covered; identity and visible extent remain clear | Pending | Pending | Pending |
+| Heavy occlusion | Most target parts are covered; a reviewer can still recognise the duck | Pending | Pending | Pending |
+| No duck / negative | Two reviewers confirm there is no approved target | Pending | Pending | Pending |
+| Clutter / distractors | Additional scene tag | Pending | Pending | Pending |
+| Small target | Additional size tag, with image and box dimensions recorded | Pending | Pending | Pending |
+| Unusual viewpoint | Additional viewpoint tag | Pending | Pending | Pending |
+
+Partial obscuration and partial occlusion name the same condition. Agree visual
+examples for the two occlusion tags during annotator calibration. Record the main
+visibility condition for each image; where several ducks are present, use the most
+occluded identifiable duck and retain object-level tags in the annotation record.
+Clutter, size and viewpoint tags may overlap the visibility groups, so row totals
+must not be added as though the groups were all exclusive. Fully hidden or
+unidentifiable targets do not become positive labels by assumption.
+
+Check condition coverage after capture groups are allocated. Address missing
+conditions by collecting new independent groups, not by moving near-duplicates
+across splits. Record actual counts and deviations rather than claiming exact
+balance. Keep the real test data sealed against tuning and generation.
+
+Gallery placeholders are configured in `app/site/assets/collection.json`. Replace
+them only with deliberately selected publication examples from reviewed training
+data. Add the asset path, `split: "train"` and `reviewStatus: "approved"` for each
+example. A public gallery is not a storage location for the full dataset or the
+sealed test set. Populate matrix counts from the full reviewed manifest, not from
+the gallery sample.
+
 ## Negative images
 
 Negatives have no approved target and no bounding boxes. They are required to measure false positives, especially for yellow objects and duck-like distractors. A second reviewer must confirm negatives because a missed small duck silently becomes a harmful label error.

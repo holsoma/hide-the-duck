@@ -2,6 +2,11 @@
 
 Use this page to find the next task. Project-wide status stays in the [README](../README.md).
 
+Start with the [current two-week completion plan](completion-plan.md) for the three-day check-in and submission schedule. The [local documentation site](../app/README.md) presents the project goal and the raw-image, annotation and baseline stages.
+
+The site's [research phases](research-phases.md) describe the baseline, synthetic
+comparison, real evaluation and conditional retraining extension without deadlines.
+
 ## Join or set up the project
 
 1. Follow [setup](setup.md).
@@ -23,7 +28,8 @@ Use this page to find the next task. Project-wide status stays in the [README](.
 
 ## Build or deliver a system
 
-- Eight-week tasks and fallback actions: [weekly plan](weekly-plan.md)
+- Current two-person tasks, check-in targets and fallback actions: [completion plan](completion-plan.md)
+- Earlier eight-week schedule for reference: [weekly plan](weekly-plan.md)
 - Week 1 decisions and feasibility evidence: [Week 1 feasibility record](week1-feasibility.md)
 - Mac generator setup: [LlamaGen on Apple Silicon](llamagen-mac.md)
 - Local interface, optimisation and cloud stages: [deployment](deployment.md)

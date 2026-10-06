@@ -1,4 +1,101 @@
-# Comparison interface
+# Local project documentation
 
-This directory will contain the baseline-versus-fine-tuned inference interface. It is currently a placeholder. The interface contract and staged implementation plan are in [deployment.md](../docs/deployment.md).
+Run from the repository root with Python 3.10 or newer:
+
+```powershell
+python app/serve.py --port 8000
+```
+
+Open <http://127.0.0.1:8000>. Stop the server with Ctrl+C. The server uses the Python
+standard library and binds to `127.0.0.1` by default. No frontend build, model download
+or training run is required.
+
+The page documents collection, annotation, baseline training, synthetic curation and
+the planned evaluation. Its evidence viewer displays files already present in the
+checkout. The existing YOLO smoke test is a recorded run of a generic detector. It is
+not a trained rubber-duck baseline and its detections are not duck accuracy results.
+There is no live image inference endpoint yet.
+
+The page includes a browser-only JPEG/PNG preview, a draft bounding-box editor and
+YOLO label download. Uploaded files stay in the browser. Labels use class `0`
+(`duck`) and still require review before training. The sample box is an illustrative
+draft, not a reviewed dataset annotation. Candidate filters, source-document views,
+research phases and light/dark themes work without frontend dependencies.
+
+The training gallery and condition coverage matrix use
+`app/site/assets/collection.json`. All initial slots and counts are explicitly
+pending. Add reviewed training examples and derive counts from the split manifest;
+do not infer dataset balance from the gallery sample.
+
+## Manual GitHub Pages publication
+
+Build a fresh static snapshot:
+
+```powershell
+python app/export_site.py
+```
+
+The command prints the release directory under `outputs/`. It packages the site,
+available recorded sample images, the sanitised smoke report, five LlamaGen 256 px
+candidates and selected source documents. It omits private home paths from the
+document copies and JPEG EXIF/XMP metadata from the sample images. It does not
+include model weights, full datasets, the internal timetable or generator output
+directories.
+
+Publish the release directory as the root of the repository's `gh-pages` branch.
+Configure GitHub Pages to **Deploy from a branch**, select `gh-pages` and `/ (root)`.
+Updates are an explicit export and push to that branch. Source-branch changes do not
+publish the site. No custom GitHub Actions workflow is used.
+
+Pages serves HTML, CSS, JavaScript and recorded evidence. It does not run the Python
+server or model inference. Image preview and annotation remain browser-only. Static
+assets and source-document links support a project URL such as `/hide-the-duck/`.
+
+## Served content
+
+| Route | Source |
+| --- | --- |
+| `/` | `app/site/index.html` and static files inside `app/site/` |
+| `/api/status` | File availability and explicit baseline/inference status |
+| `/evidence/raw-image.jpg` | `data/samples/duck-smoke.jpg` |
+| `/evidence/smoke-prediction.jpg` | `outputs/smoke/detector/prediction.jpg` |
+| `/evidence/smoke-report.json` | Selected fields from `outputs/smoke/detector/report.json` |
+| `/evidence/candidates/00.png` through `/evidence/candidates/04.png` | Committed LlamaGen feasibility candidates |
+| `/docs/data-guide.md` and other listed document names | Allowlisted Markdown files from `docs/` |
+| `/docs/experiments/week1-llamagen-feasibility/results.md` | Allowlisted experiment report |
+
+The status endpoint lists available document routes. Markdown is served as plain
+text. Missing local evidence returns HTTP 404 and its availability is false in the
+status response. The report omits the absolute input image path and unknown fields;
+checkpoint paths are reduced to their filename. The server does not serve arbitrary
+repository paths or directory listings.
+
+## Connecting a trained model later
+
+1. Collect and review the real training and validation sets using the data guide.
+2. Train the baseline and record its checkpoint, dataset version and validation results.
+3. Implement an inference adapter using `src/hide_duck/inference.py` and the contract
+   in `docs/deployment.md`.
+4. Add an explicit upload endpoint with image validation and connect it to the page.
+5. Change the baseline status only after the adapter is working and its evidence is recorded.
+
+Generation stays offline. The local documentation server does not automatically load
+checkpoints or invoke generator scripts. Cloud deployment and model export are later
+deliverables, separate from serving this page.
+
+## Verification
+
+```powershell
+python -m pytest tests/test_site_server.py tests/test_site_export.py
+ruff check app/serve.py app/export_site.py tests/test_site_server.py tests/test_site_export.py
+```
+
+The tests verify that missing evidence is reported correctly, private report fields
+are removed, and traversal or unlisted document paths cannot expose repository files.
+
+The initial page was checked in the browser at desktop and mobile widths, in both
+themes. Checks covered stage selection by mouse and keyboard, coordinate validation,
+pointer drawing, an exported label file, local image preview, candidate filtering,
+candidate details and linked document views. These interface checks do not verify
+duck detection accuracy.
 
