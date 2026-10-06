@@ -146,7 +146,8 @@ Defaults in `configs/baseline.yaml` use YOLO11n, 640 px input, batch size 8,
 50 epochs, seed 42 and an explicit AdamW optimiser. The first run may download
 the generic pretrained `yolo11n.pt`; those starting weights are then fine-tuned
 on your single duck class. This is standard transfer learning. Local run records
-are written without requiring a W&B account.
+are written without requiring a W&B account. Optional W&B logging is available
+with `--tracking online` or `--tracking offline`; see [W&B setup](wandb.md).
 
 Before a full run, check the mechanics with a short run:
 

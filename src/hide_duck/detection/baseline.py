@@ -88,8 +88,8 @@ def _load_config(path: Path | None) -> dict[str, Any]:
             raise TypeError(f"Baseline configuration needs the {section!r} section.")
     if config.get("data", {}).get("synthetic_sampling_ratio", 0) != 0:
         raise ValueError("The baseline must use real data only: synthetic_sampling_ratio = 0.")
-    if config.get("tracking", {}).get("mode", "disabled") != "disabled":
-        raise ValueError("The baseline runner requires tracking.mode: disabled.")
+    if config.get("tracking", {}).get("mode", "disabled") not in {"disabled", "online", "offline"}:
+        raise ValueError("tracking.mode must be disabled, online or offline.")
     config["source_config"] = str(path)
     return config
 
@@ -194,7 +194,7 @@ def _train_val_yaml(run: Path, audit: dict) -> Path:
 
 def _capture_environment(run: Path, torch_module: Any, selected_device: str) -> dict:
     versions = {}
-    for package in ("hide-the-duck", "torch", "torchvision", "ultralytics", "numpy", "PyYAML"):
+    for package in ("hide-the-duck", "torch", "torchvision", "ultralytics", "numpy", "PyYAML", "wandb"):
         try:
             versions[package] = importlib.metadata.version(package)
         except importlib.metadata.PackageNotFoundError:
@@ -242,7 +242,6 @@ def _model_factory(run: Path) -> Callable:
     os.environ["YOLO_CONFIG_DIR"] = str(config_dir)
     os.environ["YOLO_OFFLINE"] = "true"
     os.environ["YOLO_AUTOINSTALL"] = "false"
-    os.environ["WANDB_MODE"] = "disabled"
     os.environ["ULTRALYTICS_API_KEY"] = ""
     try:
         from ultralytics import YOLO, settings
@@ -258,6 +257,36 @@ def _model_factory(run: Path) -> Callable:
     values.update({key: "" for key in ("api_key", "openai_api_key") if key in settings})
     settings.update(values)
     return YOLO
+
+
+def _tracking_options(effective: dict, mode: str | None, project: str | None,
+                      entity: str | None, job_type: str) -> dict:
+    options = effective.setdefault("tracking", {})
+    options["mode"] = mode if mode is not None else options.get("mode", "disabled")
+    if options["mode"] not in {"disabled", "online", "offline"}:
+        raise ValueError("tracking.mode must be disabled, online or offline.")
+    if options["mode"] != "disabled":
+        from hide_duck.config import load_environment
+
+        load_environment()
+        options["project"] = project or os.getenv("WANDB_PROJECT") or options.get("project") or "hide-the-duck"
+        options["entity"] = entity or os.getenv("WANDB_ENTITY") or options.get("entity") or None
+        if options["entity"] and options["entity"].startswith("replace-with-"):
+            raise ValueError("Set WANDB_ENTITY in .env, remove its placeholder, or pass --wandb-entity.")
+        tags = options.get("tags", [])
+        if not isinstance(tags, list) or any(not isinstance(tag, str) for tag in tags):
+            raise ValueError("W&B tags must be a list of strings.")
+        options["tags"] = tags
+        options["job_type"] = job_type
+    return options
+
+
+def _start_tracking(run: Path, effective: dict, audit: dict, report: dict):
+    if effective["tracking"]["mode"] == "disabled":
+        return None
+    from hide_duck.tracking.wandb import WandbTracker
+
+    return WandbTracker(run, effective["tracking"], effective, audit, report)
 
 
 def _checkpoint(value: str | Path, output: Path) -> str:
@@ -319,10 +348,13 @@ def train_baseline(
     imgsz: int | None = None, output: Path = Path("outputs/baseline"),
     checkpoint: str | Path | None = None, model_factory: Callable | None = None,
     dataset_validator: Callable | None = None, torch_module: Any = None,
+    tracking: str | None = None, wandb_project: str | None = None,
+    wandb_entity: str | None = None,
 ) -> dict:
     """Audit data, fine-tune a generic pretrained detector, then validate best.pt."""
     audit = _audit_dataset(Path(data), reviews, dataset_validator)
     effective = _load_config(config)
+    options = _tracking_options(effective, tracking, wandb_project, wandb_entity, "baseline")
     for key, value in (("epochs", epochs), ("batch_size", batch), ("device", device)):
         if value is not None:
             effective["training"][key] = value
@@ -352,11 +384,12 @@ def train_baseline(
         "run_dataset_yaml": str(data_yaml), "test_split_used": False,
         "starting_checkpoint_requested": effective["model"]["starting_checkpoint"],
         "starting_checkpoint": checkpoint_source,
-        "tracking": "disabled; no external experiment logging",
+        "tracking": {"mode": options["mode"]},
         "training_arguments": arguments, **_capture_environment(run, torch_module, selected_device),
     }
     report_file = run / "run.json"
     _write_json(report_file, report)
+    tracker = None
     try:
         factory = model_factory or _model_factory(run)
         model = factory(checkpoint_source)
@@ -376,6 +409,11 @@ def train_baseline(
         )
         report["status"] = "training"
         _write_json(report_file, report)
+        tracker = _start_tracking(run, effective, audit, report)
+        if tracker:
+            tracker.attach(model)
+            report["tracking"] = tracker.info()
+            _write_json(report_file, report)
         model.train(
             data=str(data_yaml), project=str(run), name="train", exist_ok=False, **arguments
         )
@@ -392,11 +430,18 @@ def train_baseline(
         report["status"] = "complete"
         report["completed_at"] = _utc_now()
         _write_json(report_file, report)
+        if tracker:
+            tracker.finish(report)
+            report["tracking"] = tracker.info()
+            _write_json(report_file, report)
         return report
     except BaseException as error:
         report["status"] = "interrupted" if isinstance(error, KeyboardInterrupt) else "failed"
         report["error"] = f"{type(error).__name__}: {error}"
         report["ended_at"] = _utc_now()
+        if tracker:
+            tracker.finish(report)
+            report["tracking"] = tracker.info()
         _write_json(report_file, report)
         raise
 
@@ -407,10 +452,13 @@ def validate_baseline(
     imgsz: int | None = None, output: Path = Path("outputs/baseline-validation"),
     model_factory: Callable | None = None, dataset_validator: Callable | None = None,
     torch_module: Any = None,
+    tracking: str | None = None, wandb_project: str | None = None,
+    wandb_entity: str | None = None,
 ) -> dict:
     """Validate a trained duck checkpoint on reviewed real validation data only."""
     audit = _audit_dataset(Path(data), reviews, dataset_validator)
     effective = _load_config(config)
+    options = _tracking_options(effective, tracking, wandb_project, wandb_entity, "validation")
     if device is not None:
         effective["training"]["device"] = device
     if batch is not None:
@@ -420,9 +468,11 @@ def validate_baseline(
     torch_module = torch_module or _load_torch()
     selected_device = select_device(effective["training"]["device"], torch_module)
     arguments = _training_arguments(effective, selected_device)
+    effective["resolved_training_arguments"] = arguments
     checkpoint_path = Path(checkpoint).expanduser().resolve()
     if not checkpoint_path.is_file() or checkpoint_path.suffix.lower() != ".pt":
         raise FileNotFoundError(f"Validation needs an existing local .pt checkpoint: {checkpoint}")
+    effective["model"]["starting_checkpoint"] = str(checkpoint_path)
     run = _new_run(Path(output), "validation")
     data_yaml = _train_val_yaml(run, audit)
     _write_json(run / "dataset-audit.json", audit)
@@ -432,21 +482,35 @@ def validate_baseline(
     report = {
         "status": "validating", "run_dir": str(run), "started_at": _utc_now(),
         "dataset_fingerprint": audit["dataset_fingerprint"], "test_split_used": False,
+        "tracking": {"mode": options["mode"]},
+        "starting_checkpoint_sha256": _hash_file(checkpoint_path),
+        "training_arguments": arguments,
         **_capture_environment(run, torch_module, selected_device),
     }
     _write_json(run / "run.json", report)
+    tracker = None
     try:
         factory = model_factory or _model_factory(run)
+        tracker = _start_tracking(run, effective, audit, report)
+        if tracker:
+            report["tracking"] = tracker.info()
         report["validation"] = _validate_model(
             factory(str(checkpoint_path)), run, data_yaml, arguments, checkpoint_path
         )
         report["status"] = "complete"
         report["completed_at"] = _utc_now()
         _write_json(run / "run.json", report)
+        if tracker:
+            tracker.finish(report)
+            report["tracking"] = tracker.info()
+            _write_json(run / "run.json", report)
         return report
     except BaseException as error:
         report["status"] = "interrupted" if isinstance(error, KeyboardInterrupt) else "failed"
         report["error"] = f"{type(error).__name__}: {error}"
+        if tracker:
+            tracker.finish(report)
+            report["tracking"] = tracker.info()
         _write_json(run / "run.json", report)
         raise
 
@@ -466,6 +530,10 @@ def main() -> None:
             "outputs/baseline" if name == "train" else "outputs/baseline-validation"
         ))
         command.add_argument("--checkpoint", required=name == "validate", default=None)
+        command.add_argument("--tracking", choices=("disabled", "online", "offline"), default=None,
+                             help="Optional W&B logging; defaults to tracking.mode in the config")
+        command.add_argument("--wandb-project", default=None)
+        command.add_argument("--wandb-entity", default=None)
         if name == "train":
             command.add_argument("--epochs", type=int)
     args = vars(parser.parse_args())

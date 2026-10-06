@@ -94,6 +94,40 @@ Open <http://127.0.0.1:8000/detector.html> and try validation photographs.
 GitHub Pages hosts the documentation and annotator; the Python server runs
 inference on your Mac.
 
+## Optional Weights & Biases logging
+
+Install the tracking extra and authenticate on your Mac:
+
+```bash
+python -m pip install -e '.[baseline,tracking]'
+wandb login
+```
+
+Add `--tracking online` to a new training run:
+
+```bash
+python -m hide_duck.detection.baseline train \
+  --data data/real-pilot-55/data.yaml \
+  --device mps --epochs 50 --batch 4 \
+  --tracking online --wandb-project hide-the-duck \
+  --output outputs/baseline
+```
+
+Use `--wandb-entity` if you want a particular team or personal workspace.
+The project defaults to `hide-the-duck`; the entity defaults to W&B's authenticated
+workspace unless specified in the command or `.env`. A placeholder entity copied
+from `.env.example` must be replaced or removed.
+
+W&B records epoch metrics, settings, dataset/review fingerprints, final validation
+metrics, `best.pt`, `last.pt`, `results.csv` and supported evaluation plots. Local
+outputs remain available. The local run report records the W&B URL and exact
+uploaded artefact versions when their lookup succeeds.
+
+For training without a network connection, use `--tracking offline`. After the
+run, `run.json` gives its `tracking.sync_directory`. Pass that directory to
+`wandb sync` to upload it later. Offline artefact versions are assigned on sync.
+See [W&B conventions](wandb.md) for details.
+
 ## Limits of this pilot
 
 The validation export has one recorded capture group and no heavily occluded

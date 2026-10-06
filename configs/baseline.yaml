@@ -51,6 +51,7 @@ validation:
   max_detections: 100
 
 tracking:
+  # Use --tracking online or offline to enable optional W&B logging.
   mode: disabled
   tags: [baseline, real-only, seed-42]
 

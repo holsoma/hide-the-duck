@@ -1,2 +1,2 @@
-"""Experiment and artefact tracking integrations, not yet implemented."""
+"""Optional experiment and artefact tracking integrations."""
 

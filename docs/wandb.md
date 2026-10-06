@@ -2,6 +2,72 @@
 
 W&B is the run and large-artefact record. Git remains the record for code, configurations and concise result reports.
 
+## Baseline tracking commands
+
+The baseline supports W&B as an optional integration. Local logging remains the
+default. From an activated Python environment:
+
+```bash
+python -m pip install -e '.[baseline,tracking]'
+wandb login
+python -m hide_duck.detection.baseline train \
+  --data data/real-pilot-55/data.yaml \
+  --device mps --epochs 50 --batch 4 \
+  --tracking online --wandb-project hide-the-duck
+```
+
+The same tracking flags work with the baseline `validate` command. The run
+records losses, learning rates and detection metrics after each completed epoch.
+The final best-checkpoint validation has separate `best_validation/*` summary
+metrics. Repeated callbacks during the trainer's best-model evaluation do not
+create extra training epochs.
+
+At completion or graceful failure, the integration logs available checkpoints,
+`results.csv`, confusion matrices and metric curves as versioned artefacts.
+The run also contains a report with the configuration, software versions, hardware,
+Git commit and dataset/review fingerprints. This report omits local directories,
+raw review rows and arbitrary error messages. Original photographs, annotated
+batch previews and the complete source dataset are not uploaded automatically.
+
+The model collection name includes the architecture, dataset fingerprint and
+seed. An alias `run-<id>` identifies the producing run; the local `run.json`
+records the exact `entity/project/name:vN` when online version lookup succeeds.
+The uploaded `best.pt` was selected using validation performance within that run.
+No cross-run ranking is inferred from its filename.
+
+Set `--wandb-entity` to choose a workspace. Command flags take precedence over
+`WANDB_PROJECT` and `WANDB_ENTITY` in the shell or `.env`, followed by YAML settings.
+The default project is `hide-the-duck`. Without an entity setting, W&B uses its
+authenticated default workspace. Do not paste an API key into a command or Git.
+
+For offline recording, replace `--tracking online` with `--tracking offline`.
+After training, read `tracking.sync_directory` in the run's `run.json`, then run:
+
+```bash
+wandb sync "PATH_FROM_TRACKING_SYNC_DIRECTORY"
+```
+
+Replace the quoted placeholder with the recorded directory. Offline mode needs
+no login until synchronisation. A cloud URL and artefact versions become
+available after sync; the local offline report does not claim an uploaded version.
+
+If W&B cannot initialise, the runner stops before training and retains its local
+failure record. Errors during metric or output logging appear in
+`run.json` under `tracking.errors`; a completed detector run retains its local
+checkpoints. Check W&B's sync state before relying on a cloud copy.
+
+Checkpoints upload at completion or graceful termination, rather than at every
+epoch. Hard process termination can leave the newest checkpoint only on the Mac.
+The baseline wrapper does not resume optimiser state. Dataset fingerprints
+identify this pilot's inputs; uploading complete datasets as versioned input
+artefacts remains separate work.
+
+Verification on 7 October 2026: 152 Python tests and the scoped lint checks passed.
+A real one-epoch CUDA training run at 128 px with W&B SDK 0.30.0 verified offline
+metric records, checkpoints, report and plot artefacts. This checks the integration;
+it does not measure a useful detector baseline. Online uploads require the user's
+Mac login and have not been tested against their W&B workspace.
+
 ## Project and run names
 
 Set `WANDB_ENTITY` and `WANDB_PROJECT` in `.env`; authenticate developers with `wandb login`. Run names use:

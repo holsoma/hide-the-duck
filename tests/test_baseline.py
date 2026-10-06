@@ -92,8 +92,12 @@ class FakeYOLO:
         return SimpleNamespace(box=SimpleNamespace(mp=0.5, mr=0.25, map50=0.4, map=0.2))
 
 
-def test_train_audits_before_model_loading_and_refuses_pending_reviews(tmp_path, fake_environment):
+@pytest.mark.parametrize("tracking", ["disabled", "online", "offline"])
+def test_train_audits_before_model_loading_and_refuses_pending_reviews(
+    tmp_path, fake_environment, tracking, monkeypatch
+):
     model_calls = []
+    monkeypatch.setattr(baseline, "_start_tracking", lambda *args: pytest.fail("Tracking before audit"))
 
     def refuse(data, **arguments):
         assert arguments == {"reviews": None, "require_review": True, "require_real": True}
@@ -104,6 +108,7 @@ def test_train_audits_before_model_loading_and_refuses_pending_reviews(tmp_path,
             tmp_path / "data.yaml", output=tmp_path / "runs",
             dataset_validator=refuse, model_factory=lambda value: model_calls.append(value),
             torch_module=hardware(),
+            tracking=tracking,
         )
     assert model_calls == []
     assert not (tmp_path / "runs").exists()
@@ -262,7 +267,7 @@ def test_starting_non_detection_checkpoint_is_rejected_before_training(tmp_path,
     assert not FakeYOLO.calls
 
 
-def test_config_refuses_synthetic_ratio_and_online_tracking(tmp_path):
+def test_config_refuses_synthetic_ratio_and_invalid_tracking_mode(tmp_path):
     config = yaml.safe_load(baseline.DEFAULT_CONFIG.read_text("utf-8"))
     config["data"]["synthetic_sampling_ratio"] = 0.5
     path = tmp_path / "config.yaml"
@@ -270,7 +275,11 @@ def test_config_refuses_synthetic_ratio_and_online_tracking(tmp_path):
     with pytest.raises(ValueError, match="real data only"):
         baseline._load_config(path)
     config["data"]["synthetic_sampling_ratio"] = 0
-    config["tracking"]["mode"] = "online"
+    for mode in ("online", "offline", "disabled"):
+        config["tracking"]["mode"] = mode
+        path.write_text(yaml.safe_dump(config), "utf-8")
+        assert baseline._load_config(path)["tracking"]["mode"] == mode
+    config["tracking"]["mode"] = "invalid"
     path.write_text(yaml.safe_dump(config), "utf-8")
     with pytest.raises(ValueError, match="tracking.mode"):
         baseline._load_config(path)

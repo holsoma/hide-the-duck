@@ -44,15 +44,16 @@ The editable install is required by the `src/` package layout. Dependency groups
 | --- | --- | --- |
 | Configuration and package | `python -m pip install -e .` | working |
 | Tests and linting | `python -m pip install -e ".[dev]"` | working |
-| Detector and W&B | `python -m pip install -r requirements/training.txt` | install works; integration planned |
+| Baseline and W&B | `python -m pip install -e ".[baseline,tracking]"` | optional online/offline tracking implemented |
 | Real-only baseline | `python -m pip install -e ".[baseline,dev]"` | import, training, validation and local inference implemented |
 | Interface | `python -m pip install -r requirements/app.txt` | install works; interface planned |
 
 Install the correct PyTorch build first using the official selector, then install the training group. Dependency ranges are guidance, not a lock file. Record `python --version`, `python -m pip freeze` and GPU details with each important run.
 
 The baseline runner needs no W&B login. It records settings and environment
-versions locally, with external experiment integrations disabled. The W&B steps
-below apply only when separately adding tracking to later experiments.
+versions locally. External tracking is disabled by default. Install the tracking
+extra, authenticate below and pass `--tracking online` to enable W&B; use
+`--tracking offline` to record a W&B run locally for later synchronisation.
 
 ## GPU checks
 

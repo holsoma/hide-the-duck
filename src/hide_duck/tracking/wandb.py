@@ -1,0 +1,238 @@
+"""Explicit W&B logging with local outputs retained and other integrations disabled."""
+
+from __future__ import annotations
+
+import csv
+import json
+import logging
+import math
+from pathlib import Path, PureWindowsPath
+from typing import Any
+
+LOGGER = logging.getLogger(__name__)
+
+
+def public_config(effective: dict, audit: dict, report: dict) -> dict:
+    """Select experiment metadata without uploading local directories or review records."""
+    model = effective["model"]
+    return {
+        "experiment": effective["experiment"],
+        "model": {
+            "architecture": model["architecture"],
+            "image_size": model["image_size"],
+            "class_names": {"0": "duck"},
+            "starting_checkpoint": PureWindowsPath(str(model["starting_checkpoint"])).name,
+            "starting_checkpoint_sha256": report.get("starting_checkpoint_sha256"),
+        },
+        "training": report.get(
+            "training_arguments", effective.get("resolved_training_arguments", {})
+        ),
+        "data": {
+            "synthetic_sampling_ratio": 0,
+            "dataset_fingerprint": audit["dataset_fingerprint"],
+            "dataset_manifest_sha256": audit.get("dataset_manifest_sha256"),
+            "review_fingerprint": audit.get("review_fingerprint"),
+            "review_manifest_sha256": audit.get("review_manifest_sha256"),
+            "counts": {s: audit["counts"][s] for s in ("train", "val")},
+            "conditions": {s: audit.get("conditions", {}).get(s, {}) for s in ("train", "val")},
+            "test_split_used": False,
+        },
+        "versions": report.get("versions", {}),
+        "hardware": report.get("hardware", {}),
+        "git": {
+            "commit": report.get("git", {}).get("commit"),
+            "branch": report.get("git", {}).get("branch"),
+            "dirty": bool(report.get("git", {}).get("working_tree")),
+        },
+    }
+
+
+def _scalars(values: dict) -> dict[str, float]:
+    result = {}
+    for key, value in values.items():
+        if isinstance(value, bool):
+            continue
+        try:
+            number = float(value)
+        except (ValueError, TypeError):
+            continue
+        if math.isfinite(number):
+            result[str(key).strip()] = number
+    return result
+
+
+class WandbTracker:
+    """Log one training or validation execution to an explicitly requested W&B run."""
+
+    def __init__(
+        self,
+        directory: Path,
+        options: dict,
+        effective: dict,
+        audit: dict,
+        report: dict,
+        *,
+        sdk: Any = None,
+    ) -> None:
+        if sdk is None:
+            try:
+                import wandb as sdk
+            except ImportError as error:
+                raise RuntimeError(
+                    "Install W&B with: python -m pip install -e '.[baseline,tracking]'"
+                ) from error
+        self.sdk = sdk
+        self.directory = directory
+        self.options = options
+        self.config = public_config(effective, audit, report)
+        self.errors: list[str] = []
+        self.artifacts: list[dict] = []
+        self.last_epoch = 0
+        try:
+            self.run = sdk.init(
+                project=options["project"],
+                entity=options.get("entity"),
+                name=directory.name,
+                mode=options["mode"],
+                dir=str(directory),
+                job_type=options["job_type"],
+                tags=options["tags"],
+                config=self.config,
+                settings=sdk.Settings(init_timeout=30, console="off", disable_code=True),
+            )
+        except Exception as error:
+            raise RuntimeError(
+                f"W&B {options['mode']} logging could not start ({type(error).__name__}). "
+                "Check the W&B SDK's local logs. Online mode requires wandb login "
+                "and a valid project/entity. Local run files were retained."
+            ) from error
+        if self.run is None or self.run.disabled:
+            raise RuntimeError("W&B did not start an active run. Check W&B settings.")
+        self.run.define_metric("epoch")
+        self.run.define_metric("*", step_metric="epoch")
+
+    def info(self) -> dict:
+        return {
+            "provider": "wandb",
+            "mode": self.options["mode"],
+            "project": self.options["project"],
+            "entity": self.run.entity,
+            "run_id": self.run.id,
+            "url": self.run.url if self.options["mode"] == "online" else None,
+            "sync_directory": str(Path(self.run.dir).parent),
+            "artifacts": self.artifacts.copy(),
+            "errors": self.errors.copy(),
+        }
+
+    def _error(self, operation: str, error: Exception) -> None:
+        self.errors.append(f"{operation}: {type(error).__name__}")
+        LOGGER.warning(
+            "W&B %s failed (%s). Local outputs are retained.", operation, type(error).__name__
+        )
+
+    def attach(self, model: Any) -> None:
+        model.add_callback("on_fit_epoch_end", self.log_epoch)
+
+    def log_epoch(self, trainer: Any) -> None:
+        """Use the written results row; skip the repeated final best-model callback."""
+        try:
+            path = Path(trainer.csv)
+            with path.open(encoding="utf-8", newline="") as stream:
+                rows = list(csv.DictReader(stream, skipinitialspace=True))
+            if not rows:
+                return
+            values = _scalars(rows[-1])
+            epoch = int(values.get("epoch", 0))
+            if epoch <= self.last_epoch:
+                return
+            self.run.log(values)
+            self.last_epoch = epoch
+        except Exception as error:  # noqa: BLE001 - SDK errors must preserve training outputs.
+            self._error("epoch logging", error)
+
+    def _log_artifact(
+        self, name: str, kind: str, files: list[tuple[Path, str]], metadata: dict
+    ) -> None:
+        if not files:
+            return
+        artifact = self.sdk.Artifact(name=name, type=kind, metadata=metadata)
+        for path, relative_name in files:
+            artifact.add_file(str(path), name=relative_name)
+        logged = self.run.log_artifact(artifact, aliases=[f"run-{self.run.id}"])
+        reference = {"name": name, "type": kind, "version": None, "qualified_name": None}
+        self.artifacts.append(reference)
+        if self.options["mode"] == "online":
+            try:
+                committed = logged.wait(timeout=30)
+                reference.update(version=committed.version, qualified_name=committed.qualified_name)
+            except Exception as error:  # noqa: BLE001 - Version lookup must not stop training.
+                self._error("artefact version lookup", error)
+
+    def _outputs(self, report: dict) -> None:
+        export = self.directory / "tracking-export"
+        export.mkdir(exist_ok=True)
+        validation = report.get("validation", {})
+        public = {
+            "config": self.config,
+            "status": report["status"],
+            "started_at": report.get("started_at"),
+            "completed_at": report.get("completed_at"),
+            "best_checkpoint_sha256": report.get("best_checkpoint_sha256"),
+            "last_checkpoint_sha256": report.get("last_checkpoint_sha256"),
+            "validation": {
+                "split": validation.get("split"),
+                "metrics": validation.get("metrics", {}),
+                "checkpoint_sha256": validation.get("checkpoint_sha256"),
+                "metric_interpretation": validation.get("metric_interpretation"),
+            },
+        }
+        public_file = export / "report.json"
+        public_file.write_text(json.dumps(public, indent=2, allow_nan=False) + "\n", "utf-8")
+        files = [(public_file, "report.json")]
+        results = self.directory / "train/results.csv"
+        if results.is_file():
+            files.append((results, "train/results.csv"))
+        for phase in ("train", "validation"):
+            for path in sorted((self.directory / phase).glob("*.png")):
+                if path.name in {
+                    "results.png",
+                    "confusion_matrix.png",
+                    "confusion_matrix_normalized.png",
+                } or path.name.endswith("_curve.png"):
+                    files.append((path, f"{phase}/{path.name}"))
+                    self.run.log({f"plots/{phase}/{path.stem}": self.sdk.Image(str(path))})
+        metadata = {
+            "dataset_fingerprint": self.config["data"]["dataset_fingerprint"],
+            "review_fingerprint": self.config["data"]["review_fingerprint"],
+            "git_commit": self.config["git"]["commit"],
+            "status": report["status"],
+        }
+        weights = [
+            (self.directory / f"train/weights/{name}.pt", f"{name}.pt") for name in ("best", "last")
+        ]
+        weights = [(path, name) for path, name in weights if path.is_file()]
+        if weights:
+            model = self.config["model"]["architecture"]
+            dataset = self.config["data"]["dataset_fingerprint"][:12]
+            seed = self.config["experiment"]["seed"]
+            self._log_artifact(f"{model}-baseline-{dataset}-s{seed}", "model", weights, metadata)
+        self._log_artifact(f"{self.directory.name}-results", "evaluation", files, metadata)
+
+    def finish(self, report: dict) -> None:
+        """Retain successful training if logging fails; record the tracking failure locally."""
+        try:
+            self.run.summary.update({"status": report["status"], "test_split_used": False})
+            self.run.summary.update(
+                {
+                    f"best_validation/{k}": v
+                    for k, v in _scalars(report.get("validation", {}).get("metrics", {})).items()
+                }
+            )
+            self._outputs(report)
+        except Exception as error:  # noqa: BLE001 - Optional uploads must preserve local results.
+            self._error("output logging", error)
+        finally:
+            try:
+                self.run.finish(exit_code=0 if report["status"] == "complete" else 1)
+            except Exception as error:  # noqa: BLE001 - Report SDK shutdown failures locally.
+                self._error("finish", error)
