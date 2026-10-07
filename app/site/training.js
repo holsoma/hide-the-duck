@@ -15,6 +15,7 @@
     return;
   }
   const $ = id => document.getElementById(id);
+  let previewSelected = false;
   function showReport(value) {
     const url = trainingUrl(value, true);
     $("training-frame").src = url; $("training-report-link").href = url;
@@ -26,7 +27,10 @@
   }
   $("training-report-form").addEventListener("submit", event => {
     event.preventDefault();
-    try { showReport($("training-report-url").value.trim()); $("training-report-message").textContent = "Report preview opened. This changes this tab only."; }
+    try {
+      showReport($("training-report-url").value.trim()); previewSelected = true;
+      $("training-report-message").textContent = "Report preview opened. This changes this tab only.";
+    }
     catch (error) { $("training-report-message").textContent = error.message; }
   });
   async function initialise() {
@@ -53,7 +57,7 @@
         }
       }
       if (record.run_url) { $("training-run").href = trainingUrl(record.run_url); $("training-run").hidden = false; }
-      if (record.report_embed_url) showReport(record.report_embed_url);
+      if (record.report_embed_url && !previewSelected) showReport(record.report_embed_url);
     } catch (error) { $("training-status").textContent = error.message; }
   }
   initialise();

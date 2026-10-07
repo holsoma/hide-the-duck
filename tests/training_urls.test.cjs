@@ -7,6 +7,8 @@ const report = "https://forge.coreweave.com/wandb/monkeyyey-singapore-institute-
 
 test("the configured CoreWeave project report and existing W&B reports are permitted", () => {
   assert.equal(trainingUrl(report, true), report);
+  const sharedReport = `${report}?accessToken=public-report-share-token`;
+  assert.equal(trainingUrl(sharedReport, true), sharedReport);
   const wandb = "https://wandb.ai/team/ducks/reports/Baseline--abc?view=embed";
   assert.equal(trainingUrl(wandb, true), wandb);
   const run = "https://wandb.ai/team/ducks/runs/abc";

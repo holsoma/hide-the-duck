@@ -16,6 +16,7 @@ DEFAULT_OUTPUT = ROOT / "app" / "site" / "assets" / "training"
 DEFAULT_REPORT_EMBED_URL = (
     "https://forge.coreweave.com/wandb/monkeyyey-singapore-institute-of-technology/"
     "hide-the-duck/reports/Hide-the-Duck-real-image-pilot-baseline--VmlldzoxODA3MTIzMg"
+    "?accessToken=woy04t801hadqvbo9dwmvgb82flv18uhchzsb3gzc7q3ivine8fzfmg7sb8jbbpq"
 )
 COREWEAVE_REPORT_PATH = re.compile(
     r"/wandb/monkeyyey-singapore-institute-of-technology/hide-the-duck/reports/[A-Za-z0-9_-]+/?"
