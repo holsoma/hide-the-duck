@@ -151,11 +151,11 @@ function setStage(stage, focus = false) {
     title.textContent = state.custom ? "This image has not been detected." : "Run the detector. Read its misses.";
     description.textContent = state.custom
       ? "Your image stays in this browser. A trained duck model and an inference endpoint are still required to make predictions."
-      : "This saved run checks that the general detector runs locally. A duck-specific baseline must be trained on the reviewed real dataset.";
+      : "This saved general-detector run checks the environment. The first duck baseline uses 55 reviewed photographs; open the detector page to test its saved checkpoint.";
     const report = state.report;
     setFacts(byId("stage-facts"), state.custom
       ? [["Model", "Not connected"], ["Predictions", "Not run"], ["Image upload", "Browser only"]]
-      : [["Checkpoint", report?.checkpoint || "No report available"], ["Duck baseline", "Not trained"], ["Saved detections", report ? String(report.detections) : "Unavailable"], ["Run incl. initialisation", Number.isFinite(report?.elapsed_ms_including_initialisation) ? `${(report.elapsed_ms_including_initialisation / 1000).toFixed(2)} s` : "Unavailable"]]);
+      : [["Checkpoint", report?.checkpoint || "No report available"], ["Duck baseline", "Separate 55-image pilot"], ["Saved detections", report ? String(report.detections) : "Unavailable"], ["Run incl. initialisation", Number.isFinite(report?.elapsed_ms_including_initialisation) ? `${(report.elapsed_ms_including_initialisation / 1000).toFixed(2)} s` : "Unavailable"]]);
     docButton.dataset.document = "research-phases.md";
     docButton.textContent = "Read the baseline research phase ↗";
   }
@@ -623,7 +623,9 @@ async function loadCollection() {
         const photo = document.createElement("img"); photo.src = siteUrl(entry.image);
         photo.alt = entry.description; photo.loading = "lazy";
         photo.addEventListener("error", () => photo.replaceWith(frame));
-        article.append(photo);
+        const link = document.createElement("a"); link.href = `detector.html?preset=${encodeURIComponent(entry.id)}`;
+        link.className = "gallery-image-link"; link.setAttribute("aria-label", `Test a preset: ${entry.condition}`);
+        link.append(photo); article.append(link);
       } else article.append(frame);
       const heading = document.createElement("h4"); heading.textContent = entry.condition;
       const description = document.createElement("p"); description.textContent = entry.description;
@@ -646,7 +648,7 @@ async function loadCollection() {
       matrix.append(row);
     });
   } catch {
-    byId("training-gallery").textContent = "The gallery placeholders are unavailable in this copy of the site.";
+    byId("training-gallery").textContent = "The reviewed training photographs are unavailable in this copy of the site.";
     const row = document.createElement("tr"); const cell = document.createElement("td");
     cell.colSpan = 5; cell.textContent = "Collection coverage is pending a reviewed split manifest.";
     row.append(cell); byId("coverage-matrix").replaceChildren(row);

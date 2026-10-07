@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en-GB" data-theme="dark" data-site-mode="local">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Label rubber duck photographs in your browser, organise capture groups and export YOLO annotations.">
+    <meta name="theme-color" content="#13221c">
+    <title>Hide the Duck | Image annotator</title>
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+    <link rel="preload" href="assets/fonts/BarlowCondensed-Bold.ttf" as="font" type="font/ttf" crossorigin>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="annotation.css">
+    <script src="annotation-page.js" defer></script>
+    <script src="annotation-core.js" defer></script>
+    <script src="annotation.js" defer></script>
+  </head>
+  <body class="annotator-page">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header wrap">
+      <a class="wordmark" href="index.html" aria-label="Hide the Duck home">HIDE THE DUCK<span>IMAGE ANNOTATOR</span></a>
+      <button class="menu-button small-button" aria-expanded="false" aria-controls="navigation">Menu</button>
+      <nav id="navigation" aria-label="Main navigation">
+        <a href="index.html">Project notebook</a>
+        <a href="index.html#training-gallery">Training gallery</a>
+        <a href="detector.html">Detector</a>
+        <a href="annotator.html" aria-current="page">Annotator</a>
+        <button id="theme-toggle" class="theme-button" aria-label="Switch to light mode">Light mode</button>
+        <a class="outline-button repo-link" href="https://github.com/holsoma/hide-the-duck" target="_blank" rel="noreferrer">Repository <span aria-hidden="true">↗</span></a>
+      </nav>
+    </header>
+    <main id="main">
+      <section id="annotate" class="batch-section wrap section" aria-labelledby="batch-title">
+        <div class="section-heading"><h1 id="batch-title">LABEL THE BATCH.<br>KEEP EVERY DUCK SEPARATE.</h1><p>Draw one tight box around each visible physical duck. Mark genuine no-duck photographs explicitly. Finished labels still need a second reviewer.</p></div>
+        <div class="batch-toolbar">
+          <label class="primary-button" for="batch-upload">Add photographs <span aria-hidden="true">+</span></label><input id="batch-upload" class="visually-hidden" type="file" accept="image/jpeg,image/png" multiple>
+          <button id="batch-export" class="outline-button" disabled>Download YOLO ZIP <span aria-hidden="true">↓</span></button>
+          <button id="batch-backup" class="text-button" disabled>Save project JSON</button>
+          <label class="text-button" for="batch-restore">Restore project JSON</label><input id="batch-restore" class="visually-hidden" type="file" accept="application/json,.json">
+          <button id="batch-clear" class="text-button" disabled>Start a new batch</button>
+        </div>
+        <div class="batch-import-settings">
+          <div><label class="batch-field-label" for="batch-annotator">Annotator for all loaded photographs</label><input id="batch-annotator" type="text" maxlength="120" placeholder="Name or initials"><p class="small-copy">Enter once. Changes apply to every loaded photograph and future imports.</p></div>
+          <div><label class="batch-field-label" for="batch-import-group">Capture group for the next import</label><select id="batch-import-group"><option value="">New automatic group</option></select><p class="small-copy">Import one scene setup at a time. Choose an existing group for more photographs of the same setup.</p></div>
+        </div>
+        <fieldset class="batch-group-tools"><legend>Group selected photographs</legend><span id="batch-selection-count" class="small-copy">No photographs selected</span><button id="batch-select-all" class="small-button" type="button" disabled>Select all</button><button id="batch-select-none" class="small-button" type="button" disabled>Clear selection</button><button id="batch-new-group" class="small-button" type="button" disabled>New group for selected</button><label class="visually-hidden" for="batch-selected-group">Existing group for selected photographs</label><select id="batch-selected-group" disabled><option value="">Choose an existing group</option></select><button id="batch-assign-group" class="small-button" type="button" disabled>Assign to group</button><p class="small-copy">Tick photographs from the same setup in the queue. Group IDs are generated automatically; scenes are not recognised automatically.</p></fieldset>
+        <div class="batch-progress"><span id="batch-count">No photographs loaded</span><span id="batch-storage">Opening browser storage…</span></div>
+        <p id="batch-message" class="batch-message" role="status" aria-live="polite">JPEG or PNG, up to 16 MB and 24 million pixels each. Up to 200 photographs and 250 MB per workspace. Images stay in this browser.</p>
+        <div class="batch-workspace">
+          <aside class="batch-queue" aria-label="Batch image queue"><h3>Photographs</h3><ol id="batch-queue-list"></ol><p id="batch-queue-empty" class="small-copy">Add several images to start. Duplicate files are detected by their content.</p></aside>
+          <div class="batch-editor">
+            <div class="batch-navigation"><button id="batch-previous" class="small-button" disabled aria-label="Previous batch image">← Previous</button><select id="batch-select" aria-label="Choose batch image" disabled><option>No images</option></select><button id="batch-next" class="small-button" disabled aria-label="Next batch image">Next →</button></div>
+            <div id="batch-image-stage" class="batch-image-stage"><div id="batch-frame" class="batch-frame" hidden><img id="batch-image" alt=""><div id="batch-layer" class="batch-layer" aria-label="Draw or select duck boxes"></div></div><div id="batch-image-empty" class="batch-image-empty"><span class="mono">YOUR PHOTOGRAPHS / YOUR LABELS</span><p>Add photographs, then select <strong>Add a duck box</strong> and drag from one corner to the opposite corner.</p><p class="small-copy">No generated labels or model predictions are applied automatically.</p></div></div>
+            <div class="batch-image-caption"><span id="batch-image-name">No image selected</span><span id="batch-image-dimensions"></span></div>
+            <div class="batch-draw-tools"><button id="batch-add-box" class="outline-button" disabled>Add a duck box</button><button id="batch-delete-box" class="text-button" disabled>Delete selected box</button><span id="batch-draw-hint" class="small-copy">Select a box to edit its coordinates.</span></div>
+            <p class="small-copy batch-box-rule">Box the visible extent, including beak and tail. Do not label reflections, drawings or hidden silhouettes.</p>
+          </div>
+          <aside class="batch-inspector" aria-labelledby="batch-inspector-title">
+            <div id="batch-image-status" class="stage-status">NO IMAGE SELECTED</div><h3 id="batch-inspector-title">Annotation details</h3>
+            <fieldset id="batch-fields" disabled>
+              <legend class="visually-hidden">Current image annotation</legend>
+              <label class="batch-field-label" for="batch-box-select">Selected duck box</label><select id="batch-box-select"><option>No boxes</option></select>
+              <div class="coordinate-fields batch-coordinates"><label>X minimum<input id="batch-x1" type="number" min="0" step="1"></label><label>Y minimum<input id="batch-y1" type="number" min="0" step="1"></label><label>X maximum<input id="batch-x2" type="number" min="0" step="1"></label><label>Y maximum<input id="batch-y2" type="number" min="0" step="1"></label></div>
+              <button id="batch-apply-coordinates" class="outline-button" type="button" disabled>Apply coordinates</button>
+              <label class="batch-field-label" for="batch-group">Capture group</label><select id="batch-group"><option value="">No group</option></select><span class="small-copy">Choose a group for this photograph. Use the queue controls to create a group without typing an ID.</span>
+              <label class="batch-field-label" for="batch-split">Dataset split</label><select id="batch-split"><option value="unassigned">Not assigned</option><option value="train">Training</option><option value="val">Validation</option><option value="test">Held-out real test</option></select><span class="small-copy">Changing a split applies to every loaded image in this group.</span>
+              <label class="batch-field-label" for="batch-condition">Visibility condition</label><select id="batch-condition"><option value="unassigned">Not assigned</option><option value="unobscured">Unobscured</option><option value="partial-occlusion">Partial occlusion</option><option value="heavy-occlusion">Heavy occlusion</option><option value="no-duck">No duck</option></select>
+              <div class="batch-tags"><label><input type="checkbox" value="clutter">Clutter</label><label><input type="checkbox" value="small-target">Small target</label><label><input type="checkbox" value="unusual-viewpoint">Unusual viewpoint</label><label><input type="checkbox" value="distractors">Distractors</label></div>
+              <p id="batch-current-annotator" class="small-copy">Annotator not set</p>
+              <label class="batch-field-label" for="batch-notes">Notes</label><textarea id="batch-notes" rows="2" maxlength="2000" placeholder="Uncertainty, source or rejected target"></textarea>
+              <div class="batch-status-tools"><button id="batch-finish" class="primary-button" type="button">Mark labelled</button><button id="batch-negative" class="outline-button" type="button">Mark no duck</button><button id="batch-exclude" class="text-button" type="button">Exclude uncertain image</button><button id="batch-reopen" class="text-button" type="button">Reopen annotation</button></div>
+            </fieldset>
+            <p class="small-copy">Class <strong>0 = duck</strong>. Independent review stays pending. Annotation completion does not approve an image for training.</p>
+          </aside>
+        </div>
+        <details class="batch-output-guide"><summary>What will the annotation output contain? <span aria-hidden="true">+</span></summary><p>The ZIP includes each finished image, a matching YOLO text file and <code>annotations.json</code> with original names, checksums, boxes, conditions, groups and review status. Unlabelled and excluded images are omitted. Explicit no-duck images have empty label files.</p><pre><code>images/train/duck_&lt;image-id&gt;.jpg
+labels/train/duck_&lt;image-id&gt;.txt
+annotations.json
+data.yaml  # only with assigned groups and both train + validation</code></pre><p>A typical label line is <code>0 0.500000 0.500000 0.250000 0.400000</code>: class, horizontal centre, vertical centre, width and height. Coordinates are normalised from 0 to 1, with one line per duck.</p><p>Browser storage can be cleared. Save a project JSON backup regularly and retain the original photographs. To transfer work, add the same photographs in another browser, then restore the JSON. Neither export nor annotation uploads images to the website.</p><a class="text-link" href="https://docs.ultralytics.com/datasets/detect/" target="_blank" rel="noreferrer">YOLO format documentation <span aria-hidden="true">↗</span></a></details>
+      </section>
+    </main>
+    <footer class="wrap site-footer"><a class="wordmark" href="index.html">HIDE THE DUCK</a><p>Photographs and annotations stay in this browser.<br>Save the project JSON and retain your original photographs.</p><a class="text-link" data-guide-link href="docs/data-guide.md">Read the annotation guide <span aria-hidden="true">↗</span></a></footer>
+  </body>
+</html>

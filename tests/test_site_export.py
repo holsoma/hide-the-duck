@@ -21,6 +21,7 @@ def source_repository(tmp_path):
     (site / "index.html").write_text('<html data-site-mode="local"></html>', encoding="utf-8")
     (site / "app.js").write_text("/* site code */", encoding="utf-8")
     (site / "detector.html").write_text('<html data-site-mode="local"></html>', encoding="utf-8")
+    (site / "annotator.html").write_text('<html data-site-mode="local"></html>', encoding="utf-8")
     training = site / "assets" / "training"
     training.mkdir(parents=True)
     (training / "summary.json").write_text('{"schema_version": 1}', encoding="utf-8")
@@ -40,6 +41,7 @@ def test_static_release_has_truthful_status_and_no_private_files(source_reposito
     destination = exporter.export_site(tmp_path / "release", source_repository)
     assert 'data-site-mode="static"' in (destination / "index.html").read_text()
     assert 'data-site-mode="static"' in (destination / "detector.html").read_text()
+    assert 'data-site-mode="static"' in (destination / "annotator.html").read_text()
     assert (destination / "assets/training/summary.json").is_file()
     assert (destination / ".nojekyll").is_file()
     assert not (destination / ".env").exists()

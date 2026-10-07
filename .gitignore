@@ -17,6 +17,8 @@ build/
 
 # Data, generated artefacts and experiment outputs
 /data/
+/label/
+/labels/
 datasets/
 outputs/
 runs/

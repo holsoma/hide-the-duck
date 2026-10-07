@@ -31,7 +31,8 @@ YOLO label download. Uploaded files stay in the browser. Labels use class `0`
 draft, not a reviewed dataset annotation. Candidate filters, source-document views,
 research phases and light/dark themes work without frontend dependencies.
 
-The **Annotate** chapter adds a browser-only batch workspace: multi-file import,
+The separate [`annotator.html`](site/annotator.html) page provides a browser-only
+batch workspace: multi-file import,
 multiple duck boxes, coordinate editing, explicit negatives, exclusions, condition
 tags and capture-group split assignment. IndexedDB saves photographs and labels
 locally. Project JSON exports all metadata for restoration against the same source
@@ -64,24 +65,55 @@ project JSON. A training YAML is generated only with group assignments and both
 training and validation images. The ZIP is uncompressed to avoid dependencies.
 
 The training gallery and condition coverage matrix use
-`app/site/assets/collection.json`. All initial slots and counts are explicitly
-pending. Add reviewed training examples and derive counts from the split manifest;
-do not infer dataset balance from the gallery sample.
+`app/site/assets/collection.json`. The gallery contains nine resized copies of
+reviewed training photographs. Its coverage counts come from the 55-image pilot
+dataset: 45 training and 10 validation photographs, assembled from three annotation
+imports of 30, 15 and 10 photographs. All 55 annotation reviews are approved.
+The gallery examples also serve as detector presets. They demonstrate predictions
+on known training images and do not measure accuracy on unseen photographs.
 
-## Local baseline upload demo
+## Detector uploads and website presets
 
 Prepare reviewed real data and train the checkpoint using the
 [Apple Silicon baseline guide](../docs/baseline.md), then run:
 
 ```bash
-python app/serve.py --checkpoint outputs/baseline/<run>/train/weights/best.pt --device mps
+python app/serve.py --checkpoint outputs/baseline/<run>/train/weights/best.pt --device auto
 ```
 
-Open [the local detector](http://127.0.0.1:8000/detector.html). It shows original and
-annotated photographs, confidence, checkpoint identity and prediction settings,
-with PNG and JSON downloads. Uploads are processed in memory and are not retained.
-The adapter rejects generic COCO checkpoints. Use validation/demo photographs;
-sealed test images are not demonstration inputs during model development.
+Open [the Pages detector](https://holsoma.github.io/hide-the-duck/detector.html) and
+select **Check connection**. The default local model address is
+`http://127.0.0.1:8000`. The indicator distinguishes an unreachable server, a running
+server without a checkpoint and a loaded duck checkpoint. Allow local network
+access if your browser asks. If local access is blocked, open
+[the local detector](http://127.0.0.1:8000/detector.html).
+
+Choose a website preset or upload a JPEG/PNG, then select **Run detector**. The
+browser sends the image directly to the local Python server. Model weights stay
+on your computer; GitHub Pages hosts the interface and published images.
+The result shows original and annotated photographs, duck boxes, confidence,
+checkpoint identity and prediction settings, with PNG and JSON downloads.
+Uploads are processed in memory and are not retained. The adapter rejects generic
+COCO checkpoints. Use validation/demo photographs for new inputs and keep sealed
+test images out of the demonstration during model development.
+
+The local API allows the exact Pages origin `https://holsoma.github.io`. For a
+preview served on another origin, add its exact scheme, host and port:
+
+```bash
+python app/serve.py --checkpoint outputs/baseline/<run>/train/weights/best.pt \
+  --device auto --allowed-origin http://127.0.0.1:8080
+```
+
+Repeat `--allowed-origin` for additional previews. Origins have no path component;
+wildcards and unapproved origins are rejected. Loopback Host checks remain active.
+
+The prediction record separates preprocessing, model inference and postprocessing
+from PNG rendering, total server processing and the browser's complete request.
+Server total excludes checkpoint loading, queueing, response encoding and transfer.
+The browser duration includes upload, server processing, response download and
+JSON parsing. The first prediction may include model warm-up. Individual requests
+are not a latency benchmark.
 
 The server handles one prediction at a time and returns a retryable busy response
 for concurrent uploads. It checks image type, a 16 MB byte limit and a 24 million
@@ -114,8 +146,9 @@ Configure GitHub Pages to **Deploy from a branch**, select `gh-pages` and `/ (ro
 Updates are an explicit export and push to that branch. Source-branch changes do not
 publish the site. No custom GitHub Actions workflow is used.
 
-Pages serves HTML, CSS, JavaScript and recorded evidence. It does not run the Python
-server or model inference. Image preview and annotation remain browser-only. Static
+Pages serves HTML, CSS, JavaScript and recorded evidence. Its detector page sends
+predictions to the local Python server started with your checkpoint. Image preview
+and annotation remain browser-only. Static
 assets and source-document links support a project URL such as `/hide-the-duck/`.
 
 ## Served content
@@ -127,7 +160,9 @@ assets and source-document links support a project URL such as `/hide-the-duck/`
 | `/api/experiments` | Sanitised registry of the two 512 px batches, incomplete SDXL manifest and two SDXL retries |
 | `/api/detector` | Local checkpoint connection and prediction settings, without private paths |
 | `POST /api/predict` | JPEG/PNG bytes to an enabled local duck detector; PNG and JSON response |
-| `/detector.html` | Local single-model image-upload demonstration |
+| `OPTIONS /api/detector` and `OPTIONS /api/predict` | Preflight for allowed web origins, including local network access |
+| `/detector.html` | Detector uploads, training-image presets and training results |
+| `/annotator.html` | Separate browser-only batch annotation workspace |
 | `/evidence/raw-image.jpg` | `data/samples/duck-smoke.jpg` |
 | `/evidence/smoke-prediction.jpg` | `outputs/smoke/detector/prediction.jpg` |
 | `/evidence/smoke-report.json` | Selected fields from `outputs/smoke/detector/report.json` |
@@ -155,21 +190,23 @@ manifest remains visible as incomplete evidence, rather than a successful batch.
 Live detection is implemented. Start the server with a trained duck checkpoint:
 
 ```bash
-python app/serve.py --checkpoint "outputs/baseline/<run>/train/weights/best.pt" --device mps
+python app/serve.py --checkpoint "outputs/baseline/<run>/train/weights/best.pt" --device auto
 ```
 
-Open `http://127.0.0.1:8000/detector.html`. Pages links to this separate local page;
-it does not execute the Python model. Browser-only model inference would require
-a separate export and JavaScript implementation.
+Open `detector.html` on Pages or locally. Select **Check connection**, then choose
+an upload or preset and run the local detector. The same page includes the first
+55-image baseline, its three annotation imports, YOLO11n architecture and a
+placeholder for the CoreWeave training report. Completed run metrics and the
+report embed await export; the dataset counts are already available.
 
-Export the completed Mac run's public validation evidence:
+Export the completed run's public validation evidence from the training machine:
 
 ```bash
 python app/export_training.py --run "outputs/baseline/<run>"
 ```
 
 The command replaces `app/site/assets/training/summary.json` and copies selected
-plots. It exports no weights or photographs. Reload the local detector page and
+plots. It exports no weights or photographs. Reload the detector page and
 open **Training results**. Commit the exported assets and explicitly publish a new
 Pages snapshot to share them online. See [the baseline guide](../docs/baseline.md)
 for the W&B report embed flag and access requirements. A report can also be previewed

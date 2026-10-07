@@ -36,7 +36,7 @@ Annotate the visible rubber duck as one `duck` object.
 
 ### Browser batch annotation
 
-The [website annotation workspace](https://holsoma.github.io/hide-the-duck/#annotate)
+The [website annotation workspace](https://holsoma.github.io/hide-the-duck/annotator.html)
 accepts multiple JPEG/PNG files and stores images and draft labels in the current
 browser using IndexedDB. It supports up to 200 images and 250 MB per workspace,
 with a 16 MB and 24 million pixel limit per image. No photograph or annotation is

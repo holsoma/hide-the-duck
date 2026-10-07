@@ -1,20 +1,243 @@
 {
-  "status": "planned",
+  "schema_version": 1,
+  "status": "reviewed_pilot",
   "gallery": [
-    {"id": "real-01", "condition": "Unobscured", "description": "The whole duck is visible.", "image": null},
-    {"id": "real-02", "condition": "Partial occlusion", "description": "An object covers part of a recognisable duck.", "image": null},
-    {"id": "real-03", "condition": "Heavy occlusion", "description": "Most of the duck is hidden, but its identity remains clear.", "image": null},
-    {"id": "real-04", "condition": "Clutter and distractors", "description": "Objects compete with the duck in the same scene.", "image": null},
-    {"id": "real-05", "condition": "Small target", "description": "The duck occupies a small part of the photograph.", "image": null},
-    {"id": "real-06", "condition": "Unusual viewpoint", "description": "A high, low or rear view changes the visible shape.", "image": null}
+    {
+      "id": "real-01",
+      "condition": "Unobscured",
+      "description": "A clear view of the duck on a grey shelf.",
+      "image": "assets/gallery/clear-view.jpg",
+      "split": "train",
+      "reviewStatus": "approved",
+      "width": 900,
+      "height": 1200,
+      "boxes": [
+        [
+          259.52,
+          437.2,
+          747.02,
+          949.11
+        ]
+      ],
+      "label": "Unobscured / training photograph"
+    },
+    {
+      "id": "real-02",
+      "condition": "Partial occlusion",
+      "description": "Leaves cover part of the duck.",
+      "image": "assets/gallery/leaf-occlusion.jpg",
+      "split": "train",
+      "reviewStatus": "approved",
+      "width": 900,
+      "height": 1200,
+      "boxes": [
+        [
+          268.75,
+          602.98,
+          626.79,
+          939.58
+        ]
+      ],
+      "label": "Partial occlusion / training photograph"
+    },
+    {
+      "id": "real-03",
+      "condition": "Partial occlusion",
+      "description": "Dark fabric covers part of the duck.",
+      "image": "assets/gallery/fabric-occlusion.jpg",
+      "split": "train",
+      "reviewStatus": "approved",
+      "width": 900,
+      "height": 1200,
+      "boxes": [
+        [
+          638.1,
+          622.92,
+          893.45,
+          862.8
+        ]
+      ],
+      "label": "Partial occlusion / training photograph"
+    },
+    {
+      "id": "real-04",
+      "condition": "Heavy occlusion",
+      "description": "A partition hides most of the duck.",
+      "image": "assets/gallery/partition-occlusion.jpg",
+      "split": "train",
+      "reviewStatus": "approved",
+      "width": 900,
+      "height": 1200,
+      "boxes": [
+        [
+          386.01,
+          680.06,
+          458.93,
+          865.77
+        ]
+      ],
+      "label": "Heavy occlusion / training photograph"
+    },
+    {
+      "id": "real-05",
+      "condition": "Heavy occlusion",
+      "description": "Dense leaves hide most of the duck.",
+      "image": "assets/gallery/dense-leaves.jpg",
+      "split": "train",
+      "reviewStatus": "approved",
+      "width": 900,
+      "height": 1200,
+      "boxes": [
+        [
+          372.92,
+          528.27,
+          500.89,
+          661.31
+        ]
+      ],
+      "label": "Heavy occlusion / training photograph"
+    },
+    {
+      "id": "real-06",
+      "condition": "Clutter and distractors",
+      "description": "The duck sits beside an arcade control and colourful graphics.",
+      "image": "assets/gallery/arcade-clutter.jpg",
+      "split": "train",
+      "reviewStatus": "approved",
+      "width": 900,
+      "height": 1200,
+      "boxes": [
+        [
+          196.43,
+          622.02,
+          369.05,
+          793.15
+        ]
+      ],
+      "label": "Clutter and distractors / training photograph"
+    },
+    {
+      "id": "real-07",
+      "condition": "Small target",
+      "description": "The duck occupies a small part of an arcade scene.",
+      "image": "assets/gallery/small-target.jpg",
+      "split": "train",
+      "reviewStatus": "approved",
+      "width": 900,
+      "height": 1200,
+      "boxes": [
+        [
+          136.9,
+          187.8,
+          202.68,
+          261.31
+        ]
+      ],
+      "label": "Small target / training photograph"
+    },
+    {
+      "id": "real-08",
+      "condition": "Unusual viewpoint",
+      "description": "The duck is photographed from behind.",
+      "image": "assets/gallery/rear-view.jpg",
+      "split": "train",
+      "reviewStatus": "approved",
+      "width": 900,
+      "height": 1200,
+      "boxes": [
+        [
+          392.86,
+          576.79,
+          548.21,
+          735.42
+        ]
+      ],
+      "label": "Unusual viewpoint / training photograph"
+    },
+    {
+      "id": "real-09",
+      "condition": "No duck",
+      "description": "A cabinet contains no labelled duck.",
+      "image": "assets/gallery/no-duck.jpg",
+      "split": "train",
+      "reviewStatus": "approved",
+      "width": 900,
+      "height": 1200,
+      "boxes": [],
+      "label": "No duck / training photograph"
+    }
   ],
   "matrix": [
-    {"condition": "Unobscured", "rule": "The target is fully visible.", "counts": null},
-    {"condition": "Partial occlusion", "rule": "Some target parts are covered; identity and visible extent are clear.", "counts": null},
-    {"condition": "Heavy occlusion", "rule": "Most target parts are covered; a reviewer still recognises the duck.", "counts": null},
-    {"condition": "No duck / negative", "rule": "Two reviewers confirm that no approved target is present.", "counts": null},
-    {"condition": "Clutter / distractors", "rule": "Additional scene tag; may occur with any visibility condition.", "counts": null},
-    {"condition": "Small target", "rule": "Additional size tag using the recorded image and box dimensions.", "counts": null},
-    {"condition": "Unusual viewpoint", "rule": "Additional viewpoint tag recorded during collection.", "counts": null}
-  ]
+    {
+      "condition": "Unobscured",
+      "rule": "The target is fully visible.",
+      "counts": {
+        "train": 30,
+        "validation": 4,
+        "test": null
+      }
+    },
+    {
+      "condition": "Partial occlusion",
+      "rule": "An object covers part of a recognisable duck.",
+      "counts": {
+        "train": 8,
+        "validation": 3,
+        "test": null
+      }
+    },
+    {
+      "condition": "Heavy occlusion",
+      "rule": "Most of the duck is covered, but its identity remains clear.",
+      "counts": {
+        "train": 2,
+        "validation": 0,
+        "test": null
+      }
+    },
+    {
+      "condition": "No duck / negative",
+      "rule": "An independently reviewed photograph has no approved target.",
+      "counts": {
+        "train": 5,
+        "validation": 3,
+        "test": null
+      }
+    },
+    {
+      "condition": "Clutter / distractors",
+      "rule": "An additional scene tag; may overlap visibility conditions.",
+      "counts": {
+        "train": 18,
+        "validation": 1,
+        "test": null
+      }
+    },
+    {
+      "condition": "Small target",
+      "rule": "An additional size tag recorded during annotation.",
+      "counts": {
+        "train": 4,
+        "validation": 0,
+        "test": null
+      }
+    },
+    {
+      "condition": "Unusual viewpoint",
+      "rule": "An additional viewpoint tag recorded during annotation.",
+      "counts": {
+        "train": 11,
+        "validation": 3,
+        "test": null
+      }
+    }
+  ],
+  "dataset": {
+    "images": 55,
+    "annotation_imports": 3,
+    "train": 45,
+    "validation": 10,
+    "review_status": "approved"
+  },
+  "preset_note": "These presets are known training images. They demonstrate inference and do not measure performance on unseen photographs."
 }

@@ -12,6 +12,7 @@
     const url = wandbUrl(value, true);
     $("training-frame").src = url; $("training-report-link").href = url;
     $("training-report").hidden = false;
+    $("training-report-placeholder").hidden = true;
   }
   function fact(label, value) {
     const row = document.createElement("div"), term = document.createElement("dt"), description = document.createElement("dd");
@@ -29,7 +30,7 @@
       const record = await response.json();
       if (record.schema_version !== 1) throw new Error("This training export version is unsupported.");
       if (record.status !== "complete") {
-        $("training-status").textContent = "The completed baseline has not been exported to this copy of the site. Export its saved results on your Mac, or preview a W&B report below.";
+        $("training-status").textContent = "CoreWeave run y9c7q3bn: measured results and completed settings await export. The dataset counts above are verified; accuracy values will appear after the run is exported.";
       } else {
         $("training-status").textContent = `${record.title} · ${record.epochs_completed} epochs completed · ${record.counts.train.images} training images / ${record.counts.val.images} validation images`;
         for (const [key, label] of [["precision", "Precision"], ["recall", "Recall"], ["map50", "mAP50"], ["map50_95", "mAP50–95"]]) {

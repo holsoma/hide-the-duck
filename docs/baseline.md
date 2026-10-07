@@ -39,7 +39,7 @@ not guarantee accuracy. Reserve separate real test scenes during collection.
    Exclude reflections, drawings, uncertain targets and other toy types until
    the team agrees an expanded definition.
 2. Calibrate both annotators on 15 to 20 varied photographs before bulk work.
-3. Use the [batch annotation workspace](https://holsoma.github.io/hide-the-duck/#annotate).
+3. Use the [batch annotation workspace](https://holsoma.github.io/hide-the-duck/annotator.html).
    Add real photographs, draw one visible-extent box per duck and explicitly mark
    genuine negatives. Include unobscured, partially occluded and heavily occluded
    identifiable targets, clutter, small targets and different viewpoints.
@@ -207,33 +207,63 @@ the checkpoint identity, image dimensions, pixel boxes, confidence and timing.
 An empty detection result is valid; it does not prove the absence of a duck.
 Generic COCO checkpoints are rejected by the duck inference adapter.
 
-For the local website upload demo:
+For detector uploads and website presets:
 
 ```bash
 python app/serve.py \
   --checkpoint outputs/baseline/<run>/train/weights/best.pt \
-  --device mps --conf 0.25
+  --device auto --conf 0.25
 ```
 
-Open [the local detector](http://127.0.0.1:8000/detector.html). Choose a validation
-photograph, run prediction, then download its JSON and annotated PNG if needed.
-Uploads are processed in memory and are not retained. Prediction settings and
-model identity are shown. The first request may include warm-up and is not a
-latency benchmark. The local server is a demonstration server, not the planned
-cloud deployment.
+Open [the Pages detector](https://holsoma.github.io/hide-the-duck/detector.html),
+leave the local model address as `http://127.0.0.1:8000` and select **Check
+connection**. The indicator distinguishes an unreachable server, a running server
+without a checkpoint and a loaded duck checkpoint. Allow local network access if
+your browser asks. If the browser blocks the connection, use
+[the local detector](http://127.0.0.1:8000/detector.html).
 
-GitHub Pages continues to host documentation and browser annotation. It does
-not execute Python or load the duck model. You must run the local server for live
-inference. No automatic deployment or retraining workflow is added.
+Choose a website preset or upload a JPEG/PNG validation photograph, then select
+**Run detector**. The Pages interface sends image bytes directly to the local
+Python server. Checkpoints remain on your computer. The server processes uploads
+in memory and does not retain them. Presets are resized copies of known training
+photographs; their predictions demonstrate inference and cannot measure accuracy
+on unseen images. Keep sealed test photographs out of the demo during development.
+
+Results show duck boxes, confidence, model identity, device and prediction settings.
+Download JSON and the annotated PNG if needed. Timings separate preprocessing,
+model inference and postprocessing from PNG rendering, total server processing
+and the complete browser request. Server total excludes checkpoint loading,
+queueing, response encoding and transfer. The browser duration includes upload,
+server processing, response download and JSON parsing. The first request may
+include model warm-up; individual requests are not a latency benchmark.
+
+The API allows the exact Pages origin `https://holsoma.github.io` and checks that
+requests to a loopback server use a loopback Host. For a website preview on another
+origin, explicitly allow its scheme, host and port:
+
+```bash
+python app/serve.py \
+  --checkpoint outputs/baseline/<run>/train/weights/best.pt \
+  --device auto --allowed-origin http://127.0.0.1:8080
+```
+
+Repeat `--allowed-origin` for additional previews. Origins have no path component;
+wildcards and unapproved origins are rejected. GitHub Pages serves the interface
+and static assets while the Python process performs inference locally.
 
 ## Show training performance on the website
 
 The detector page includes a training-results section at `detector.html#training`.
-It works locally and on GitHub Pages. The current site links to W&B run
+It describes the first 55-image dataset assembled from three annotation imports
+of 30, 15 and 10 photographs, its 45-image training and 10-image validation split,
+and the single-class YOLO11n detector architecture. All 55 annotation reviews are
+approved. It works locally and on GitHub Pages, with a placeholder for the
+CoreWeave training results report. The current site links to W&B run
 [`y9c7q3bn`](https://wandb.ai/monkeyyey-singapore-institute-of-technology/hide-the-duck/runs/y9c7q3bn).
-Its measured results must be exported from the Mac before they appear on the site.
+Its measured results must be exported from the training machine before they
+appear on the site.
 
-After pulling this branch, replace `<run>` with the completed 50-epoch directory:
+After pulling this branch, replace `<run>` with the completed training directory:
 
 ```bash
 python app/export_training.py --run "outputs/baseline/<run>"
@@ -269,19 +299,11 @@ Pushing the source branch alone does not update Pages. No automatic deployment
 workflow is added. Selected plots are served as static images, so they remain
 available even if the W&B embed cannot load.
 
-The current live detector still requires:
-
-```bash
-python app/serve.py \
-  --checkpoint "outputs/baseline/<run>/train/weights/best.pt" --device mps
-```
-
-Open `http://127.0.0.1:8000/detector.html`. The Pages page includes a shortcut to
-this separate local page. It does not send predictions from Pages to localhost.
-GitHub Pages cannot execute the Python/PyTorch checkpoint. Browser-only inference
-would require an ONNX export, JavaScript preprocessing and box postprocessing,
-plus prediction comparison against the Python model. That work is not implemented.
-See [ONNX Runtime Web](https://onnxruntime.ai/docs/tutorials/web/).
+To run predictions while viewing the published training results, keep the local
+server running with the trained checkpoint and select **Check connection** on
+the Pages detector. Its requests go to your localhost address. Published metrics
+and plots remain available when the local detector is stopped. Model weights
+remain local and are excluded from the Pages export.
 
 ## Completion checks
 

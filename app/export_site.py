@@ -40,7 +40,9 @@ def public_text(text: str) -> str:
 
 def write_json(path: Path, value: object) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    path.write_text(
+        json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n"
+    )
 
 
 def copy_image(source: Path, destination: Path) -> None:
@@ -91,21 +93,19 @@ def export_site(destination: Path, root: Path = ROOT) -> Path:
             raise ValueError(f"A site asset resolves outside the source directory: {relative}")
         target = destination / relative
         target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(source, target)
+        if source.suffix.lower() in {".ttf", ".png", ".jpg"}:
+            shutil.copyfile(source, target)
+        else:
+            target.write_text(source.read_text(encoding="utf-8"), encoding="utf-8", newline="\n")
 
     index = destination / "index.html"
-    html = index.read_text(encoding="utf-8")
-    if 'data-site-mode="local"' not in html:
+    if 'data-site-mode="local"' not in index.read_text(encoding="utf-8"):
         raise ValueError("The source index must declare local site mode.")
-    index.write_text(
-        html.replace('data-site-mode="local"', 'data-site-mode="static"'), encoding="utf-8"
-    )
-    detector = destination / "detector.html"
-    if detector.is_file():
-        detector.write_text(
-            detector.read_text(encoding="utf-8").replace(
+    for page in destination.rglob("*.html"):
+        page.write_text(
+            page.read_text(encoding="utf-8").replace(
                 'data-site-mode="local"', 'data-site-mode="static"'
-            ), encoding="utf-8",
+            ), encoding="utf-8", newline="\n",
         )
     (destination / ".nojekyll").write_text("", encoding="utf-8")
 
@@ -144,7 +144,9 @@ def export_site(destination: Path, root: Path = ROOT) -> Path:
         relative = f"source-docs/{name}.txt"
         target = destination / relative
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(public_text(source.read_text(encoding="utf-8")), encoding="utf-8")
+        target.write_text(
+            public_text(source.read_text(encoding="utf-8")), encoding="utf-8", newline="\n"
+        )
         documents.append({"path": name, "url": relative})
 
     status = evidence.project_status(root)

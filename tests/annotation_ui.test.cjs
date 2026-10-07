@@ -7,7 +7,7 @@ const vm = require("node:vm");
 const { webcrypto } = require("node:crypto");
 const core = require("../app/site/annotation-core.js");
 const site = path.resolve(__dirname, "../app/site");
-const html = fs.readFileSync(path.join(site, "index.html"), "utf8");
+const html = fs.readFileSync(path.join(site, "annotator.html"), "utf8");
 const script = fs.readFileSync(path.join(site, "annotation.js"), "utf8");
 const settle = () => new Promise(resolve => setImmediate(resolve));
 

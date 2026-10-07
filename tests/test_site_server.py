@@ -57,11 +57,16 @@ def running_server(repository):
 
 
 def request(server, path, method="GET"):
+    status, headers, body = exchange(server, path, method)
+    return status, headers.get("Content-Type"), body
+
+
+def exchange(server, path, method="GET", body=None, headers=None):
     connection = HTTPConnection("127.0.0.1", server.server_address[1], timeout=3)
     try:
-        connection.request(method, path)
+        connection.request(method, path, body=body, headers=headers or {})
         response = connection.getresponse()
-        return response.status, response.getheader("Content-Type"), response.read()
+        return response.status, dict(response.getheaders()), response.read()
     finally:
         connection.close()
 
@@ -208,6 +213,8 @@ def test_detector_endpoint_reports_disconnected_and_refuses_upload(running_serve
     status, _, body = request(running_server, "/api/detector")
     assert status == 200
     assert json.loads(body)["configured"] is False
+    assert json.loads(body)["server_available"] is True
+    assert json.loads(body)["checkpoint_loaded"] is False
     assert post_image(running_server)[0] == 503
 
 
@@ -264,9 +271,20 @@ def test_live_prediction_returns_png_identity_settings_and_no_stored_upload(
     assert prediction["device"] == "cpu"
     assert len(prediction["input_sha256"]) == 64
     assert prediction["boxes"][0]["label"] == "duck"
+    assert prediction["timing"] == {
+        "preprocessing_ms": 1,
+        "inference_ms": 2,
+        "postprocessing_ms": 3,
+    }
+    assert all(value >= 0 for value in prediction["server_timing"].values())
+    assert prediction["server_timing"]["total_ms"] >= sum(
+        prediction["server_timing"][key]
+        for key in ("upload_read_ms", "prediction_ms", "rendering_ms")
+    )
     assert base64.b64decode(payload["annotated_png"]).startswith(b"\x89PNG")
     assert set(repository.rglob("*")) == before
     assert b"private" not in request(live_server, "/api/detector")[2]
+    assert json.loads(request(live_server, "/api/detector")[2])["checkpoint_loaded"] is True
     assert json.loads(request(live_server, "/api/status")[2])["baseline"]["live_inference"]
 
 
@@ -297,3 +315,155 @@ def test_prediction_error_is_safe_and_releases_busy_slot(live_server):
     assert "private" not in json.dumps(payload)
     assert live_server.prediction_slot.acquire(blocking=False)
     live_server.prediction_slot.release()
+
+
+def test_pages_origin_can_check_checkpoint_and_run_prediction(live_server):
+    from PIL import Image
+
+    origin = site_server.GITHUB_PAGES_ORIGIN
+    status, headers, body = exchange(live_server, "/api/detector", headers={"Origin": origin})
+    assert status == 200
+    assert json.loads(body)["checkpoint_loaded"] is True
+    assert headers["Access-Control-Allow-Origin"] == origin
+    assert headers["Vary"] == "Origin"
+    assert "Access-Control-Allow-Credentials" not in headers
+    buffer = io.BytesIO()
+    Image.new("RGB", (32, 24), "grey").save(buffer, format="PNG")
+    status, headers, body = exchange(
+        live_server,
+        "/api/predict",
+        "POST",
+        buffer.getvalue(),
+        {"Origin": origin, "Content-Type": "image/png"},
+    )
+    assert status == 200
+    assert json.loads(body)["prediction"]["boxes"][0]["label"] == "duck"
+    assert headers["Access-Control-Allow-Origin"] == origin
+
+
+@pytest.mark.parametrize(
+    ("path", "method", "requested_headers"),
+    [("/api/detector", "GET", ""), ("/api/predict", "POST", "content-type")],
+)
+def test_pages_preflight_allows_expected_api_requests(live_server, path, method, requested_headers):
+    origin = site_server.GITHUB_PAGES_ORIGIN
+    status, headers, body = exchange(
+        live_server,
+        path,
+        "OPTIONS",
+        headers={
+            "Origin": origin,
+            "Access-Control-Request-Method": method,
+            "Access-Control-Request-Headers": requested_headers,
+            "Access-Control-Request-Private-Network": "true",
+        },
+    )
+    assert status == 204
+    assert body == b""
+    assert headers["Access-Control-Allow-Origin"] == origin
+    assert method in headers["Access-Control-Allow-Methods"]
+    assert headers["Access-Control-Allow-Headers"] == "Content-Type"
+    assert headers["Access-Control-Allow-Private-Network"] == "true"
+
+
+@pytest.mark.parametrize(
+    "origin",
+    [
+        "https://unrelated.example",
+        "https://holsoma.github.io.unrelated.example",
+        "https://holsoma.github.io/other-project/",
+        "http://holsoma.github.io",
+        "null",
+        "https://user:password@holsoma.github.io",
+    ],
+)
+@pytest.mark.parametrize(
+    ("path", "method"),
+    [
+        ("/api/detector", "GET"),
+        ("/api/predict", "POST"),
+        ("/api/predict", "OPTIONS"),
+    ],
+)
+def test_unapproved_origins_cannot_read_api_upload_or_preflight(live_server, origin, path, method):
+    status, headers, body = exchange(
+        live_server,
+        path,
+        method,
+        headers={"Origin": origin, "Access-Control-Request-Method": "POST"},
+    )
+    assert status == 403
+    assert json.loads(body)["error"] == "wrong_origin"
+    assert "Access-Control-Allow-Origin" not in headers
+    assert "Access-Control-Allow-Private-Network" not in headers
+
+
+@pytest.mark.parametrize("method", ["GET", "OPTIONS"])
+def test_checkpoint_api_preserves_loopback_host_check(live_server, method):
+    status, headers, _ = exchange(
+        live_server,
+        "/api/detector",
+        method,
+        headers={
+            "Origin": site_server.GITHUB_PAGES_ORIGIN,
+            "Host": "unrelated.example",
+            "Access-Control-Request-Method": "GET",
+        },
+    )
+    assert status == 403
+    assert "Access-Control-Allow-Origin" not in headers
+
+
+def test_configured_preview_origin_and_same_origin_are_allowed(running_server):
+    preview = "http://127.0.0.1:8080"
+    running_server.allowed_origins = frozenset({preview, site_server.GITHUB_PAGES_ORIGIN})
+    for origin in (preview, f"http://127.0.0.1:{running_server.server_address[1]}"):
+        status, headers, _ = exchange(running_server, "/api/detector", headers={"Origin": origin})
+        assert status == 200
+        assert headers["Access-Control-Allow-Origin"] == origin
+
+
+@pytest.mark.parametrize(
+    ("requested_method", "requested_headers"),
+    [("DELETE", "content-type"), ("POST", "authorization"), ("POST", "content-type,x-custom")],
+)
+def test_preflight_rejects_unexpected_methods_and_headers(
+    live_server, requested_method, requested_headers
+):
+    status, _, body = exchange(
+        live_server,
+        "/api/predict",
+        "OPTIONS",
+        headers={
+            "Origin": site_server.GITHUB_PAGES_ORIGIN,
+            "Access-Control-Request-Method": requested_method,
+            "Access-Control-Request-Headers": requested_headers,
+        },
+    )
+    assert status == 403
+    assert json.loads(body)["error"] == "preflight_rejected"
+
+
+@pytest.mark.parametrize(
+    "origin",
+    [
+        "*",
+        "null",
+        "https://example.com/page",
+        "https://user@example.com",
+        "https://example.com?q=1",
+    ],
+)
+def test_allowed_origin_configuration_rejects_non_origins(repository, origin):
+    with pytest.raises(ValueError, match="Allowed origins"):
+        site_server.SiteServer(("127.0.0.1", 0), repository, allowed_origins=(origin,))
+
+
+def test_server_keeps_pages_and_configured_preview_origins(repository):
+    with site_server.SiteServer(
+        ("127.0.0.1", 0), repository, allowed_origins=("http://127.0.0.1:8080",)
+    ) as server:
+        assert server.allowed_origins == {
+            site_server.GITHUB_PAGES_ORIGIN,
+            "http://127.0.0.1:8080",
+        }

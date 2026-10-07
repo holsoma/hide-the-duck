@@ -91,7 +91,7 @@ python app/serve.py \
 ```
 
 Open <http://127.0.0.1:8000/detector.html> and try validation photographs.
-GitHub Pages hosts the documentation and annotator; the Python server runs
+GitHub Pages hosts the documentation and [annotator](https://holsoma.github.io/hide-the-duck/annotator.html); the Python server runs
 inference on your Mac.
 
 ## Optional Weights & Biases logging
