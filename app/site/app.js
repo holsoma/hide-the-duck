@@ -608,7 +608,7 @@ document.querySelectorAll("dialog").forEach((dialog) => dialog.addEventListener(
 }));
 async function loadCollection() {
   try {
-    const response = await fetch(siteUrl("assets/collection.json"));
+    const response = await fetch(siteUrl("assets/collection.json"), {cache: "no-cache"});
     if (!response.ok) throw new Error("unavailable");
     const collection = await response.json();
     const gallery = byId("training-gallery");

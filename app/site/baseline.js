@@ -2,7 +2,7 @@
   "use strict";
   async function loadBaseline() {
     try {
-      const response = await fetch("assets/training/baseline.json");
+      const response = await fetch("assets/training/baseline.json", {cache: "no-cache"});
       if (!response.ok) return;
       const record = await response.json();
       if (record.schema_version !== 1) return;

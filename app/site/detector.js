@@ -86,7 +86,7 @@
   async function loadPresets() {
     const container = $("detector-presets");
     try {
-      const response = await fetch("assets/collection.json");
+      const response = await fetch("assets/collection.json", {cache: "no-cache"});
       if (!response.ok) throw new Error("Preset photographs are unavailable. Upload your own image instead.");
       const collection = await response.json(); container.replaceChildren();
       const requestedPreset = new URL(location.href).searchParams.get("preset");

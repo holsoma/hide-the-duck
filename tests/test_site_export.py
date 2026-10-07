@@ -2,6 +2,7 @@
 
 import importlib.util
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -69,6 +70,45 @@ def test_export_does_not_overwrite_existing_files(source_repository, tmp_path):
     with pytest.raises(FileExistsError):
         exporter.export_site(destination, source_repository)
     assert (destination / "keep.txt").read_text() == "keep"
+
+
+def test_export_versions_changed_assets_on_every_page_without_changing_source(
+    source_repository, tmp_path
+):
+    site = source_repository / "app" / "site"
+    html = (
+        '<html data-site-mode="local"><link rel="stylesheet" href="styles.css">'
+        '<script src="app.js" defer></script>'
+        '<script src="https://example.com/remote.js"></script>'
+        '<script src="missing.js"></script>'
+        '<link rel="stylesheet" href="https://example.com/remote.css">'
+        '<link rel="stylesheet" href="missing.css"></html>'
+    )
+    pages = ("index.html", "detector.html", "annotator.html")
+    for name in pages:
+        (site / name).write_text(html, encoding="utf-8")
+    (site / "styles.css").write_text("body { color: green; }", encoding="utf-8")
+    first = exporter.export_site(tmp_path / "first", source_repository)
+    second = exporter.export_site(tmp_path / "same", source_repository)
+    assert (first / "index.html").read_bytes() == (second / "index.html").read_bytes()
+    (site / "app.js").write_text("/* updated site code */", encoding="utf-8")
+    changed = exporter.export_site(tmp_path / "changed", source_repository)
+    for name in pages:
+        before = (first / name).read_text()
+        after = (changed / name).read_text()
+        script = re.search(r'src="(app\.js\?v=[a-f0-9]+)"', before)
+        updated_script = re.search(r'src="(app\.js\?v=[a-f0-9]+)"', after)
+        stylesheet = re.search(r'href="(styles\.css\?v=[a-f0-9]+)"', before)
+        updated_stylesheet = re.search(r'href="(styles\.css\?v=[a-f0-9]+)"', after)
+        assert script and updated_script and stylesheet and updated_stylesheet
+        assert script[1] != updated_script[1]
+        assert stylesheet[1] == updated_stylesheet[1]
+        for unchanged in (
+            'src="https://example.com/remote.js"', 'src="missing.js"',
+            'href="https://example.com/remote.css"', 'href="missing.css"',
+        ):
+            assert unchanged in after
+        assert (site / name).read_text() == html
 
 
 def test_jpeg_export_removes_metadata_without_changing_pixel_stream(tmp_path):

@@ -3,12 +3,15 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import importlib.util
 import json
 import re
 import shutil
 from datetime import datetime, timezone
+from html import escape, unescape
 from pathlib import Path
+from urllib.parse import parse_qsl, unquote, urlencode, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location("site_evidence", ROOT / "app" / "serve.py")
@@ -71,6 +74,39 @@ def copy_image(source: Path, destination: Path) -> None:
     destination.write_bytes(b"".join(chunks))
 
 
+def version_page_assets(text: str, page: Path, destination: Path) -> str:
+    """Change script and stylesheet URLs when their exported contents change."""
+    pattern = re.compile(
+        r"(<(?P<tag>script|link)\b[^>]*?\s(?P<attr>src|href)\s*=\s*)"
+        r"(?P<quote>[\"'])(?P<url>.*?)(?P=quote)",
+        re.IGNORECASE,
+    )
+
+    def version(match: re.Match[str]) -> str:
+        tag, attribute = match["tag"].lower(), match["attr"].lower()
+        if (tag, attribute) not in {("script", "src"), ("link", "href")}:
+            return match[0]
+        url = urlsplit(unescape(match["url"]))
+        suffix = ".js" if tag == "script" else ".css"
+        if url.scheme or url.netloc or url.path.startswith("/") or not url.path.endswith(suffix):
+            return match[0]
+        try:
+            relative = (page.parent / unquote(url.path)).resolve().relative_to(destination)
+        except ValueError:
+            return match[0]
+        asset = evidence.contained_file(destination, relative.as_posix())
+        if asset is None:
+            return match[0]
+        digest = hashlib.sha256(asset.read_bytes()).hexdigest()[:16]
+        query = [(key, value) for key, value in parse_qsl(url.query) if key != "v"]
+        query.append(("v", digest))
+        versioned = url._replace(query=urlencode(query)).geturl()
+        quote = match["quote"]
+        return f"{match[1]}{quote}{escape(versioned, quote=True)}{quote}"
+
+    return pattern.sub(version, text)
+
+
 def export_site(destination: Path, root: Path = ROOT) -> Path:
     """Export known public files to an empty directory without model weights or data folders."""
     root = root.resolve()
@@ -102,10 +138,11 @@ def export_site(destination: Path, root: Path = ROOT) -> Path:
     if 'data-site-mode="local"' not in index.read_text(encoding="utf-8"):
         raise ValueError("The source index must declare local site mode.")
     for page in destination.rglob("*.html"):
+        html = page.read_text(encoding="utf-8").replace(
+            'data-site-mode="local"', 'data-site-mode="static"'
+        )
         page.write_text(
-            page.read_text(encoding="utf-8").replace(
-                'data-site-mode="local"', 'data-site-mode="static"'
-            ), encoding="utf-8", newline="\n",
+            version_page_assets(html, page, destination), encoding="utf-8", newline="\n",
         )
     (destination / ".nojekyll").write_text("", encoding="utf-8")
 
