@@ -31,7 +31,7 @@ SELECTIONS = (
     ("b9b352d6", "arcade-clutter", "Clutter and distractors", "The duck sits beside an arcade control and colourful graphics."),
     ("aba3c0f6", "small-target", "Small target", "The duck occupies a small part of an arcade scene."),
     ("aead06c8", "rear-view", "Unusual viewpoint", "The duck is photographed from behind."),
-    ("08e4b89d", "no-duck", "No duck", "A cabinet contains no labelled duck."),
+    ("b7b07a7f", "outdoor-clear-view", "Unobscured", "The duck sits on a red fire hydrant outdoors."),
 )
 MATRIX = (
     ("Unobscured", "The target is fully visible.", "unobscured", False),

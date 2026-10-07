@@ -13,16 +13,6 @@
     $("detector-status").dataset.state = state; $("detector-status-label").textContent = label;
     $("detector-setup").textContent = text;
   }
-  function setTheme(theme) {
-    const chosen = theme === "light" ? "light" : "dark";
-    document.documentElement.dataset.theme = chosen;
-    $("theme-toggle").textContent = chosen === "dark" ? "Light mode" : "Dark mode";
-    $("theme-toggle").setAttribute("aria-label", `Switch to ${chosen === "dark" ? "light" : "dark"} mode`);
-    document.querySelector('meta[name="theme-color"]').content = chosen === "dark" ? "#13221c" : "#f0f1e8";
-    try { localStorage.setItem("hide-duck-theme", JSON.stringify(chosen)); } catch { /* Optional preference. */ }
-  }
-  try { setTheme(JSON.parse(localStorage.getItem("hide-duck-theme")) || "dark"); } catch { setTheme("dark"); }
-  $("theme-toggle").addEventListener("click", () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"));
   try {
     const saved = sessionStorage.getItem("hide-duck-local-endpoint");
     if (saved) endpoint = core.localEndpoint(saved);

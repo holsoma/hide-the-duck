@@ -10,23 +10,35 @@
     <link rel="preload" href="assets/fonts/BarlowCondensed-Bold.ttf" as="font" type="font/ttf" crossorigin>
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="annotation.css">
+    <link rel="stylesheet" href="nav.css">
+    <script src="site-shell.js" defer></script>
     <script src="annotation-page.js" defer></script>
     <script src="annotation-core.js" defer></script>
     <script src="annotation.js" defer></script>
   </head>
   <body class="annotator-page">
     <a class="skip-link" href="#main">Skip to content</a>
-    <header class="site-header wrap">
-      <a class="wordmark" href="index.html" aria-label="Hide the Duck home">HIDE THE DUCK<span>IMAGE ANNOTATOR</span></a>
-      <button class="menu-button small-button" aria-expanded="false" aria-controls="navigation">Menu</button>
-      <nav id="navigation" aria-label="Main navigation">
-        <a href="index.html">Project notebook</a>
-        <a href="index.html#training-gallery">Training gallery</a>
-        <a href="detector.html">Detector</a>
-        <a href="annotator.html" aria-current="page">Annotator</a>
-        <button id="theme-toggle" class="theme-button" aria-label="Switch to light mode">Light mode</button>
-        <a class="outline-button repo-link" href="https://github.com/holsoma/hide-the-duck" target="_blank" rel="noreferrer">Repository <span aria-hidden="true">↗</span></a>
-      </nav>
+    <header class="site-header">
+      <div class="header-inner wrap">
+        <a class="wordmark" href="index.html" aria-label="Hide the Duck home">HIDE THE DUCK<span>IMAGE ANNOTATOR</span></a>
+        <button id="nav-menu" class="menu-button small-button nav-menu-button" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="navigation"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><path d="M2 4h12M2 8h12M2 12h12"/></svg>Menu</button>
+        <nav id="navigation" class="primary-navigation" aria-label="Main navigation">
+          <div class="nav-sections">
+            <a href="index.html">Notebook</a>
+            <a href="index.html#training-gallery">Gallery</a>
+            <a href="index.html#journal">Experiments</a>
+          </div>
+          <div class="nav-tools">
+            <span class="nav-group-label">Tools</span>
+            <a href="annotator.html" aria-current="page" title="Open the annotator page">Annotator <svg class="page-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><path d="M4 12 12 4M4 4h8v8"/></svg></a>
+            <a href="detector.html" title="Open the detector page">Detector <svg class="page-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><path d="M4 12 12 4M4 4h8v8"/></svg></a>
+          </div>
+        </nav>
+        <div class="header-actions">
+          <button id="theme-toggle" class="theme-button icon-button" type="button" aria-label="Switch to light mode" title="Switch to light mode"><svg class="theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><svg class="theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><path d="M20.1 15.5A8.7 8.7 0 0 1 8.5 3.9 8.9 8.9 0 1 0 20.1 15.5Z"/></svg></button>
+          <a class="icon-button repository-button" href="https://github.com/holsoma/hide-the-duck" target="_blank" rel="noopener noreferrer" aria-label="View repository on GitHub" title="View repository on GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.69c-2.78.6-3.37-1.18-3.37-1.18-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.52 2.34 1.08 2.91.83.09-.65.35-1.08.64-1.33-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03A9.59 9.59 0 0 1 12 6.69c.85 0 1.71.11 2.51.34 1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg></a>
+        </div>
+      </div>
     </header>
     <main id="main">
       <section id="annotate" class="batch-section wrap section" aria-labelledby="batch-title">

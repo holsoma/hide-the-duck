@@ -156,15 +156,22 @@
     },
     {
       "id": "real-09",
-      "condition": "No duck",
-      "description": "A cabinet contains no labelled duck.",
-      "image": "assets/gallery/no-duck.jpg",
+      "condition": "Unobscured",
+      "description": "The duck sits on a red fire hydrant outdoors.",
+      "image": "assets/gallery/outdoor-clear-view.jpg",
       "split": "train",
       "reviewStatus": "approved",
       "width": 900,
       "height": 1200,
-      "boxes": [],
-      "label": "No duck / training photograph"
+      "boxes": [
+        [
+          437.8,
+          513.99,
+          644.94,
+          723.51
+        ]
+      ],
+      "label": "Unobscured / training photograph"
     }
   ],
   "matrix": [

@@ -33,3 +33,14 @@ dialog{width:min(850px,calc(100% - 32px));max-height:88dvh;border:1px solid var(
 .baseline-overview{display:grid;grid-template-columns:1fr 1fr;gap:56px;margin:30px 0}.baseline-overview>div{min-width:0}.baseline-overview h3{font-size:26px;margin-bottom:18px}.baseline-overview p{max-width:65ch;color:var(--muted);font-size:14px}.baseline-overview .facts{margin-top:24px}.architecture-flow{list-style:none;padding:0;margin:0}.architecture-flow li{border-top:1px solid var(--line);padding:18px 0 4px}.architecture-flow .mono{font-size:11px;color:var(--accent)}.architecture-flow p{margin:10px 0 18px}.baseline-next{display:flex;align-items:center;gap:26px;flex-wrap:wrap;margin-top:28px}.baseline-section>.small-copy{max-width:90ch}.training-example img{object-fit:contain;background:var(--surface-deep)}.training-gallery{grid-template-columns:repeat(3,minmax(0,1fr))}.training-example img{display:block}.training-example .gallery-image-link{display:block}.training-example .gallery-image-link:focus-visible{outline:3px solid var(--accent);outline-offset:4px}.training-example .small-copy{display:block}.site-header nav [aria-current="page"]{color:var(--accent);text-decoration:underline;text-underline-offset:5px}
 @media(max-width:767px){.baseline-overview{grid-template-columns:1fr;gap:26px}.training-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}.baseline-next{align-items:flex-start;gap:20px}.baseline-overview h3{font-size:23px}.training-example p{max-width:none}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition-duration:0.01ms!important}}
+/* Text actions and disclosures remain visible in both colour themes. */
+.text-link{color:var(--accent);text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:5px;border-bottom:0;min-height:44px}
+.text-link:hover{text-decoration-thickness:2.5px;color:var(--text)}
+.text-button{color:var(--accent);text-decoration:underline;text-underline-offset:4px}
+.evidence-footnote a,.detector-help a{color:var(--accent);text-decoration:underline;text-underline-offset:4px;font-weight:600}
+.rubric-disclosure>summary{padding:18px 20px;border:1px solid var(--line);background:var(--surface);border-radius:6px;color:var(--accent);font-weight:600;text-decoration:underline;text-underline-offset:5px;min-height:60px}
+.rubric-disclosure>summary:hover,.rubric-disclosure[open]>summary{border-color:var(--accent)}
+.rubric-disclosure[open]>summary>span{transform:rotate(45deg)}
+.experiment-log summary:hover .experiment-name,.experiment-log summary:focus-visible .experiment-name{color:var(--accent)}
+.experiment-log .summary-symbol{display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;width:40px;height:40px;flex:0 0 40px;color:var(--accent)}
+.experiment-log summary:hover .summary-symbol{border-color:var(--accent)}

@@ -195,9 +195,10 @@ python app/serve.py --checkpoint "outputs/baseline/<run>/train/weights/best.pt" 
 
 Open `detector.html` on Pages or locally. Select **Check connection**, then choose
 an upload or preset and run the local detector. The same page includes the first
-55-image baseline, its three annotation imports, YOLO11n architecture and a
-placeholder for the CoreWeave training report. Completed run metrics and the
-report embed await export; the dataset counts are already available.
+55-image baseline, its three annotation imports, YOLO11n architecture and
+the [CoreWeave pilot training report](https://forge.coreweave.com/wandb/monkeyyey-singapore-institute-of-technology/hide-the-duck/reports/Hide-the-Duck-real-image-pilot-baseline--VmlldzoxODA3MTIzMg).
+The report is embedded at full width with a height of 1024 px. Completed run
+metrics and saved plots await export; the dataset counts are already available.
 
 Export the completed run's public validation evidence from the training machine:
 
@@ -209,8 +210,11 @@ The command replaces `app/site/assets/training/summary.json` and copies selected
 plots. It exports no weights or photographs. Reload the detector page and
 open **Training results**. Commit the exported assets and explicitly publish a new
 Pages snapshot to share them online. See [the baseline guide](../docs/baseline.md)
-for the W&B report embed flag and access requirements. A report can also be previewed
-in the page by pasting its iframe `src` URL. That preview changes only the current tab.
+for the report embed flag and access requirements. The exporter keeps the configured
+CoreWeave report by default. Another report can be previewed by pasting its URL
+into the form. That preview changes only the current tab. The form and exporter
+accept HTTPS W&B reports and CoreWeave reports under this project's entity and
+project path.
 
 Generation stays offline. The local documentation server does not automatically load
 checkpoints or invoke generator scripts. Cloud deployment and model export are later

@@ -13,6 +13,13 @@ from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_OUTPUT = ROOT / "app" / "site" / "assets" / "training"
+DEFAULT_REPORT_EMBED_URL = (
+    "https://forge.coreweave.com/wandb/monkeyyey-singapore-institute-of-technology/"
+    "hide-the-duck/reports/Hide-the-Duck-real-image-pilot-baseline--VmlldzoxODA3MTIzMg"
+)
+COREWEAVE_REPORT_PATH = re.compile(
+    r"/wandb/monkeyyey-singapore-institute-of-technology/hide-the-duck/reports/[A-Za-z0-9_-]+/?"
+)
 METRICS = ("precision", "recall", "map50", "map50_95")
 PLOTS = (
     ("train/results.png", "results.png", "Training losses and validation metrics by epoch"),
@@ -25,12 +32,20 @@ def wandb_url(value: str, *, report: bool = False) -> str:
     if not value:
         return ""
     url = urlsplit(value)
+    allowed_host = url.netloc == "wandb.ai" and (not report or "/reports/" in url.path)
+    coreweave_report = (
+        report
+        and url.netloc == "forge.coreweave.com"
+        and COREWEAVE_REPORT_PATH.fullmatch(url.path) is not None
+    )
     if (
-        url.scheme != "https" or url.netloc != "wandb.ai"
-        or (report and "/reports/" not in url.path)
+        url.scheme != "https" or not (allowed_host or coreweave_report)
         or any(character.isspace() for character in value)
     ):
-        raise ValueError("Use an HTTPS wandb.ai URL; report embeds require a /reports/ URL.")
+        raise ValueError(
+            "Use an HTTPS wandb.ai URL or a CoreWeave report URL for this Hide the Duck project. "
+            "Report embeds require a /reports/ URL."
+        )
     return value
 
 
@@ -50,7 +65,7 @@ def read_json(path: Path) -> dict:
 
 def export_training(
     run: Path, output: Path = DEFAULT_OUTPUT, *, run_url: str | None = None,
-    report_embed_url: str = "",
+    report_embed_url: str = DEFAULT_REPORT_EMBED_URL,
 ) -> Path:
     """Replace the public summary using an allowlist, never raw run metadata or images."""
     run = run.resolve()
@@ -118,7 +133,10 @@ def main() -> None:
     parser.add_argument("--run", type=Path, required=True, help="Completed baseline run directory")
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
     parser.add_argument("--run-url", help="Override the W&B run link, for example after offline sync")
-    parser.add_argument("--report-embed-url", default="", help="Report iframe src URL from W&B Share")
+    parser.add_argument(
+        "--report-embed-url", default=DEFAULT_REPORT_EMBED_URL,
+        help="Override the configured CoreWeave report with a permitted report iframe src URL",
+    )
     args = parser.parse_args()
     try:
         result = export_training(

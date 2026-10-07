@@ -257,11 +257,14 @@ The detector page includes a training-results section at `detector.html#training
 It describes the first 55-image dataset assembled from three annotation imports
 of 30, 15 and 10 photographs, its 45-image training and 10-image validation split,
 and the single-class YOLO11n detector architecture. All 55 annotation reviews are
-approved. It works locally and on GitHub Pages, with a placeholder for the
-CoreWeave training results report. The current site links to W&B run
+approved. It works locally and on GitHub Pages, with the
+[CoreWeave pilot report](https://forge.coreweave.com/wandb/monkeyyey-singapore-institute-of-technology/hide-the-duck/reports/Hide-the-Duck-real-image-pilot-baseline--VmlldzoxODA3MTIzMg)
+embedded at full width and 1024 px high. The report also has a direct open link.
+Saved validation metrics and plots still await export. The current site links to
+W&B run
 [`y9c7q3bn`](https://wandb.ai/monkeyyey-singapore-institute-of-technology/hide-the-duck/runs/y9c7q3bn).
-Its measured results must be exported from the training machine before they
-appear on the site.
+Its metrics and plots must be exported from the training machine before the
+site's saved summary can display them.
 
 After pulling this branch, replace `<run>` with the completed training directory:
 
@@ -274,7 +277,8 @@ curves, the validation confusion matrix and precision–recall plot. It exports
 validation metrics, completed epoch count, train/validation counts, fingerprints
 and the W&B run URL. It excludes model weights, photographs, reviewer records,
 API keys and absolute machine paths. Reload the local page to see the results.
-The current summary and any report URL are replaced by each export.
+The current summary is replaced by each export. The configured CoreWeave pilot
+report remains the default; pass `--report-embed-url` to replace it.
 
 For a W&B embed, create a report containing the run's training loss and validation
 metric charts. Use **Share** and copy the URL in the iframe's `src` attribute,
@@ -285,9 +289,13 @@ python app/export_training.py --run "outputs/baseline/<run>" \
   --report-embed-url "https://wandb.ai/<entity>/<project>/reports/<report>?view=embed"
 ```
 
-The example is a placeholder, not an existing report. A normal `/runs/` link
-cannot be embedded as a report. The page also lets you paste a report URL to
-preview it in the current tab without changing the shared site configuration.
+The command's example is a placeholder for a replacement report. The current
+CoreWeave pilot report is already configured. The form and exporter accept HTTPS
+reports on `wandb.ai`, or on `forge.coreweave.com` under
+`/wandb/monkeyyey-singapore-institute-of-technology/hide-the-duck/reports/`.
+A normal `/runs/` link cannot be embedded as a report. The page also lets you paste
+a report URL to preview it in the current tab without changing the shared site
+configuration.
 Visitors must have permission to view the W&B report. Check public access in a
 signed-out browser if assessors need to view it without an account. The site
 does not authenticate visitors to W&B or include API credentials.

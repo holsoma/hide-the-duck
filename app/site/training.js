@@ -1,18 +1,24 @@
 (function () {
   "use strict";
-  const $ = id => document.getElementById(id);
-  function wandbUrl(value, report = false) {
+  const coreweaveReportPath = /^\/wandb\/monkeyyey-singapore-institute-of-technology\/hide-the-duck\/reports\/[A-Za-z0-9_-]+\/?$/;
+  function trainingUrl(value, report = false) {
     const url = new URL(value);
-    if (url.protocol !== "https:" || url.hostname !== "wandb.ai" || url.port || url.username || url.password || (report && !url.pathname.includes("/reports/"))) {
-      throw new Error("Use an HTTPS W&B report embed URL on wandb.ai, copied from Share. Do not paste iframe HTML or an API key.");
+    const allowedHost = url.hostname === "wandb.ai" && (!report || url.pathname.includes("/reports/"));
+    const coreweaveReport = report && url.hostname === "forge.coreweave.com" && coreweaveReportPath.test(url.pathname);
+    if (url.protocol !== "https:" || (!allowedHost && !coreweaveReport) || url.port || url.username || url.password || /\s/.test(value)) {
+      throw new Error("Use an HTTPS report URL on wandb.ai or a CoreWeave report for this Hide the Duck project. Do not paste iframe HTML or an API key.");
     }
     return url.href;
   }
+  if (typeof module === "object" && module.exports) {
+    module.exports = {trainingUrl};
+    return;
+  }
+  const $ = id => document.getElementById(id);
   function showReport(value) {
-    const url = wandbUrl(value, true);
+    const url = trainingUrl(value, true);
     $("training-frame").src = url; $("training-report-link").href = url;
     $("training-report").hidden = false;
-    $("training-report-placeholder").hidden = true;
   }
   function fact(label, value) {
     const row = document.createElement("div"), term = document.createElement("dt"), description = document.createElement("dd");
@@ -30,7 +36,7 @@
       const record = await response.json();
       if (record.schema_version !== 1) throw new Error("This training export version is unsupported.");
       if (record.status !== "complete") {
-        $("training-status").textContent = "CoreWeave run y9c7q3bn: measured results and completed settings await export. The dataset counts above are verified; accuracy values will appear after the run is exported.";
+        $("training-status").textContent = "CoreWeave run y9c7q3bn: the embedded report below contains the training curves, completed settings and selected-checkpoint results.";
       } else {
         $("training-status").textContent = `${record.title} · ${record.epochs_completed} epochs completed · ${record.counts.train.images} training images / ${record.counts.val.images} validation images`;
         for (const [key, label] of [["precision", "Precision"], ["recall", "Recall"], ["map50", "mAP50"], ["map50_95", "mAP50–95"]]) {
@@ -46,7 +52,7 @@
           caption.textContent = plot.caption; figure.append(image, caption); $("training-plots").append(figure);
         }
       }
-      if (record.run_url) { $("training-run").href = wandbUrl(record.run_url); $("training-run").hidden = false; }
+      if (record.run_url) { $("training-run").href = trainingUrl(record.run_url); $("training-run").hidden = false; }
       if (record.report_embed_url) showReport(record.report_embed_url);
     } catch (error) { $("training-status").textContent = error.message; }
   }

@@ -19,36 +19,6 @@ const coordinateInputs = ["box-x-min", "box-y-min", "box-x-max", "box-y-max"].ma
 const tabs = [...document.querySelectorAll("[data-stage]")];
 let drag = null;
 
-function stored(key, fallback) {
-  try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
-  catch { return fallback; }
-}
-function save(key, value) {
-  try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* Storage is optional. */ }
-}
-function setTheme(theme) {
-  const chosen = theme === "light" ? "light" : "dark";
-  document.documentElement.dataset.theme = chosen;
-  byId("theme-toggle").textContent = chosen === "dark" ? "Light mode" : "Dark mode";
-  byId("theme-toggle").setAttribute("aria-label", `Switch to ${chosen === "dark" ? "light" : "dark"} mode`);
-  document.querySelector('meta[name="theme-color"]').content = chosen === "dark" ? "#13221c" : "#f0f1e8";
-  save("hide-duck-theme", chosen);
-}
-setTheme(stored("hide-duck-theme", "dark"));
-byId("theme-toggle").addEventListener("click", () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"));
-const menu = document.querySelector(".menu-button");
-function closeMenu() {
-  menu.setAttribute("aria-expanded", "false");
-  byId("navigation").classList.remove("is-open");
-}
-menu.addEventListener("click", () => {
-  const open = menu.getAttribute("aria-expanded") !== "true";
-  menu.setAttribute("aria-expanded", String(open));
-  byId("navigation").classList.toggle("is-open", open);
-});
-document.querySelectorAll("#navigation a").forEach((link) => link.addEventListener("click", closeMenu));
-document.addEventListener("keydown", (event) => { if (event.key === "Escape") closeMenu(); });
-
 function setFacts(target, entries) {
   target.replaceChildren();
   entries.forEach(([term, definition]) => {
@@ -468,7 +438,7 @@ function renderExperimentBatch(batch) {
   return section;
 }
 async function loadExperiments() {
-  const families = { llamagen512: byId("llamagen512-batches"), sdxl: byId("sdxl-batches") };
+  const families = { llamagen512: byId("llamagen512-batches") };
   try {
     const response = await fetch(siteUrl(staticSite ? "experiment-evidence.json" : "api/experiments"));
     if (!response.ok) throw new Error("unavailable");
@@ -611,29 +581,7 @@ async function loadCollection() {
     const response = await fetch(siteUrl("assets/collection.json"), {cache: "no-cache"});
     if (!response.ok) throw new Error("unavailable");
     const collection = await response.json();
-    const gallery = byId("training-gallery");
-    gallery.replaceChildren();
-    collection.gallery.forEach((entry) => {
-      const article = document.createElement("article"); article.className = "training-example";
-      const frame = document.createElement("div"); frame.className = "training-placeholder";
-      const id = document.createElement("span"); id.className = "mono"; id.textContent = entry.id;
-      const label = document.createElement("span"); label.textContent = "PHOTOGRAPH PENDING";
-      frame.append(id, label);
-      if (entry.image && entry.split === "train" && entry.reviewStatus === "approved") {
-        const photo = document.createElement("img"); photo.src = siteUrl(entry.image);
-        photo.alt = entry.description; photo.loading = "lazy";
-        photo.addEventListener("error", () => photo.replaceWith(frame));
-        const link = document.createElement("a"); link.href = `detector.html?preset=${encodeURIComponent(entry.id)}`;
-        link.className = "gallery-image-link"; link.setAttribute("aria-label", `Test a preset: ${entry.condition}`);
-        link.append(photo); article.append(link);
-      } else article.append(frame);
-      const heading = document.createElement("h4"); heading.textContent = entry.condition;
-      const description = document.createElement("p"); description.textContent = entry.description;
-      const review = document.createElement("span"); review.className = "small-copy";
-      review.textContent = entry.image && entry.split === "train" && entry.reviewStatus === "approved"
-        ? "TRAIN / ANNOTATION REVIEWED" : "SPLIT AND ANNOTATION PENDING";
-      article.append(heading, description, review); gallery.append(article);
-    });
+    DuckGallery.mount(byId("gallery-track"), collection.gallery, {siteUrl});
     const matrix = byId("coverage-matrix"); matrix.replaceChildren();
     collection.matrix.forEach((entry) => {
       const row = document.createElement("tr");
@@ -648,7 +596,7 @@ async function loadCollection() {
       matrix.append(row);
     });
   } catch {
-    byId("training-gallery").textContent = "The reviewed training photographs are unavailable in this copy of the site.";
+    DuckGallery.mount(byId("gallery-track"), [], {siteUrl});
     const row = document.createElement("tr"); const cell = document.createElement("td");
     cell.colSpan = 5; cell.textContent = "Collection coverage is pending a reviewed split manifest.";
     row.append(cell); byId("coverage-matrix").replaceChildren(row);
