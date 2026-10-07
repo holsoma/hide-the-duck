@@ -226,6 +226,63 @@ GitHub Pages continues to host documentation and browser annotation. It does
 not execute Python or load the duck model. You must run the local server for live
 inference. No automatic deployment or retraining workflow is added.
 
+## Show training performance on the website
+
+The detector page includes a training-results section at `detector.html#training`.
+It works locally and on GitHub Pages. The current site links to W&B run
+[`y9c7q3bn`](https://wandb.ai/monkeyyey-singapore-institute-of-technology/hide-the-duck/runs/y9c7q3bn).
+Its measured results must be exported from the Mac before they appear on the site.
+
+After pulling this branch, replace `<run>` with the completed 50-epoch directory:
+
+```bash
+python app/export_training.py --run "outputs/baseline/<run>"
+```
+
+This replaces `app/site/assets/training/summary.json` and copies available training
+curves, the validation confusion matrix and precision–recall plot. It exports
+validation metrics, completed epoch count, train/validation counts, fingerprints
+and the W&B run URL. It excludes model weights, photographs, reviewer records,
+API keys and absolute machine paths. Reload the local page to see the results.
+The current summary and any report URL are replaced by each export.
+
+For a W&B embed, create a report containing the run's training loss and validation
+metric charts. Use **Share** and copy the URL in the iframe's `src` attribute,
+then pass that exact URL:
+
+```bash
+python app/export_training.py --run "outputs/baseline/<run>" \
+  --report-embed-url "https://wandb.ai/<entity>/<project>/reports/<report>?view=embed"
+```
+
+The example is a placeholder, not an existing report. A normal `/runs/` link
+cannot be embedded as a report. The page also lets you paste a report URL to
+preview it in the current tab without changing the shared site configuration.
+Visitors must have permission to view the W&B report. Check public access in a
+signed-out browser if assessors need to view it without an account. The site
+does not authenticate visitors to W&B or include API credentials.
+See [W&B report embedding](https://docs.wandb.ai/support/models/articles/embedding-reports).
+
+To share the exported results, commit `app/site/assets/training/` on this branch,
+then explicitly export and publish a new Pages snapshot using `app/export_site.py`.
+Pushing the source branch alone does not update Pages. No automatic deployment
+workflow is added. Selected plots are served as static images, so they remain
+available even if the W&B embed cannot load.
+
+The current live detector still requires:
+
+```bash
+python app/serve.py \
+  --checkpoint "outputs/baseline/<run>/train/weights/best.pt" --device mps
+```
+
+Open `http://127.0.0.1:8000/detector.html`. The Pages page includes a shortcut to
+this separate local page. It does not send predictions from Pages to localhost.
+GitHub Pages cannot execute the Python/PyTorch checkpoint. Browser-only inference
+would require an ONNX export, JavaScript preprocessing and box postprocessing,
+plus prediction comparison against the Python model. That work is not implemented.
+See [ONNX Runtime Web](https://onnxruntime.ai/docs/tutorials/web/).
+
 ## Completion checks
 
 - Reviewed real photographs cover independent scenes and the intended conditions.

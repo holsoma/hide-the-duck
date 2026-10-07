@@ -77,9 +77,10 @@
   $("detector-json").addEventListener("click", () => { if (prediction) download(new Blob([JSON.stringify(prediction, null, 2) + "\n"], {type: "application/json"}), "duck-prediction.json"); });
   $("detector-png").addEventListener("click", () => { if (resultBlob) download(resultBlob, "duck-prediction.png"); });
   async function initialise() {
-    if (!["localhost", "127.0.0.1", "[::1]"].includes(location.hostname)) {
+    if (document.documentElement.dataset.siteMode === "static" || !["localhost", "127.0.0.1", "[::1]"].includes(location.hostname)) {
       $("detector-guide").href = "source-docs/baseline.md.txt";
-      $("detector-status").textContent = "LOCAL SERVER REQUIRED"; $("detector-setup").textContent = "Open this page through your local Python server to run the model."; return;
+      $("detector-local-link").hidden = false;
+      $("detector-status").textContent = "LOCAL SERVER REQUIRED"; $("detector-setup").textContent = "Training results work on this site. To predict on a photograph, start the server on your Mac and open the local detector."; return;
     }
     try {
       const response = await fetch("api/detector");

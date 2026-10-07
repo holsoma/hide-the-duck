@@ -150,14 +150,30 @@ The static snapshot stores the same sanitised batch registry in
 512 px and SDXL retry records have pending review status. The empty original SDXL
 manifest remains visible as incomplete evidence, rather than a successful batch.
 
-## Connecting a trained model later
+## Detector and training results
 
-1. Collect and review the real training and validation sets using the data guide.
-2. Train the baseline and record its checkpoint, dataset version and validation results.
-3. Implement an inference adapter using `src/hide_duck/inference.py` and the contract
-   in `docs/deployment.md`.
-4. Add an explicit upload endpoint with image validation and connect it to the page.
-5. Change the baseline status only after the adapter is working and its evidence is recorded.
+Live detection is implemented. Start the server with a trained duck checkpoint:
+
+```bash
+python app/serve.py --checkpoint "outputs/baseline/<run>/train/weights/best.pt" --device mps
+```
+
+Open `http://127.0.0.1:8000/detector.html`. Pages links to this separate local page;
+it does not execute the Python model. Browser-only model inference would require
+a separate export and JavaScript implementation.
+
+Export the completed Mac run's public validation evidence:
+
+```bash
+python app/export_training.py --run "outputs/baseline/<run>"
+```
+
+The command replaces `app/site/assets/training/summary.json` and copies selected
+plots. It exports no weights or photographs. Reload the local detector page and
+open **Training results**. Commit the exported assets and explicitly publish a new
+Pages snapshot to share them online. See [the baseline guide](../docs/baseline.md)
+for the W&B report embed flag and access requirements. A report can also be previewed
+in the page by pasting its iframe `src` URL. That preview changes only the current tab.
 
 Generation stays offline. The local documentation server does not automatically load
 checkpoints or invoke generator scripts. Cloud deployment and model export are later

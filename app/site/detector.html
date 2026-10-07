@@ -1,27 +1,39 @@
 <!doctype html>
-<html lang="en-GB" data-theme="dark">
+<html lang="en-GB" data-theme="dark" data-site-mode="local">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Hide the Duck | Local detector</title>
+  <title>Hide the Duck | Detector and training results</title>
   <meta name="theme-color" content="#13221c">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="detector.css">
   <script src="detector.js" defer></script>
+  <script src="training.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
-  <header class="site-header wrap"><a class="wordmark" href="./">HIDE THE DUCK<span>LOCAL DETECTOR</span></a><nav aria-label="Detector navigation"><a href="./#annotate">Annotate images</a><a href="./">Project notebook</a></nav></header>
+  <header class="site-header wrap"><a class="wordmark" href="./">HIDE THE DUCK<span>DETECTOR / TRAINING</span></a><nav aria-label="Detector navigation"><a href="#training">Training results</a><a href="./#annotate">Annotate images</a><a href="./">Project notebook</a></nav></header>
   <main id="main" class="wrap detector-main">
     <div class="detector-heading"><span class="mono">REAL PHOTOGRAPHS / ONE DUCK CLASS</span><h1>TRY THE DETECTOR.</h1><p>Select a photograph, then run the loaded checkpoint. Every result identifies the model and its prediction settings.</p></div>
     <div class="detector-connection"><span id="detector-status" class="stage-status">CHECKING LOCAL MODEL</span><p id="detector-setup" class="small-copy">Connecting to the local Python server…</p></div>
+    <p id="detector-local-link" hidden><a class="outline-button" href="http://127.0.0.1:8000/detector.html" target="_blank" rel="noopener">Open detector on this computer ↗</a><span class="small-copy">Start the Python server below first. This opens a separate local page.</span></p>
     <div class="detector-toolbar"><label for="detector-upload" class="outline-button">Choose photograph <span aria-hidden="true">+</span></label><input id="detector-upload" class="visually-hidden" type="file" accept="image/jpeg,image/png"><button id="detector-sample" class="text-button">Use project sample</button><button id="detector-run" class="primary-button" disabled>Run detector <span aria-hidden="true">↗</span></button><span class="small-copy">JPEG/PNG · maximum 16 MB and 24 million pixels</span></div>
     <p id="detector-message" class="detector-message" role="status" aria-live="polite">Choose a photograph from your validation or demonstration images.</p>
     <div class="detector-images"><figure><figcaption><span>01 / ORIGINAL</span><span id="detector-image-name">No image selected</span></figcaption><div class="detector-image-frame"><img id="detector-original" alt="Selected photograph" hidden><p id="detector-original-empty">Your photograph will appear here.</p></div></figure><figure><figcaption><span>02 / DETECTION</span><span id="detector-result-count">Awaiting prediction</span></figcaption><div class="detector-image-frame"><img id="detector-result" alt="Photograph with duck detections" hidden><p id="detector-result-empty">Run the detector to see boxes and confidence values.</p></div></figure></div>
     <section id="detector-details" class="detector-details" hidden aria-labelledby="results-title"><div class="detector-result-heading"><h2 id="results-title">PREDICTION RECORD</h2><div><button id="detector-json" class="text-link">Download JSON ↓</button><button id="detector-png" class="text-link">Download annotated PNG ↓</button></div></div><dl id="detector-facts" class="facts"></dl><div class="detector-table-scroll"><table class="detector-table"><caption>Detected ducks in pixel coordinates</caption><thead><tr><th scope="col">Duck</th><th scope="col">Confidence</th><th scope="col">X min</th><th scope="col">Y min</th><th scope="col">X max</th><th scope="col">Y max</th></tr></thead><tbody id="detector-boxes"></tbody></table></div></section>
     <p class="detector-note">Images are processed in memory by your local server and are not retained. The first prediction can include model warm-up. These timings are individual requests, not a latency benchmark. Keep held-out test images out of this demo until your final evaluation is frozen.</p>
     <details class="detector-help"><summary>Start the local detector</summary><p>After training, pass the saved <code>best.pt</code> checkpoint to the server:</p><pre><code>python app/serve.py --checkpoint outputs/baseline/&lt;run&gt;/train/weights/best.pt --device mps</code></pre><p>Open <code>http://127.0.0.1:8000/detector.html</code>. The GitHub Pages site hosts documentation and annotation; it does not run Python model inference.</p><a id="detector-guide" class="text-link" href="docs/baseline.md">Read the baseline guide ↗</a></details>
+    <section id="training" class="training-section" aria-labelledby="training-title">
+      <div class="training-heading"><span class="mono">BASELINE / VALIDATION EVIDENCE</span><h2 id="training-title">FOLLOW THE TRAINING.</h2><p>Inspect the saved baseline results and training curves. These are validation measurements, not held-out test results.</p></div>
+      <p id="training-status" class="small-copy" role="status">Loading published training results…</p>
+      <dl id="training-metrics" class="facts" hidden></dl>
+      <p id="training-metric-note" class="small-copy" hidden>Precision and recall use the evaluator’s selected confidence operating point. They may differ from the detector demo. AP measures detection across confidence thresholds.</p>
+      <a id="training-run" class="text-link" target="_blank" rel="noopener noreferrer" hidden>Open the W&B run ↗</a>
+      <div id="training-plots" class="training-plots"></div>
+      <div id="training-report" hidden><div class="training-report-heading"><h3>WEIGHTS &amp; BIASES REPORT</h3><a id="training-report-link" class="text-link" target="_blank" rel="noopener noreferrer">Open report ↗</a></div><iframe id="training-frame" title="Weights & Biases training performance report" loading="lazy" referrerpolicy="no-referrer" allowfullscreen></iframe><p class="small-copy">The report loads from W&B. If it asks you to sign in or cannot load, open the report directly. Saved plots above remain available.</p></div>
+      <details class="detector-help"><summary>Preview a W&B report</summary><p>In W&B, create a report containing your loss and validation charts. Choose Share, then copy the URL from the iframe’s src attribute. A normal run URL can be linked but cannot be used as a report embed.</p><form id="training-report-form"><label for="training-report-url">W&B report embed URL</label><div class="training-input-row"><input id="training-report-url" type="url" placeholder="https://wandb.ai/…/reports/…" required aria-describedby="training-preview-note"><button class="outline-button" type="submit">Preview report ↗</button></div></form><p id="training-preview-note" class="small-copy">Preview changes this tab only. To share it with every visitor, export the run with the report URL and publish a new site snapshot.</p><p id="training-report-message" class="small-copy" role="status" aria-live="polite"></p><p>To add your saved metrics and plots from the Mac:</p><pre><code>python app/export_training.py --run "outputs/baseline/&lt;run&gt;"</code></pre><p>This writes the public results under <code>app/site/assets/training/</code>. It does not upload your checkpoint or photographs.</p></details>
+    </section>
   </main>
 </body>
 </html>

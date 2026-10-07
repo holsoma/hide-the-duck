@@ -100,6 +100,13 @@ def export_site(destination: Path, root: Path = ROOT) -> Path:
     index.write_text(
         html.replace('data-site-mode="local"', 'data-site-mode="static"'), encoding="utf-8"
     )
+    detector = destination / "detector.html"
+    if detector.is_file():
+        detector.write_text(
+            detector.read_text(encoding="utf-8").replace(
+                'data-site-mode="local"', 'data-site-mode="static"'
+            ), encoding="utf-8",
+        )
     (destination / ".nojekyll").write_text("", encoding="utf-8")
 
     for route, relative in evidence.EVIDENCE.items():
