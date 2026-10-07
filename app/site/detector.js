@@ -7,8 +7,12 @@
   let connected = false, serverStatus = null, connectionVersion = 0;
   let file = null, imageUrl = null, resultUrl = null, prediction = null, resultBlob = null;
   let busy = false, loading = false, selection = 0, checking = false;
+  let presets = [], selectedPresetId = null;
   const message = text => { $("detector-message").textContent = text; };
-  function updateRunButton() { $("detector-run").disabled = !connected || !file || busy || loading || checking; }
+  function updateRunButton() {
+    $("detector-run").disabled = !connected || !file || busy || loading || checking;
+    $("detector-random").disabled = !presets.length || busy || loading;
+  }
   function connection(state, label, text) {
     $("detector-status").dataset.state = state; $("detector-status-label").textContent = label;
     $("detector-setup").textContent = text;
@@ -27,10 +31,7 @@
     $("detector-result-empty").hidden = false; $("detector-details").hidden = true;
     $("detector-result-count").textContent = "Awaiting prediction";
   }
-  function clearPresetSelection() {
-    document.querySelectorAll("[data-preset]").forEach(button => button.setAttribute("aria-pressed", "false"));
-  }
-  async function chooseImage(candidate, token = ++selection) {
+  async function chooseImage(candidate, token = ++selection, presetId = null) {
     if (!candidate || busy || token !== selection) return;
     if (!["image/jpeg", "image/png"].includes(candidate.type) || !candidate.size || candidate.size > 16 * 1024 * 1024) {
       loading = false; updateRunButton(); message("Choose a JPEG or PNG image no larger than 16 MB. The previous image was kept."); return false;
@@ -43,6 +44,8 @@
       if (image.naturalWidth * image.naturalHeight > 24000000) throw new Error("Choose an image no larger than 24 million pixels.");
       if (imageUrl) URL.revokeObjectURL(imageUrl);
       imageUrl = url; file = candidate; clearResult();
+      selectedPresetId = presetId;
+      $("detector-preset-id").textContent = presetId ? `Preset ${presetId}` : "No preset selected";
       $("detector-original").src = url; $("detector-original").hidden = false; $("detector-original-empty").hidden = true;
       $("detector-image-name").textContent = candidate.name;
       message(connected ? "Photograph ready. Select Run detector." : "Photograph ready. Start a duck checkpoint and check the connection to enable prediction.");
@@ -55,46 +58,44 @@
   }
   $("detector-upload").addEventListener("change", event => {
     const candidate = event.target.files[0]; event.target.value = "";
-    if (candidate && !busy) { clearPresetSelection(); chooseImage(candidate); }
+    if (candidate && !busy) chooseImage(candidate);
   });
-  async function choosePreset(path, name, button) {
+  async function choosePreset(entry) {
     if (busy) return;
     const token = ++selection;
-    loading = true; updateRunButton(); clearPresetSelection(); message("Loading the website photograph…");
+    loading = true; updateRunButton(); message(`Loading preset ${entry.id}…`);
     try {
-      const response = await fetch(path);
-      if (!response.ok) throw new Error("This photograph is unavailable. Choose another preset or upload your own image.");
+      const response = await fetch(entry.image);
+      if (!response.ok) throw new Error("This photograph is unavailable. Try another random sample or upload your own image.");
       const blob = await response.blob();
       if (token !== selection) return;
-      const type = path.endsWith(".png") ? "image/png" : "image/jpeg";
-      const chosen = await chooseImage(new File([blob], name, {type}), token);
-      if (chosen && token === selection && button) button.setAttribute("aria-pressed", "true");
+      await chooseImage(new File([blob], entry.image.split("/").pop(), {type: "image/jpeg"}), token, entry.id);
     } catch (error) { if (token === selection) message(error.message); }
     finally { if (token === selection) { loading = false; updateRunButton(); } }
   }
-  $("detector-sample").addEventListener("click", () => choosePreset("evidence/raw-image.jpg", "duck-smoke.jpg"));
+  $("detector-random").addEventListener("click", () => {
+    if (busy || !presets.length) return;
+    const choices = presets.length > 1 ? presets.filter(entry => entry.id !== selectedPresetId) : presets;
+    choosePreset(choices[Math.floor(Math.random() * choices.length)]);
+  });
   async function loadPresets() {
-    const container = $("detector-presets");
     try {
       const response = await fetch("assets/collection.json", {cache: "no-cache"});
       if (!response.ok) throw new Error("Preset photographs are unavailable. Upload your own image instead.");
-      const collection = await response.json(); container.replaceChildren();
+      const collection = await response.json();
       const requestedPreset = new URL(location.href).searchParams.get("preset");
-      let initialPreset = null;
-      for (const entry of collection.gallery || []) {
-        if (!entry.image || entry.split !== "train" || entry.reviewStatus !== "approved"
+      const ids = new Set();
+      for (const entry of Array.isArray(collection.gallery) ? collection.gallery : []) {
+        if (!entry || typeof entry.id !== "string" || !/^[a-z0-9_-]+$/.test(entry.id) || ids.has(entry.id)
+            || !entry.image || entry.split !== "train" || entry.reviewStatus !== "approved"
             || !/^assets\/gallery\/[a-z0-9_-]+\.jpg$/.test(entry.image)) continue;
-        const button = document.createElement("button"), image = document.createElement("img"), label = document.createElement("span");
-        button.type = "button"; button.className = "preset-button"; button.dataset.preset = entry.id;
-        button.setAttribute("aria-pressed", "false"); button.setAttribute("aria-label", `${entry.condition}: ${entry.description}`);
-        image.src = entry.image; image.alt = ""; image.loading = "lazy"; label.textContent = entry.condition;
-        button.append(image, label); button.addEventListener("click", () => choosePreset(entry.image, `${entry.id}.jpg`, button));
-        container.append(button);
-        if (entry.id === requestedPreset) initialPreset = {entry, button};
+        ids.add(entry.id); presets.push(entry);
       }
-      if (!container.children.length) throw new Error("Preset photographs are unavailable. Upload your own image instead.");
-      if (initialPreset && selection === 0) choosePreset(initialPreset.entry.image, `${initialPreset.entry.id}.jpg`, initialPreset.button);
-    } catch (error) { container.textContent = error.message; }
+      if (!presets.length) throw new Error("Preset photographs are unavailable. Upload your own image instead.");
+      const initialPreset = presets.find(entry => entry.id === requestedPreset);
+      if (initialPreset && selection === 0) choosePreset(initialPreset);
+    } catch (error) { $("detector-preset-help").textContent = error.message; message(error.message); }
+    finally { updateRunButton(); }
   }
   function setFacts(value) {
     const facts = $("detector-facts"); facts.replaceChildren();
@@ -126,8 +127,7 @@
   }
   function setBusy(value) {
     busy = value; updateRunButton();
-    ["detector-upload", "detector-sample", "detector-endpoint", "detector-check"].forEach(id => { $(id).disabled = value; });
-    document.querySelectorAll("[data-preset]").forEach(button => { button.disabled = value; });
+    ["detector-upload", "detector-endpoint", "detector-check"].forEach(id => { $(id).disabled = value; });
     $("detector-run").textContent = value ? "Running detector…" : "Run detector ↗";
   }
   async function checkConnection() {
