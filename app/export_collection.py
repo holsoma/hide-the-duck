@@ -21,7 +21,8 @@ RUN_URL = (
     "https://wandb.ai/monkeyyey-singapore-institute-of-technology/"
     "hide-the-duck/runs/y9c7q3bn"
 )
-# These selections were inspected against all 55 photographs in the three exports.
+# Keep the first nine IDs stable for existing detector preset links. The expanded
+# selection was visually checked against all 45 reviewed training photographs.
 SELECTIONS = (
     ("b236b49c", "clear-view", "Unobscured", "A clear view of the duck on a grey shelf."),
     ("39edbd03", "leaf-occlusion", "Partial occlusion", "Leaves cover part of the duck."),
@@ -32,6 +33,33 @@ SELECTIONS = (
     ("aba3c0f6", "small-target", "Small target", "The duck occupies a small part of an arcade scene."),
     ("aead06c8", "rear-view", "Unusual viewpoint", "The duck is photographed from behind."),
     ("b7b07a7f", "outdoor-clear-view", "Unobscured", "The duck sits on a red fire hydrant outdoors."),
+    ("008626c7", "stone-floor", "Unusual viewpoint", "The duck is seen from above on a stone floor."),
+    ("0fc8a783", "display-shelf", "Unobscured", "The duck sits on a round wooden shelf inside a dark display."),
+    ("2cf7ff71", "payment-terminal", "Unusual viewpoint", "The duck is seen from above beside a payment terminal."),
+    ("2e1c0166", "hanging-tags", "Clutter and distractors", "The duck sits among hanging wooden tags."),
+    ("345f0de7", "yellow-warning-strip", "Unusual viewpoint", "The duck is seen from above on a yellow warning strip."),
+    ("4ca1bdc4", "payment-screen", "Unobscured", "The duck sits above a payment screen."),
+    ("59ccd7d9", "laptop-occlusion", "Partial occlusion", "The edge of a laptop screen hides part of the duck."),
+    ("612a7f3d", "blue-recess", "Small target", "A small duck sits inside a blue recessed shelf."),
+    ("7817a897", "caution-sign", "Clutter and distractors", "The duck sits in the handle opening of a yellow caution sign."),
+    ("86ff1b6d", "cartoon-toys", "Clutter and distractors", "The duck sits among brightly coloured cartoon toys."),
+    ("8bd19dd8", "garden-leaves", "Partial occlusion", "Green leaves cover part of the duck in a garden bed."),
+    ("a0ba5bcd", "yellow-cylinder", "Unusual viewpoint", "The duck is seen from above on a round yellow surface."),
+    ("a4cbd210", "red-dustpan", "Clutter and distractors", "The duck sits beside a red dustpan and dark bags."),
+    ("a50ab4b9", "overhead-light", "Unusual viewpoint", "The duck sits above a bright light between dark panels."),
+    ("a72180b1", "arcade-lane", "Unobscured", "The duck sits at the end of an arcade lane against a blue wall."),
+    ("ab0b748d", "shelf-gap", "Partial occlusion", "A shelf edge hides part of a close view of the duck."),
+    ("b2a307c6", "blue-game-panel", "Unusual viewpoint", "The duck is seen from above beside yellow strips on a blue game panel."),
+    ("b4ebb9bf", "coin-changer", "Unobscured", "The duck sits beside the opening of a blue coin-changing machine."),
+    ("c2080d2e", "desk-frame", "Partial occlusion", "A white desk frame hides part of the duck."),
+    ("cbe4f76d", "glass-cylinder", "Clutter and distractors", "The duck is seen through a clear glass cylinder."),
+    ("d2ba11fa", "toy-display", "Small target", "The duck occupies a small part of a crowded toy display."),
+    ("d4db4e55", "hanging-display", "Small target", "A small duck sits below a display of hanging tags."),
+    ("d75f4951", "leaves-from-above", "Partial occlusion", "Leaves partly cover the duck in a close view from above."),
+    ("de83c034", "folded-fabric", "Partial occlusion", "Folded dark fabric covers the upper part of the duck."),
+    ("e2240244", "menu-board", "Unusual viewpoint", "The duck is seen from above against a printed food menu."),
+    ("ea3955ca", "arcade-ledge", "Unobscured", "The duck sits on a narrow ledge above an arcade game."),
+    ("fa1c72bc", "knitted-hat", "Unusual viewpoint", "The duck sits on a knitted yellow hat among cartoon toys."),
 )
 MATRIX = (
     ("Unobscured", "The target is fully visible.", "unobscured", False),
@@ -138,9 +166,11 @@ def export_collection(
         raise ValueError("This baseline description requires the configured YOLO11n detector.")
     gallery, copies, filenames = [], [], set()
     for index, (prefix, filename, condition, description) in enumerate(selections, 1):
-        if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", filename) or filename in filenames:
+        public_names = {filename + ".jpg", filename + "-thumb.jpg"}
+        if (not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", filename)
+                or public_names.intersection(filenames)):
             raise ValueError("Every public image needs a unique plain filename.")
-        filenames.add(filename)
+        filenames.update(public_names)
         matches = [image_id for image_id in by_id if image_id.startswith(prefix)]
         if len(matches) != 1:
             raise ValueError("Every gallery selection must identify exactly one reviewed image.")
@@ -160,6 +190,10 @@ def export_collection(
             clean.paste(photograph)
             encoded = io.BytesIO()
             clean.save(encoded, format="JPEG", quality=86, optimize=True, progressive=True)
+            thumbnail = clean.copy()
+            thumbnail.thumbnail((480, 480), Image.Resampling.LANCZOS)
+            preview = io.BytesIO()
+            thumbnail.save(preview, format="JPEG", quality=80, optimize=True, progressive=True)
         width, height = clean.size
         boxes = [[round(box[0] * width / record["width"], 2),
                   round(box[1] * height / record["height"], 2),
@@ -168,10 +202,12 @@ def export_collection(
         gallery.append({
             "id": f"real-{index:02}", "condition": condition, "description": description,
             "image": f"assets/gallery/{filename}.jpg", "split": "train",
+            "thumbnail": f"assets/gallery/{filename}-thumb.jpg",
             "reviewStatus": "approved", "width": width, "height": height, "boxes": boxes,
             "label": f"{condition} / training photograph",
         })
         copies.append((filename + ".jpg", encoded.getvalue()))
+        copies.append((filename + "-thumb.jpg", preview.getvalue()))
     matrix = []
     for title, rule, key, tagged in MATRIX:
         counts = {}

@@ -8,27 +8,25 @@ const vm = require("node:vm");
 const source = fs.readFileSync(path.join(__dirname, "../app/site/gallery.js"), "utf8");
 const base = "https://holsoma.github.io/hide-the-duck/";
 
-// Run the production browser code with DOM geometry, focus and event behaviour.
+// Run the production browser code with observable DOM and lifecycle behaviour.
 class Element {
   constructor(tag, ownerDocument) {
     this.tagName = tag.toUpperCase(); this.ownerDocument = ownerDocument;
     this.children = []; this.listeners = new Map(); this.attributes = {};
-    this.dataset = {}; this.disabled = false; this.hidden = false;
-    this.tabIndex = -1; this.offsetLeft = 120; this.offsetWidth = 360;
-    this.clientWidth = 1000; this.scrolls = []; this.focuses = [];
+    this.dataset = {}; this.disabled = false; this.hidden = false; this.tabIndex = -1;
+    this.textWrites = 0;
+    const properties = new Map();
+    this.style = {
+      setProperty(name, value) { properties.set(name, String(value)); },
+      getPropertyValue(name) { return properties.get(name) || ""; },
+    };
   }
-  set textContent(value) { this._text = String(value); this.children = []; }
+  set textContent(value) { this._text = String(value); this.children = []; this.textWrites++; }
   get textContent() { return this._text || ""; }
   append(...children) {
-    for (const child of children) {
-      child.parentNode = this;
-      child.offsetLeft = this.offsetLeft + this.children.length * 400;
-      this.children.push(child);
-    }
+    for (const child of children) { child.parentNode = this; this.children.push(child); }
   }
-  replaceChildren(...children) {
-    this.children = []; this._text = ""; this.append(...children);
-  }
+  replaceChildren(...children) { this.children = []; this._text = ""; this.append(...children); }
   replaceWith(replacement) {
     const index = this.parentNode.children.indexOf(this);
     this.parentNode.children[index] = replacement; replacement.parentNode = this.parentNode;
@@ -42,27 +40,13 @@ class Element {
   removeEventListener(name, callback) {
     this.listeners.set(name, (this.listeners.get(name) || []).filter(listener => listener !== callback));
   }
-  contains(element) {
-    return this === element || this.children.some(child => child.contains(element));
-  }
-  closest(selector) {
-    assert.equal(selector, ".training-carousel");
-    for (let element = this; element; element = element.parentNode) {
-      if ((element.className || "").split(/\s+/).includes("training-carousel")) return element;
-    }
-    return null;
-  }
-  focus(options = {}) {
-    this.ownerDocument.activeElement = this; this.focuses.push({...options});
-  }
-  scrollTo(options) { this.scrolls.push({...options}); }
+  contains(element) { return this === element || this.children.some(child => child.contains(element)); }
+  focus() { this.ownerDocument.activeElement = this; }
   emit(name, values = {}) {
-    const event = {target: this, currentTarget: this, detail: 1,
-      altKey: false, ctrlKey: false, metaKey: false, defaultPrevented: false,
-      preventDefault() { this.defaultPrevented = true; }, ...values};
+    if (name === "click" && this.disabled) return;
+    const event = {target: this, currentTarget: this, ...values};
     for (const callback of this.listeners.get(name) || []) callback(event);
     this[`on${name}`]?.(event);
-    return event;
   }
 }
 
@@ -70,65 +54,32 @@ function photo(id, overrides = {}) {
   return {id, image: `assets/gallery/${id}.jpg`, split: "train", reviewStatus: "approved",
     condition: `Condition ${id}`, description: `Photograph ${id}`, ...overrides};
 }
+const photos = (count = 36) => Array.from({length: count}, (_, index) => photo(`photo-${index + 1}`));
 
-function gallery(records = [photo("first"), photo("second"), photo("third")], options = {}) {
-  const elements = new Map(), globalListeners = [], timers = new Map(), timerCalls = [];
-  const documentListeners = new Map(), mediaListeners = [], observers = [];
-  let now = 0, nextTimer = 0;
-  const document = {
-    getElementById(id) { assert.ok(elements.has(id), `Missing gallery element: ${id}`); return elements.get(id); },
-    createElement(tag) { return new Element(tag, document); },
-    addEventListener(name, callback) {
-      globalListeners.push({target: "document", name, callback});
-      if (!documentListeners.has(name)) documentListeners.set(name, []);
-      documentListeners.get(name).push(callback);
-    },
-    removeEventListener(name, callback) {
-      documentListeners.set(name, (documentListeners.get(name) || []).filter(listener => listener !== callback));
-      const index = globalListeners.findIndex(listener => listener.target === "document"
-        && listener.name === name && listener.callback === callback);
-      if (index >= 0) globalListeners.splice(index, 1);
-    },
-    emit(name) {
-      for (const callback of documentListeners.get(name) || []) callback({target: document});
-    },
-    hidden: Boolean(options.hidden),
-    activeElement: null,
+function gallery(records = photos(), options = {}) {
+  const elements = new Map(), observers = [];
+  const document = new Element("document");
+  document.ownerDocument = document;
+  document.hidden = Boolean(options.hidden);
+  document.activeElement = null;
+  document.getElementById = id => {
+    assert.ok(elements.has(id), `Unexpected gallery element: ${id}`);
+    return elements.get(id);
   };
-  for (const [id, tag] of [
-    ["training-gallery", "div"], ["gallery-previous", "button"], ["gallery-next", "button"],
-    ["gallery-playback", "button"],
-    ["gallery-caption", "div"], ["gallery-status", "span"], ["gallery-condition", "h4"],
-    ["gallery-description", "p"], ["gallery-preset-link", "a"],
-  ]) elements.set(id, new Element(tag, document));
-  const get = id => document.getElementById(id), container = get("training-gallery");
-  const carousel = options.noCarousel ? container : new Element("section", document);
-  if (!options.noCarousel) {
-    carousel.className = "training-carousel";
-    carousel.append(...elements.values());
+  document.createElement = tag => new Element(tag, document);
+  for (const [id, tag] of [["gallery-track", "div"], ["gallery-playback", "button"], ["gallery-status", "p"]]) {
+    elements.set(id, new Element(tag, document));
   }
-  get("gallery-status").setAttribute("aria-live", "polite");
-  const timer = (callback, delay) => {
-    assert.equal(typeof callback, "function");
-    assert.ok(delay > 0, "Autoplay must schedule a positive delay");
-    const id = ++nextTimer;
-    timers.set(id, {callback, at: now + delay}); timerCalls.push({id, delay});
-    return id;
-  };
-  const media = {
-    matches: Boolean(options.reducedMotion),
-    addEventListener(name, callback) { assert.equal(name, "change"); mediaListeners.push(callback); },
-    removeEventListener(name, callback) {
-      assert.equal(name, "change");
-      const index = mediaListeners.indexOf(callback);
-      if (index >= 0) mediaListeners.splice(index, 1);
-    },
-  };
+  const get = id => document.getElementById(id), container = get("gallery-track");
+  const playbackIcons = [document.createElement("svg"), document.createElement("svg")];
+  get("gallery-playback").append(...playbackIcons);
+  const media = new Element("media-query");
+  media.matches = Boolean(options.reducedMotion);
   const window = {
-    matchMedia: () => media,
-    addEventListener(name, callback) { globalListeners.push({target: "window", name, callback}); },
-    setTimeout: timer,
-    clearTimeout(id) { timers.delete(id); },
+    matchMedia(query) { assert.equal(query, "(prefers-reduced-motion: reduce)"); return media; },
+    setTimeout() { assert.fail("The photo wall must not schedule slide timers"); },
+    setInterval() { assert.fail("The photo wall must not schedule slide timers"); },
+    requestAnimationFrame() { assert.fail("The shared grid motion belongs in CSS"); },
     IntersectionObserver: class {
       constructor(callback, observerOptions) {
         this.callback = callback; this.options = observerOptions; this.targets = [];
@@ -136,377 +87,285 @@ function gallery(records = [photo("first"), photo("second"), photo("third")], op
       }
       observe(target) { this.targets.push(target); }
       disconnect() { this.disconnected = true; this.targets = []; }
-      emit(visible, ratio = visible ? 1 : 0) {
-        if (this.disconnected) return;
-        this.callback(this.targets.map(target => ({target, isIntersecting: visible, intersectionRatio: ratio})));
+      emit(visible) {
+        if (!this.disconnected) {
+          this.callback(this.targets.map(target => ({target, isIntersecting: visible})));
+        }
       }
     },
   };
   if (options.noMatchMedia) delete window.matchMedia;
-  if (options.noMediaEvents) delete media.addEventListener;
+  if (options.noMediaEvents) media.addEventListener = undefined;
   if (options.noIntersectionObserver) delete window.IntersectionObserver;
   vm.runInNewContext(source, {window, document}, {filename: "gallery.js"});
-  const api = window.DuckGallery.mount(container, records, {siteUrl: file => new URL(file, base).href});
-  if (!options.offscreen) observers.at(-1)?.emit(true);
-  return {get, container, carousel, api, document, timers, timerCalls, globalListeners, observers,
-    remount(nextRecords) {
-      this.api = window.DuckGallery.mount(container, nextRecords, {siteUrl: file => new URL(file, base).href});
-      if (!options.offscreen && !observers.at(-1)?.disconnected) observers.at(-1)?.emit(true);
-      return this.api;
-    },
-    advance(milliseconds) {
-      const end = now + milliseconds;
-      for (let count = 0; ; count++) {
-        assert.ok(count < 100, "Unexpected repeated timer scheduling");
-        const next = [...timers.entries()].sort((a, b) => a[1].at - b[1].at)[0];
-        if (!next || next[1].at > end) break;
-        now = next[1].at; timers.delete(next[0]); next[1].callback();
-      }
-      now = end;
-    },
+  const mount = nextRecords => {
+    window.DuckGallery.mount(container, nextRecords, {siteUrl: file => new URL(file, base).href});
+    if (!options.offscreen) observers.at(-1)?.emit(true);
+  };
+  mount(records);
+  return {get, container, document, media, observers, playbackIcons, remount: mount,
     setHidden(hidden) { document.hidden = hidden; document.emit("visibilitychange"); },
-    setReducedMotion(matches) {
-      media.matches = matches;
-      for (const callback of mediaListeners) callback({matches});
-    },
+    setReducedMotion(matches) { media.matches = matches; media.emit("change", {matches}); },
   };
 }
 
-function selected(app, index) {
-  assert.equal(app.api.activeIndex, index);
-  const buttons = app.container.children;
-  assert.equal(buttons.filter(button => button.getAttribute("aria-pressed") === "true").length, 1);
-  assert.equal(buttons.filter(button => button.tabIndex === 0).length, 1);
-  for (const [position, button] of buttons.entries()) {
-    assert.equal(button.getAttribute("aria-pressed"), String(position === index));
-    assert.equal(button.tabIndex, position === index ? 0 : -1);
-  }
-}
+const track = app => app.container.children[0];
+const grids = app => track(app).children;
+const images = grid => grid.children.map(tile => tile.children[0]);
+const playing = app => app.container.dataset.playing === "true";
+const listenerCount = element => [...element.listeners.values()].reduce((sum, values) => sum + values.length, 0);
 
-test("mount selects one accessible photograph and resolves images under the Pages project", () => {
-  const app = gallery(); selected(app, 0);
-  assert.equal(app.container.children.length, 3);
-  for (const [index, button] of app.container.children.entries()) {
-    assert.equal(button.tagName, "BUTTON"); assert.equal(button.type, "button");
-    assert.equal(button.className, "gallery-slide");
-    assert.match(button.getAttribute("aria-label"), new RegExp(`photograph ${index + 1} of 3`));
-    assert.equal(button.children[0].alt, "");
-    assert.equal(button.children[0].src, `${base}assets/gallery/${["first", "second", "third"][index]}.jpg`);
-  }
-  assert.equal(app.get("gallery-caption").hidden, false);
-  assert.equal(app.get("gallery-condition").textContent, "Condition first");
-  assert.equal(app.get("gallery-description").textContent, "Photograph first");
-  assert.equal(app.get("gallery-status").textContent, "01 / 03 · Condition first");
-  assert.equal(app.get("gallery-previous").disabled, false);
-  assert.equal(app.get("gallery-next").disabled, false);
-  assert.equal(app.container.scrolls.at(-1).behavior, "auto");
-});
-
-test("selecting a slide updates its caption and encoded detector preset without stealing focus", () => {
-  const id = "duck 3/?", app = gallery([photo("first"), photo("second"), photo("third", {id})]);
-  const previous = app.get("gallery-previous"); previous.focus();
-  app.container.children[2].emit("click"); selected(app, 2);
-  assert.equal(app.get("gallery-condition").textContent, "Condition third");
-  assert.equal(app.get("gallery-description").textContent, "Photograph third");
-  assert.equal(app.get("gallery-status").textContent, "03 / 03 · Condition third");
-  const preset = new URL(app.get("gallery-preset-link").href, base);
-  assert.equal(preset.pathname, "/hide-the-duck/detector.html");
-  assert.equal(preset.searchParams.get("preset"), id);
-  assert.equal(preset.hash, "");
-  assert.equal(app.document.activeElement, previous);
-  assert.equal(app.container.dataset.instant, "false");
-  const scroll = app.container.scrolls.at(-1), slide = app.container.children[2];
-  assert.equal(scroll.behavior, "smooth");
-  assert.equal(scroll.left, slide.offsetLeft - app.container.offsetLeft - (app.container.clientWidth - slide.offsetWidth) / 2);
-});
-
-test("previous and next wrap at either end while maintaining one selected slide", () => {
+test("the gallery exposes one image grid and hides its identical seamless-loop copy", () => {
   const app = gallery();
-  app.get("gallery-previous").emit("click", {detail: 0}); selected(app, 2);
-  assert.equal(app.container.scrolls.at(-1).behavior, "auto");
-  app.get("gallery-next").emit("click", {detail: 0}); selected(app, 0);
-  app.get("gallery-next").emit("click"); selected(app, 1);
-  app.get("gallery-previous").emit("click"); selected(app, 0);
-  app.api.select(5, {instant: true}); selected(app, 2);
-  app.api.select(-1, {instant: true}); selected(app, 2);
-});
-
-test("scoped arrow, Home and End keys move selection and focus to the selected slide", () => {
-  const app = gallery();
-  for (const [key, index] of [["ArrowLeft", 2], ["ArrowRight", 0], ["End", 2], ["Home", 0], ["ArrowRight", 1]]) {
-    const event = app.container.emit("keydown", {key}); selected(app, index);
-    assert.equal(event.defaultPrevented, true);
-    assert.equal(app.document.activeElement, app.container.children[index]);
-    assert.deepEqual(app.document.activeElement.focuses.at(-1), {preventScroll: true});
-    assert.equal(app.container.scrolls.at(-1).behavior, "auto");
+  assert.equal(track(app).className, "gallery-moving-grid");
+  assert.equal(track(app).style.getPropertyValue("--gallery-duration"), "96s");
+  assert.equal(grids(app).length, 2);
+  const [main, duplicate] = grids(app);
+  assert.equal(main.className, "gallery-photo-grid");
+  assert.equal(main.getAttribute("aria-hidden"), null);
+  assert.equal(duplicate.getAttribute("aria-hidden"), "true");
+  assert.equal(duplicate.getAttribute("inert"), "");
+  assert.deepEqual(images(duplicate).map(image => image.src), images(main).map(image => image.src));
+  assert.equal(main.children.length, 36);
+  for (const [index, tile] of main.children.entries()) {
+    assert.equal(tile.tagName, "DIV");
+    assert.equal(tile.className, "gallery-photo");
+    assert.equal(tile.children.length, 1, "Photographs must have no caption or description element");
+    assert.equal(tile.children[0].tagName, "IMG");
+    assert.equal(tile.children[0].alt, `Photograph photo-${index + 1}`);
+    assert.equal(tile.children[0].src, `${base}assets/gallery/photo-${index + 1}.jpg`);
+    assert.equal(tile.tabIndex, -1, "Each photograph must not add a keyboard stop");
   }
-  assert.equal(app.globalListeners.some(listener => listener.name === "keydown"), false,
-    "Navigation must be scoped to the carousel");
+  assert.ok(images(duplicate).every(image => image.alt === ""));
+  assert.equal(app.container.tabIndex, 0, "The viewport needs one keyboard stop to pause the wall");
+  assert.equal(app.container.dataset.static, "false");
+  assert.equal(playing(app), true);
 });
 
-test("unrelated and modified keys preserve selection and browser key behaviour", () => {
-  const app = gallery(); app.api.select(1, {instant: true, focus: true});
-  const scrollCount = app.container.scrolls.length, focused = app.document.activeElement;
-  for (const values of [{key: "Tab"}, {key: "Escape"}, {key: "Enter"}, {key: "ArrowUp"},
-    {key: "ArrowRight", ctrlKey: true}, {key: "ArrowLeft", altKey: true}, {key: "End", metaKey: true}]) {
-    assert.equal(app.container.emit("keydown", values).defaultPrevented, false); selected(app, 1);
-    assert.equal(app.document.activeElement, focused);
-    assert.equal(app.container.scrolls.length, scrollCount);
-  }
-});
-
-test("only approved training JPEG paths from the gallery directory are mounted", () => {
+test("only unique approved training JPEG paths from the gallery directory are displayed", () => {
   const rejected = [
     {split: "val"}, {split: "test"}, {reviewStatus: "pending"}, {reviewStatus: "rejected"},
     {image: ""}, {image: "https://example.com/photo.jpg"}, {image: "/assets/gallery/photo.jpg"},
     {image: "assets/gallery/../private.jpg"}, {image: "assets/gallery/%2e%2e/private.jpg"},
     {image: "assets\\gallery\\photo.jpg"}, {image: "assets/gallery/photo.jpg?private=1"},
     {image: "assets/gallery/photo.svg"}, {image: "assets/gallery/photo.jpg/extra"},
+    {image: "assets/gallery/photo.jpg#fragment"},
   ].map((changes, index) => photo(`rejected-${index}`, changes));
-  const app = gallery([photo("approved-first"), ...rejected, photo("approved-second")]);
-  assert.equal(app.container.children.length, 2); selected(app, 0);
-  app.get("gallery-next").emit("click"); selected(app, 1);
-  assert.equal(app.get("gallery-condition").textContent, "Condition approved-second");
-  assert.equal(app.get("gallery-status").textContent, "02 / 02 · Condition approved-second");
-  assert.equal(app.container.children[1].children[0].src, `${base}assets/gallery/approved-second.jpg`);
+  const app = gallery([null, ...rejected, photo("first"), photo("first"), photo("second")]);
+  assert.deepEqual(images(grids(app)[0]).map(image => image.src), [
+    `${base}assets/gallery/first.jpg`, `${base}assets/gallery/second.jpg`,
+  ]);
+  assert.equal(app.get("gallery-status").textContent, "2 photographs");
 });
 
-test("empty or entirely unapproved galleries have disabled controls and no visible caption", () => {
-  for (const records of [[], undefined, "invalid", [photo("pending", {reviewStatus: "pending"})]]) {
-    const app = gallery(records === undefined ? null : records);
+test("safe thumbnails are preferred and rejected thumbnails fall back to the approved image", () => {
+  const invalid = [undefined, "", "https://example.com/thumbnail.jpg", "assets/gallery/../private.jpg",
+    "assets/gallery/%2e%2e/private.jpg", "assets/gallery/thumb.jpg?private=1", "assets/gallery/thumb.svg",
+    "/assets/gallery/thumb.jpg", "assets\\gallery\\thumb.jpg"];
+  const records = [photo("thumb", {thumbnail: "assets/gallery/thumb-small.jpg"}),
+    ...invalid.map((thumbnail, index) => photo(`fallback-${index}`, {thumbnail}))];
+  const app = gallery(records), rendered = images(grids(app)[0]);
+  assert.equal(rendered[0].src, `${base}assets/gallery/thumb-small.jpg`);
+  assert.deepEqual(rendered.slice(1).map(image => image.src), records.slice(1).map(record => `${base}${record.image}`));
+});
+
+test("the first visible frame prepares every thumbnail before distant tiles drift into view", () => {
+  const app = gallery(undefined, {offscreen: true});
+  const [main, duplicate] = grids(app).map(images);
+  assert.ok(main.slice(0, 24).every(image => image.loading === "eager"));
+  assert.ok(main.slice(24).every(image => image.loading === "lazy"));
+  assert.ok(duplicate.every(image => image.loading === "lazy"));
+  app.observers[0].emit(true);
+  assert.ok([...main, ...duplicate].every(image => image.loading === "eager"));
+  app.observers[0].emit(false);
+  assert.ok([...main, ...duplicate].every(image => image.loading === "eager"));
+  const unsupported = gallery(undefined, {noIntersectionObserver: true});
+  assert.ok(grids(unsupported).flatMap(images).every(image => image.loading === "eager"));
+});
+
+test("image descriptions remain accessible with useful fallbacks and missing-image feedback", () => {
+  const app = gallery([photo("described"), photo("condition", {description: ""}),
+    photo("fallback", {description: "", condition: ""})]);
+  const grid = grids(app)[0], rendered = images(grid);
+  assert.deepEqual(rendered.map(image => image.alt), [
+    "Photograph described", "Condition condition", "Reviewed training photograph",
+  ]);
+  rendered[0].emit("error");
+  assert.equal(grid.children[0].children[0].tagName, "SPAN");
+  assert.equal(grid.children[0].children[0].textContent, "Photograph unavailable");
+});
+
+test("empty and invalid records show an empty state with no playable or focusable gallery", () => {
+  for (const records of [[], null, "invalid", [photo("pending", {reviewStatus: "pending"})]]) {
+    const app = gallery(records);
     assert.equal(app.container.children.length, 0);
-    assert.equal(app.get("gallery-previous").disabled, true);
-    assert.equal(app.get("gallery-next").disabled, true);
-    assert.equal(app.get("gallery-playback").disabled, true);
-    assert.equal(app.timers.size, 0);
-    assert.equal(app.get("gallery-caption").hidden, true);
-    assert.equal(app.get("gallery-status").textContent, "No photographs available");
     assert.match(app.container.textContent, /photographs are unavailable/);
-    assert.doesNotThrow(() => app.api.select(0));
-    assert.equal(app.container.scrolls.length, 0);
+    assert.equal(app.get("gallery-status").textContent, "No photographs available");
+    assert.equal(app.get("gallery-playback").disabled, true);
+    assert.equal(app.get("gallery-playback").hidden, true);
+    assert.equal(app.container.tabIndex, -1);
+    assert.equal(playing(app), false);
   }
 });
 
-test("a single photograph remains selected and disables both direction controls", () => {
-  const app = gallery([photo("only")]); selected(app, 0);
-  assert.equal(app.get("gallery-previous").disabled, true);
-  assert.equal(app.get("gallery-next").disabled, true);
-  assert.equal(app.get("gallery-playback").disabled, true);
-  assert.equal(app.timers.size, 0);
-  app.container.emit("keydown", {key: "ArrowRight"}); selected(app, 0);
-  assert.equal(app.document.activeElement, app.container.children[0]);
+test("small collections remain a single static grid without duplicated photos or playback", () => {
+  for (const count of [1, 3, 24]) {
+    const app = gallery(photos(count));
+    assert.equal(grids(app).length, 1);
+    assert.equal(images(grids(app)[0]).length, count);
+    assert.equal(app.container.dataset.static, "true");
+    assert.equal(playing(app), false);
+    assert.equal(app.get("gallery-playback").disabled, true);
+    assert.equal(app.get("gallery-playback").hidden, true);
+  }
 });
 
-test("reduced motion makes slide changes immediate without requiring matchMedia support", () => {
-  const app = gallery(undefined, {reducedMotion: true});
-  app.get("gallery-next").emit("click"); selected(app, 1);
-  assert.equal(app.container.dataset.instant, "true");
-  assert.equal(app.container.scrolls.at(-1).behavior, "auto");
-  const unsupported = gallery(undefined, {noMatchMedia: true});
-  assert.doesNotThrow(() => unsupported.get("gallery-next").emit("click"));
-  selected(unsupported, 1);
-});
-
-test("autoplay advances every five seconds without moving focus and wraps immediately", () => {
-  const app = gallery(); selected(app, 0);
-  const outside = new Element("button", app.document); outside.focus();
-  assert.equal(app.timers.size, 1);
-  assert.equal(app.timerCalls[0].delay, 5000);
-  assert.equal(app.container.scrolls.length, 1);
-  app.advance(4999); selected(app, 0);
-  app.advance(1); selected(app, 1);
-  assert.equal(app.container.scrolls.at(-1).behavior, "smooth");
-  app.advance(5000); selected(app, 2);
-  app.advance(5000); selected(app, 0);
-  assert.equal(app.container.scrolls.at(-1).behavior, "auto");
-  assert.equal(app.container.dataset.instant, "true");
-  assert.equal(app.document.activeElement, outside);
-  assert.equal(app.container.children.some(button => button.focuses.length), false);
-  assert.equal(app.timers.size, 1, "Only one advance may be pending");
-});
-
-test("manual selection restarts the full five-second delay", () => {
-  const app = gallery(); app.advance(4000);
-  app.get("gallery-next").emit("click"); selected(app, 1);
-  app.advance(4999); selected(app, 1);
-  app.advance(1); selected(app, 2);
-  app.advance(4000); app.container.children[0].emit("click"); selected(app, 0);
-  app.advance(4999); selected(app, 0);
-  app.advance(1); selected(app, 1);
-  app.advance(4000); app.api.select(2); selected(app, 2);
-  app.advance(4999); selected(app, 2);
-  app.advance(1); selected(app, 0);
-  assert.equal(app.timers.size, 1);
-});
-
-test("Pause and Play controls update their labels, timers and live announcements", () => {
+test("the icon-only Pause and Play control preserves its SVGs, focus and gallery count", () => {
   const app = gallery(), playback = app.get("gallery-playback"), status = app.get("gallery-status");
+  const countWrites = status.textWrites;
+  playback.focus();
   assert.equal(playback.disabled, false);
-  assert.equal(playback.textContent, "Pause");
+  assert.equal(playback.hidden, false);
+  assert.equal(playback.dataset.state, "playing");
   assert.equal(playback.getAttribute("aria-label"), "Pause gallery");
-  assert.equal(status.getAttribute("aria-live"), "off");
-  app.advance(4000); playback.emit("click");
-  assert.equal(playback.textContent, "Play");
-  assert.equal(playback.getAttribute("aria-label"), "Play gallery");
-  assert.equal(status.getAttribute("aria-live"), "polite");
-  assert.equal(app.timers.size, 0);
-  app.advance(10000); selected(app, 0);
+  assert.equal(playback.getAttribute("title"), "Pause gallery");
+  assert.deepEqual(playback.children, app.playbackIcons);
   playback.emit("click");
-  assert.equal(playback.textContent, "Pause");
-  assert.equal(status.getAttribute("aria-live"), "off");
-  app.advance(4999); selected(app, 0);
-  app.advance(1); selected(app, 1);
+  assert.equal(playing(app), false);
+  assert.equal(playback.dataset.state, "paused");
+  assert.equal(playback.getAttribute("aria-label"), "Play gallery");
+  assert.equal(playback.getAttribute("title"), "Play gallery");
+  playback.emit("click");
+  assert.equal(playing(app), true);
+  assert.equal(playback.dataset.state, "playing");
+  assert.equal(playback.getAttribute("aria-label"), "Pause gallery");
+  assert.equal(playback.getAttribute("title"), "Pause gallery");
+  assert.deepEqual(playback.children, app.playbackIcons);
+  assert.equal(playback.textWrites, 0, "Playback updates must preserve the icon-only button contents");
+  assert.equal(app.document.activeElement, playback);
+  assert.equal(status.textContent, "36 photographs");
+  assert.equal(status.textWrites, countWrites, "Playback changes must not rewrite or announce the image count");
 });
 
-test("hover and keyboard focus independently pause playback until both leave", () => {
-  const app = gallery(), carousel = app.carousel, status = app.get("gallery-status");
-  app.advance(4000); carousel.emit("pointerenter");
-  assert.equal(app.timers.size, 0);
-  assert.equal(status.getAttribute("aria-live"), "polite");
-  carousel.emit("focusin", {target: app.container.children[0]});
-  carousel.emit("pointerleave");
-  app.advance(10000); selected(app, 0);
-  carousel.emit("focusout", {relatedTarget: app.get("gallery-next")});
-  assert.equal(app.timers.size, 0, "Moving focus within the carousel must keep playback paused");
-  carousel.emit("focusout", {relatedTarget: new Element("button", app.document)});
-  assert.equal(status.getAttribute("aria-live"), "off");
-  app.advance(4999); selected(app, 0);
-  app.advance(1); selected(app, 1);
+test("pointer hover leaves the gallery moving and cannot override a manual pause", () => {
+  const app = gallery(), viewport = app.container, playback = app.get("gallery-playback");
+  for (const pointerType of ["mouse", "pen", "touch"]) {
+    viewport.emit("pointerenter", {pointerType});
+    assert.equal(playing(app), true, `${pointerType} hover must not pause the gallery`);
+    playback.emit("click");
+    viewport.emit("pointerleave", {pointerType});
+    viewport.emit("pointerenter", {pointerType});
+    assert.equal(playing(app), false, "Pointer movement must preserve an explicit Pause");
+    playback.emit("click");
+    assert.equal(playing(app), true, "Play must resume while the pointer remains over the gallery");
+    viewport.emit("pointerleave", {pointerType});
+    assert.equal(playing(app), true);
+  }
 });
 
-test("manual pause survives interaction and visibility changes, and explicit Play resumes", () => {
+test("viewport focus still pauses playback until focus leaves the gallery", () => {
+  const app = gallery(), viewport = app.container;
+  viewport.emit("focusin");
+  assert.equal(playing(app), false);
+  viewport.emit("focusout", {relatedTarget: grids(app)[0].children[0]});
+  assert.equal(playing(app), false, "Focus moving within the viewport must keep playback paused");
+  viewport.emit("focusout", {relatedTarget: app.get("gallery-playback")});
+  assert.equal(playing(app), true);
+});
+
+test("manual pause survives interaction, page visibility and off-screen changes", () => {
   const app = gallery(), playback = app.get("gallery-playback"), observer = app.observers[0];
   playback.emit("click");
-  app.carousel.emit("pointerenter"); app.carousel.emit("pointerleave");
-  app.carousel.emit("focusin"); app.carousel.emit("focusout", {relatedTarget: null});
-  app.carousel.emit("pointerdown"); app.carousel.emit("pointerup");
+  app.container.emit("pointerenter"); app.container.emit("pointerleave");
+  app.container.emit("focusin"); app.container.emit("focusout", {relatedTarget: null});
   app.setHidden(true); app.setHidden(false); observer.emit(false); observer.emit(true);
-  assert.equal(app.timers.size, 0);
-  app.advance(10000); selected(app, 0);
-  app.carousel.emit("pointerenter"); app.carousel.emit("focusin");
-  app.carousel.emit("pointerdown"); playback.emit("click");
-  assert.equal(app.timers.size, 1);
-  assert.equal(app.get("gallery-status").getAttribute("aria-live"), "off");
-  app.advance(5000); selected(app, 1);
-  app.setHidden(true); app.advance(10000); selected(app, 1);
-  app.setHidden(false); app.advance(5000); selected(app, 2);
+  assert.equal(playing(app), false);
+  assert.equal(playback.dataset.state, "paused");
+  playback.emit("click");
+  assert.equal(playing(app), true);
 });
 
-test("pointer presses pause playback and release or cancellation respects other blockers", () => {
-  const app = gallery(), carousel = app.carousel;
-  carousel.emit("pointerdown"); app.advance(10000); selected(app, 0);
-  assert.equal(app.timers.size, 0);
-  carousel.emit("pointerup"); app.advance(5000); selected(app, 1);
-  carousel.emit("pointerdown"); app.advance(10000); selected(app, 1);
-  carousel.emit("pointercancel"); app.advance(5000); selected(app, 2);
-  carousel.emit("pointerenter"); carousel.emit("pointerdown");
-  carousel.emit("pointercancel"); app.advance(10000); selected(app, 2);
-  carousel.emit("pointerleave"); app.advance(5000); selected(app, 0);
-  carousel.emit("pointerenter"); carousel.emit("pointerdown"); carousel.emit("pointerup");
-  app.advance(10000); selected(app, 0);
-  carousel.emit("pointerleave"); app.advance(5000); selected(app, 1);
-});
-
-test("hidden documents pause playback and resume with a full delay when visible", () => {
-  const app = gallery(); app.advance(4000); app.setHidden(true);
-  assert.equal(app.timers.size, 0);
-  assert.equal(app.get("gallery-status").getAttribute("aria-live"), "polite");
-  app.advance(10000); selected(app, 0);
-  app.setHidden(false); app.advance(4999); selected(app, 0);
-  app.advance(1); selected(app, 1);
-  const hidden = gallery(undefined, {hidden: true});
-  assert.equal(hidden.timers.size, 0);
-  hidden.advance(10000); selected(hidden, 0);
-  hidden.setHidden(false); hidden.advance(5000); selected(hidden, 1);
-});
-
-test("the visibility observer pauses off-screen playback and shares other pause blockers", () => {
-  const app = gallery(); assert.equal(app.observers.length, 1);
-  const observer = app.observers[0];
-  assert.equal(observer.options.threshold, 0.2);
-  assert.deepEqual(observer.targets, [app.carousel]);
-  app.advance(4000); observer.emit(true, 0.19);
-  assert.equal(app.timers.size, 0);
-  app.advance(10000); selected(app, 0);
+test("hidden documents and off-screen viewports pause independently and preserve image order", () => {
+  const app = gallery(), observer = app.observers[0], originalTrack = track(app);
+  assert.deepEqual(observer.targets, [app.container]);
+  observer.emit(false);
+  assert.equal(playing(app), false);
   app.setHidden(true); observer.emit(true);
-  app.advance(10000); selected(app, 0);
-  app.setHidden(false); app.advance(4999); selected(app, 0);
-  app.advance(1); selected(app, 1);
-  app.carousel.emit("pointerenter"); observer.emit(false); app.carousel.emit("pointerleave");
-  app.advance(10000); selected(app, 1);
-  observer.emit(true); app.advance(5000); selected(app, 2);
-  observer.emit(false, 1); app.advance(10000); selected(app, 2);
-  observer.emit(true, 0.2); app.advance(5000); selected(app, 0);
+  assert.equal(playing(app), false);
+  app.setHidden(false);
+  assert.equal(playing(app), true);
+  assert.equal(track(app), originalTrack, "Pausing must preserve the existing grid and animation position");
+  const hidden = gallery(undefined, {hidden: true});
+  assert.equal(playing(hidden), false);
+  hidden.setHidden(false);
+  assert.equal(playing(hidden), true);
+  const offscreen = gallery(undefined, {offscreen: true});
+  assert.equal(playing(offscreen), false);
+  offscreen.observers[0].emit(true);
+  assert.equal(playing(offscreen), true);
 });
 
-test("an initially off-screen carousel waits for the observer before starting playback", () => {
-  const app = gallery(undefined, {offscreen: true});
-  assert.equal(app.timers.size, 0);
-  app.advance(10000); selected(app, 0);
-  app.observers[0].emit(true); app.advance(5000); selected(app, 1);
-});
-
-test("reduced motion starts paused but explicit Play advances immediately", () => {
+test("reduced motion exposes a static grid and disables playback", () => {
   const app = gallery(undefined, {reducedMotion: true}), playback = app.get("gallery-playback");
-  assert.equal(app.timers.size, 0);
-  assert.equal(playback.textContent, "Play");
-  assert.equal(app.get("gallery-status").getAttribute("aria-live"), "polite");
-  app.advance(10000); selected(app, 0);
-  playback.emit("click"); app.advance(5000); selected(app, 1);
-  assert.equal(app.container.scrolls.at(-1).behavior, "auto");
-  assert.equal(app.container.dataset.instant, "true");
-  app.advance(5000); selected(app, 2);
-  assert.equal(app.container.scrolls.at(-1).behavior, "auto");
+  assert.equal(app.container.dataset.static, "true");
+  assert.equal(playing(app), false);
+  assert.equal(playback.disabled, true);
+  assert.equal(playback.hidden, true);
+  assert.equal(images(grids(app)[0]).length, 36, "The static grid must retain every photograph");
+  playback.emit("click");
+  assert.equal(playing(app), false);
+  app.setReducedMotion(false);
+  assert.equal(app.container.dataset.static, "false");
+  assert.equal(playing(app), false, "Removing a motion preference must not restart movement automatically");
+  assert.equal(playback.disabled, false);
+  playback.emit("click");
+  assert.equal(playing(app), true);
 });
 
-test("enabling reduced motion pauses default autoplay until the user chooses Play", () => {
-  const app = gallery(); app.advance(4000); app.setReducedMotion(true);
-  assert.equal(app.timers.size, 0);
-  assert.equal(app.get("gallery-playback").textContent, "Play");
-  app.advance(10000); selected(app, 0);
-  app.get("gallery-playback").emit("click"); app.advance(5000); selected(app, 1);
-  assert.equal(app.container.scrolls.at(-1).behavior, "auto");
+test("changing to reduced motion immediately stops playback until another Play action", () => {
+  const app = gallery();
+  app.setReducedMotion(true);
+  assert.equal(app.container.dataset.static, "true");
+  assert.equal(playing(app), false);
+  app.setReducedMotion(false);
+  assert.equal(playing(app), false);
+  app.get("gallery-playback").emit("click");
+  assert.equal(playing(app), true);
 });
 
-test("optional observer and motion-listener APIs are not required for playback", () => {
+test("optional browser visibility and motion APIs are not required", () => {
   for (const options of [{noIntersectionObserver: true}, {noMatchMedia: true}, {noMediaEvents: true}]) {
     const app = gallery(undefined, options);
-    app.advance(5000); selected(app, 1);
+    assert.equal(playing(app), true);
     app.get("gallery-playback").emit("click");
-    assert.equal(app.timers.size, 0);
+    assert.equal(playing(app), false);
   }
 });
 
-test("a standalone gallery uses its container for playback interaction and visibility", () => {
-  const app = gallery(undefined, {noCarousel: true});
-  assert.equal(app.observers[0].targets[0], app.container);
-  app.container.emit("pointerenter"); app.advance(10000); selected(app, 0);
-  app.container.emit("pointerleave"); app.advance(5000); selected(app, 1);
-});
-
-test("remounting clears the previous timer, observer and listeners", () => {
-  const app = gallery(), firstObserver = app.observers[0];
-  app.advance(4000);
-  const originalTimer = [...app.timers.keys()][0];
-  app.remount([photo("replacement-first"), photo("replacement-second")]);
-  selected(app, 0);
-  assert.equal(firstObserver.disconnected, true);
-  assert.equal(app.timers.has(originalTimer), false);
-  assert.equal(app.timers.size, 1);
-  assert.equal(app.globalListeners.filter(listener => listener.name === "visibilitychange").length, 1);
-  assert.equal(app.carousel.listeners.get("pointerenter").length, 1);
-  app.advance(1000); selected(app, 0);
-  app.advance(4000); selected(app, 1);
-  firstObserver.emit(false); assert.equal(app.timers.size, 1);
-  app.remount([]);
-  assert.equal(app.timers.size, 0);
+test("remounting removes the previous observer and listeners and installs one working set", () => {
+  const app = gallery(), oldObserver = app.observers[0];
+  const oldTrack = track(app);
+  app.remount(photos(39));
+  assert.equal(oldObserver.disconnected, true);
+  assert.notEqual(track(app), oldTrack);
+  assert.equal(app.document.listeners.get("visibilitychange").length, 1);
+  assert.equal(app.container.listeners.get("focusin").length, 1);
+  assert.equal(app.container.listeners.get("focusout").length, 1);
+  assert.equal(app.container.listeners.has("pointerenter"), false);
+  assert.equal(app.container.listeners.has("pointerleave"), false);
+  assert.equal(app.media.listeners.get("change").length, 1);
+  assert.equal(app.get("gallery-status").textContent, "39 photographs");
+  oldObserver.emit(false);
+  assert.equal(playing(app), true);
+  app.container.emit("focusin");
+  assert.equal(playing(app), false);
+  app.container.emit("focusout", {relatedTarget: null});
+  assert.equal(playing(app), true);
+  app.container._duckGalleryCleanup();
+  assert.equal(playing(app), false);
   assert.equal(app.observers[1].disconnected, true);
-  assert.equal(app.globalListeners.filter(listener => listener.name === "visibilitychange").length, 0);
-  assert.equal(app.carousel.listeners.get("pointerenter").length, 0);
-  assert.equal(app.get("gallery-playback").disabled, true);
-  assert.equal(app.container.emit("keydown", {key: "ArrowRight"}).defaultPrevented, false);
-  assert.equal(app.get("gallery-caption").hidden, true);
-  assert.equal(app.get("gallery-previous").disabled, true);
-  assert.equal(app.get("gallery-next").disabled, true);
-  app.advance(10000); assert.equal(app.container.children.length, 0);
+  assert.equal(listenerCount(app.container), 0);
+  assert.equal(listenerCount(app.document), 0);
+  assert.equal(listenerCount(app.media), 0);
+  assert.equal(app.get("gallery-playback").onclick, null);
 });

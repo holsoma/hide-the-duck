@@ -8,6 +8,7 @@
       "description": "A clear view of the duck on a grey shelf.",
       "image": "assets/gallery/clear-view.jpg",
       "split": "train",
+      "thumbnail": "assets/gallery/clear-view-thumb.jpg",
       "reviewStatus": "approved",
       "width": 900,
       "height": 1200,
@@ -27,6 +28,7 @@
       "description": "Leaves cover part of the duck.",
       "image": "assets/gallery/leaf-occlusion.jpg",
       "split": "train",
+      "thumbnail": "assets/gallery/leaf-occlusion-thumb.jpg",
       "reviewStatus": "approved",
       "width": 900,
       "height": 1200,
@@ -46,6 +48,7 @@
       "description": "Dark fabric covers part of the duck.",
       "image": "assets/gallery/fabric-occlusion.jpg",
       "split": "train",
+      "thumbnail": "assets/gallery/fabric-occlusion-thumb.jpg",
       "reviewStatus": "approved",
       "width": 900,
       "height": 1200,
@@ -65,6 +68,7 @@
       "description": "A partition hides most of the duck.",
       "image": "assets/gallery/partition-occlusion.jpg",
       "split": "train",
+      "thumbnail": "assets/gallery/partition-occlusion-thumb.jpg",
       "reviewStatus": "approved",
       "width": 900,
       "height": 1200,
@@ -84,6 +88,7 @@
       "description": "Dense leaves hide most of the duck.",
       "image": "assets/gallery/dense-leaves.jpg",
       "split": "train",
+      "thumbnail": "assets/gallery/dense-leaves-thumb.jpg",
       "reviewStatus": "approved",
       "width": 900,
       "height": 1200,
@@ -103,6 +108,7 @@
       "description": "The duck sits beside an arcade control and colourful graphics.",
       "image": "assets/gallery/arcade-clutter.jpg",
       "split": "train",
+      "thumbnail": "assets/gallery/arcade-clutter-thumb.jpg",
       "reviewStatus": "approved",
       "width": 900,
       "height": 1200,
@@ -122,6 +128,7 @@
       "description": "The duck occupies a small part of an arcade scene.",
       "image": "assets/gallery/small-target.jpg",
       "split": "train",
+      "thumbnail": "assets/gallery/small-target-thumb.jpg",
       "reviewStatus": "approved",
       "width": 900,
       "height": 1200,
@@ -141,6 +148,7 @@
       "description": "The duck is photographed from behind.",
       "image": "assets/gallery/rear-view.jpg",
       "split": "train",
+      "thumbnail": "assets/gallery/rear-view-thumb.jpg",
       "reviewStatus": "approved",
       "width": 900,
       "height": 1200,
@@ -160,6 +168,7 @@
       "description": "The duck sits on a red fire hydrant outdoors.",
       "image": "assets/gallery/outdoor-clear-view.jpg",
       "split": "train",
+      "thumbnail": "assets/gallery/outdoor-clear-view-thumb.jpg",
       "reviewStatus": "approved",
       "width": 900,
       "height": 1200,
@@ -172,6 +181,546 @@
         ]
       ],
       "label": "Unobscured / training photograph"
+    },
+    {
+      "id": "real-10",
+      "condition": "Unusual viewpoint",
+      "description": "The duck is seen from above on a stone floor.",
+      "image": "assets/gallery/stone-floor.jpg",
+      "split": "train",
+      "thumbnail": "assets/gallery/stone-floor-thumb.jpg",
+      "reviewStatus": "approved",
+      "width": 900,
+      "height": 1200,
+      "boxes": [
+        [
+          187.2,
+          630.65,
+          323.21,
+          778.57
+        ]
+      ],
+      "label": "Unusual viewpoint / training photograph"
+    },
+    {
+      "id": "real-11",
+      "condition": "Unobscured",
+      "description": "The duck sits on a round wooden shelf inside a dark display.",
+      "image": "assets/gallery/display-shelf.jpg",
+      "split": "train",
+      "thumbnail": "assets/gallery/display-shelf-thumb.jpg",
+      "reviewStatus": "approved",
+      "width": 900,
+      "height": 1200,
+      "boxes": [
+        [
+          675.6,
+          352.08,
+          882.74,
+          556.85
+        ]
+      ],
+      "label": "Unobscured / training photograph"
+    },
+    {
+      "id": "real-12",
+      "condition": "Unusual viewpoint",
+      "description": "The duck is seen from above beside a payment terminal.",
+      "image": "assets/gallery/payment-terminal.jpg",
+      "split": "train",
+      "thumbnail": "assets/gallery/payment-terminal-thumb.jpg",
+      "reviewStatus": "approved",
+      "width": 900,
+      "height": 1200,
+      "boxes": [
+        [
+          266.07,
+          388.39,
+          454.46,
+          593.15
+        ]
+      ],
+      "label": "Unusual viewpoint / training photograph"
+    },
+    {
+      "id": "real-13",
+      "condition": "Clutter and distractors",
+      "description": "The duck sits among hanging wooden tags.",
+      "image": "assets/gallery/hanging-tags.jpg",
+      "split": "train",
+      "thumbnail": "assets/gallery/hanging-tags-thumb.jpg",
+      "reviewStatus": "approved",
+      "width": 900,
+      "height": 1200,
+      "boxes": [
+        [
+          14.58,
+          523.51,
+          219.35,
+          720.83
+        ]
+      ],
+      "label": "Clutter and distractors / training photograph"
+    },
+    {
+      "id": "real-14",
+      "condition": "Unusual viewpoint",
+      "description": "The duck is seen from above on a yellow warning strip.",
+      "image": "assets/gallery/yellow-warning-strip.jpg",
+      "split": "train",
+      "thumbnail": "assets/gallery/yellow-warning-strip-thumb.jpg",
+      "reviewStatus": "approved",
+      "width": 900,
+      "height": 1200,
+      "boxes": [
+        [
+          555.95,
+          597.02,
+          745.83,
+          797.32
+        ]
+      ],
+      "label": "Unusual viewpoint / training photograph"
+    },
+    {
+      "id": "real-15",
+      "condition": "Unobscured",
+      "description": "The duck sits above a payment screen.",
+      "image": "assets/gallery/payment-screen.jpg",
+      "split": "train",
+      "thumbnail": "assets/gallery/payment-screen-thumb.jpg",
+      "reviewStatus": "approved",
+      "width": 900,
+      "height": 1200,
+      "boxes": [
+        [
+          230.06,
+          368.45,
+          682.14,
+          853.87
+        ]
+      ],
+      "label": "Unobscured / training photograph"
+    },
+    {
+      "id": "real-16",
+      "condition": "Partial occlusion",
+      "description": "The edge of a laptop screen hides part of the duck.",
+      "image": "assets/gallery/laptop-occlusion.jpg",
+      "split": "train",
+      "thumbnail": "assets/gallery/laptop-occlusion-thumb.jpg",
+      "reviewStatus": "approved",
+      "width": 900,
+      "height": 1200,
+      "boxes": [
+        [
+          340.77,
+          618.75,
+          433.63,
+          790.48
+        ]
+      ],
+      "label": "Partial occlusion / training photograph"
+    },
+    {
+      "id": "real-17",
+      "condition": "Small target",
+      "description": "A small duck sits inside a blue recessed shelf.",
+      "image": "assets/gallery/blue-recess.jpg",
+      "split": "train",
+      "thumbnail": "assets/gallery/blue-recess-thumb.jpg",
+      "reviewStatus": "approved",
+      "width": 900,
+      "height": 1200,
+      "boxes": [
+        [
+          300.6,
+          374.4,
+          393.15,
+          464.88
+        ]
+      ],
+      "label": "Small target / training photograph"
+    },
+    {
+      "id": "real-18",
+      "condition": "Clutter and distractors",
+      "description": "The duck sits in the handle opening of a yellow caution sign.",
+      "image": "assets/gallery/caution-sign.jpg",
+      "split": "train",
+      "thumbnail": "assets/gallery/caution-sign-thumb.jpg",
+      "reviewStatus": "approved",
+      "width": 900,
+      "height": 1200,
+      "boxes": [
+        [
+          508.33,
+          701.19,
+          691.67,
+          897.32
+        ]
+      ],
+      "label": "Clutter and distractors / training photograph"
+    },
+    {
+      "id": "real-19",
+      "condition": "Clutter and distractors",
+      "description": "The duck sits among brightly coloured cartoon toys.",
+      "image": "assets/gallery/cartoon-toys.jpg",
+      "split": "train",
+      "thumbnail": "assets/gallery/cartoon-toys-thumb.jpg",
+      "reviewStatus": "approved",
+      "width": 900,
+      "height": 1200,
+      "boxes": [
+        [
+          592.26,
+          593.45,
+          733.04,
+          724.4
+        ]
+      ],
+      "label": "Clutter and distractors / training photograph"
+    },
+    {
+      "id": "real-20",
+      "condition": "Partial occlusion",
+      "description": "Green leaves cover part of the duck in a garden bed.",
+      "image": "assets/gallery/garden-leaves.jpg",
+      "split": "train",
+      "thumbnail": "assets/gallery/garden-leaves-thumb.jpg",
+      "reviewStatus": "approved",
+      "width": 900,
+      "height": 1200,
+      "boxes": [
+        [
+          309.52,
+          491.96,
+          597.92,
+          791.07
+        ]
+      ],
+      "label": "Partial occlusion / training photograph"
+    },
+    {
+      "id": "real-21",
+      "condition": "Unusual viewpoint",
+      "description": "The duck is seen from above on a round yellow surface.",
+      "image": "assets/gallery/yellow-cylinder.jpg",
+      "split": "train",
+      "thumbnail": "assets/gallery/yellow-cylinder-thumb.jpg",
+      "reviewStatus": "approved",
+      "width": 900,
+      "height": 1200,
+      "boxes": [
+        [
+          551.19,
+          607.14,
+          723.51,
+          751.79
+        ]
+      ],
+      "label": "Unusual viewpoint / training photograph"
+    },
+    {
+      "id": "real-22",
+      "condition": "Clutter and distractors",
+      "description": "The duck sits beside a red dustpan and dark bags.",
+      "image": "assets/gallery/red-dustpan.jpg",
+      "split": "train",
+      "thumbnail": "assets/gallery/red-dustpan-thumb.jpg",
+      "reviewStatus": "approved",
+      "width": 900,
+      "height": 1200,
+      "boxes": [
+        [
+          595.54,
+          608.63,
+          722.62,
+          724.7
+        ]
+      ],
+      "label": "Clutter and distractors / training photograph"
+    },
+    {
+      "id": "real-23",
+      "condition": "Unusual viewpoint",
+      "description": "The duck sits above a bright light between dark panels.",
+      "image": "assets/gallery/overhead-light.jpg",
+      "split": "train",
+      "thumbnail": "assets/gallery/overhead-light-thumb.jpg",
+      "reviewStatus": "approved",
+      "width": 900,
+      "height": 1200,
+      "boxes": [
+        [
+          73.21,
+          411.61,
+          270.83,
+          563.1
+        ]
+      ],
+      "label": "Unusual viewpoint / training photograph"
+    },
+    {
+      "id": "real-24",
+      "condition": "Unobscured",
+      "description": "The duck sits at the end of an arcade lane against a blue wall.",
+      "image": "assets/gallery/arcade-lane.jpg",
+      "split": "train",
+      "thumbnail": "assets/gallery/arcade-lane-thumb.jpg",
+      "reviewStatus": "approved",
+      "width": 900,
+      "height": 1200,
+      "boxes": [
+        [
+          623.81,
+          386.9,
+          795.54,
+          550.3
+        ]
+      ],
+      "label": "Unobscured / training photograph"
+    },
+    {
+      "id": "real-25",
+      "condition": "Partial occlusion",
+      "description": "A shelf edge hides part of a close view of the duck.",
+      "image": "assets/gallery/shelf-gap.jpg",
+      "split": "train",
+      "thumbnail": "assets/gallery/shelf-gap-thumb.jpg",
+      "reviewStatus": "approved",
+      "width": 900,
+      "height": 1200,
+      "boxes": [
+        [
+          564.88,
+          263.1,
+          900.0,
+          793.75
+        ]
+      ],
+      "label": "Partial occlusion / training photograph"
+    },
+    {
+      "id": "real-26",
+      "condition": "Unusual viewpoint",
+      "description": "The duck is seen from above beside yellow strips on a blue game panel.",
+      "image": "assets/gallery/blue-game-panel.jpg",
+      "split": "train",
+      "thumbnail": "assets/gallery/blue-game-panel-thumb.jpg",
+      "reviewStatus": "approved",
+      "width": 900,
+      "height": 1200,
+      "boxes": [
+        [
+          269.05,
+          520.24,
+          437.5,
+          686.9
+        ]
+      ],
+      "label": "Unusual viewpoint / training photograph"
+    },
+    {
+      "id": "real-27",
+      "condition": "Unobscured",
+      "description": "The duck sits beside the opening of a blue coin-changing machine.",
+      "image": "assets/gallery/coin-changer.jpg",
+      "split": "train",
+      "thumbnail": "assets/gallery/coin-changer-thumb.jpg",
+      "reviewStatus": "approved",
+      "width": 900,
+      "height": 1200,
+      "boxes": [
+        [
+          515.77,
+          622.92,
+          694.05,
+          797.32
+        ]
+      ],
+      "label": "Unobscured / training photograph"
+    },
+    {
+      "id": "real-28",
+      "condition": "Partial occlusion",
+      "description": "A white desk frame hides part of the duck.",
+      "image": "assets/gallery/desk-frame.jpg",
+      "split": "train",
+      "thumbnail": "assets/gallery/desk-frame-thumb.jpg",
+      "reviewStatus": "approved",
+      "width": 900,
+      "height": 1200,
+      "boxes": [
+        [
+          134.52,
+          678.87,
+          308.04,
+          832.14
+        ]
+      ],
+      "label": "Partial occlusion / training photograph"
+    },
+    {
+      "id": "real-29",
+      "condition": "Clutter and distractors",
+      "description": "The duck is seen through a clear glass cylinder.",
+      "image": "assets/gallery/glass-cylinder.jpg",
+      "split": "train",
+      "thumbnail": "assets/gallery/glass-cylinder-thumb.jpg",
+      "reviewStatus": "approved",
+      "width": 900,
+      "height": 1200,
+      "boxes": [
+        [
+          148.21,
+          530.36,
+          593.15,
+          1041.96
+        ]
+      ],
+      "label": "Clutter and distractors / training photograph"
+    },
+    {
+      "id": "real-30",
+      "condition": "Small target",
+      "description": "The duck occupies a small part of a crowded toy display.",
+      "image": "assets/gallery/toy-display.jpg",
+      "split": "train",
+      "thumbnail": "assets/gallery/toy-display-thumb.jpg",
+      "reviewStatus": "approved",
+      "width": 900,
+      "height": 1200,
+      "boxes": [
+        [
+          669.64,
+          755.06,
+          744.35,
+          829.17
+        ]
+      ],
+      "label": "Small target / training photograph"
+    },
+    {
+      "id": "real-31",
+      "condition": "Small target",
+      "description": "A small duck sits below a display of hanging tags.",
+      "image": "assets/gallery/hanging-display.jpg",
+      "split": "train",
+      "thumbnail": "assets/gallery/hanging-display-thumb.jpg",
+      "reviewStatus": "approved",
+      "width": 900,
+      "height": 1200,
+      "boxes": [
+        [
+          244.94,
+          924.4,
+          338.99,
+          1018.45
+        ]
+      ],
+      "label": "Small target / training photograph"
+    },
+    {
+      "id": "real-32",
+      "condition": "Partial occlusion",
+      "description": "Leaves partly cover the duck in a close view from above.",
+      "image": "assets/gallery/leaves-from-above.jpg",
+      "split": "train",
+      "thumbnail": "assets/gallery/leaves-from-above-thumb.jpg",
+      "reviewStatus": "approved",
+      "width": 900,
+      "height": 1200,
+      "boxes": [
+        [
+          252.98,
+          369.94,
+          619.05,
+          784.23
+        ]
+      ],
+      "label": "Partial occlusion / training photograph"
+    },
+    {
+      "id": "real-33",
+      "condition": "Partial occlusion",
+      "description": "Folded dark fabric covers the upper part of the duck.",
+      "image": "assets/gallery/folded-fabric.jpg",
+      "split": "train",
+      "thumbnail": "assets/gallery/folded-fabric-thumb.jpg",
+      "reviewStatus": "approved",
+      "width": 900,
+      "height": 1200,
+      "boxes": [
+        [
+          291.96,
+          625.0,
+          547.62,
+          831.85
+        ]
+      ],
+      "label": "Partial occlusion / training photograph"
+    },
+    {
+      "id": "real-34",
+      "condition": "Unusual viewpoint",
+      "description": "The duck is seen from above against a printed food menu.",
+      "image": "assets/gallery/menu-board.jpg",
+      "split": "train",
+      "thumbnail": "assets/gallery/menu-board-thumb.jpg",
+      "reviewStatus": "approved",
+      "width": 900,
+      "height": 1200,
+      "boxes": [
+        [
+          287.2,
+          538.1,
+          437.8,
+          681.55
+        ]
+      ],
+      "label": "Unusual viewpoint / training photograph"
+    },
+    {
+      "id": "real-35",
+      "condition": "Unobscured",
+      "description": "The duck sits on a narrow ledge above an arcade game.",
+      "image": "assets/gallery/arcade-ledge.jpg",
+      "split": "train",
+      "thumbnail": "assets/gallery/arcade-ledge-thumb.jpg",
+      "reviewStatus": "approved",
+      "width": 900,
+      "height": 1200,
+      "boxes": [
+        [
+          83.33,
+          45.54,
+          437.8,
+          431.55
+        ]
+      ],
+      "label": "Unobscured / training photograph"
+    },
+    {
+      "id": "real-36",
+      "condition": "Unusual viewpoint",
+      "description": "The duck sits on a knitted yellow hat among cartoon toys.",
+      "image": "assets/gallery/knitted-hat.jpg",
+      "split": "train",
+      "thumbnail": "assets/gallery/knitted-hat-thumb.jpg",
+      "reviewStatus": "approved",
+      "width": 900,
+      "height": 1200,
+      "boxes": [
+        [
+          363.1,
+          536.31,
+          503.87,
+          658.63
+        ]
+      ],
+      "label": "Unusual viewpoint / training photograph"
     }
   ],
   "matrix": [

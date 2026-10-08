@@ -65,8 +65,11 @@ project JSON. A training YAML is generated only with group assignments and both
 training and validation images. The ZIP is uncompressed to avoid dependencies.
 
 The training gallery and condition coverage matrix use
-`app/site/assets/collection.json`. The gallery contains nine resized copies of
-reviewed training photographs. Its coverage counts come from the 55-image pilot
+`app/site/assets/collection.json`. The gallery contains 36 reviewed training
+photographs in a closely spaced, three-row grid that moves slowly as one unit.
+The icon control and keyboard focus stop the movement; cursor hover does not.
+Each column passes in eight seconds. Reduced
+motion uses a static, scrollable grid. Its coverage counts come from the 55-image pilot
 dataset: 45 training and 10 validation photographs, assembled from three annotation
 imports of 30, 15 and 10 photographs. All 55 annotation reviews are approved.
 The gallery examples also serve as detector presets. They demonstrate predictions

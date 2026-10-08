@@ -25,7 +25,7 @@ def reviewed_source(tmp_path):
     batch.mkdir(parents=True)
     records = []
     for index, split in enumerate(("train", "val")):
-        image = Image.new("RGB", (120, 160), (50 + index * 100, 75, 110))
+        image = Image.new("RGB", (1200, 1600), (50 + index * 100, 75, 110))
         exif = Image.Exif()
         exif[270] = "private-camera-description"
         stream = io.BytesIO()
@@ -40,7 +40,7 @@ def reviewed_source(tmp_path):
         (batch / label_path).write_text("0 0.333333 0.375000 0.500000 0.500000\n")
         records.append({
             "id": image_id, "originalName": "private-camera-file.jpg", "mime": "image/jpeg",
-            "width": 120, "height": 160, "boxes": [[10, 20, 70, 100]],
+            "width": 1200, "height": 1600, "boxes": [[100, 200, 700, 1000]],
             "annotationStatus": "labelled", "reviewStatus": "pending",
             "captureGroup": f"private-room-{split}", "split": split,
             "condition": "partial-occlusion", "tags": ["clutter"],
@@ -71,23 +71,33 @@ def selection(record, filename="fixture"):
     return ((record["id"][:16], filename, "Partial occlusion", "The duck is partly covered."),)
 
 
-def test_only_selected_training_pixels_and_public_facts_are_exported(reviewed_source, tmp_path):
+@pytest.mark.parametrize("max_edge,image_size,thumbnail_size,boxes", [
+    (64, (48, 64), (48, 64), [[4.0, 8.0, 28.0, 40.0]]),
+    (1200, (900, 1200), (360, 480), [[75.0, 150.0, 525.0, 750.0]]),
+])
+def test_only_selected_training_pixels_and_public_facts_are_exported(
+    reviewed_source, tmp_path, max_edge, image_size, thumbnail_size, boxes,
+):
     labels, dataset, records = reviewed_source
     output = tmp_path / "public"
     path = exporter.export_collection(labels, dataset, output, selections=selection(records[0]),
-                                      max_edge=64)
+                                      max_edge=max_edge)
     value = json.loads(path.read_text())
     photo = value["gallery"][0]
     assert photo["image"] == "assets/gallery/fixture.jpg"
+    assert photo["thumbnail"] == "assets/gallery/fixture-thumb.jpg"
     assert photo["reviewStatus"] == "approved" and photo["split"] == "train"
-    assert (photo["width"], photo["height"]) == (48, 64)
-    assert photo["boxes"] == [[4.0, 8.0, 28.0, 40.0]]
-    with Image.open(output / "gallery" / "fixture.jpg") as image:
-        assert image.size == (48, 64)
-        assert not image.getexif()
-        assert "icc_profile" not in image.info and "comment" not in image.info
+    assert (photo["width"], photo["height"]) == image_size
+    assert photo["boxes"] == boxes
+    for filename, expected_size in (("fixture.jpg", image_size),
+                                    ("fixture-thumb.jpg", thumbnail_size)):
+        with Image.open(output / "gallery" / filename) as image:
+            assert image.size == expected_size
+            assert not image.getexif()
+            assert not {"exif", "icc_profile", "comment", "xmp"}.intersection(image.info)
     assert {file.relative_to(output).as_posix() for file in output.rglob("*") if file.is_file()} == {
-        "collection.json", "gallery/fixture.jpg", "training/baseline.json",
+        "collection.json", "gallery/fixture.jpg", "gallery/fixture-thumb.jpg",
+        "training/baseline.json",
     }
     assert all("private" not in file.read_text() for file in output.rglob("*.json"))
     baseline = json.loads((output / "training" / "baseline.json").read_text())
