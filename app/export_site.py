@@ -1,4 +1,4 @@
-"""Create a static Pages snapshot for an explicit, manual publication."""
+"""Build a static Pages snapshot for an Actions deployment or a local preview."""
 
 from __future__ import annotations
 
@@ -142,12 +142,14 @@ def export_site(destination: Path, root: Path = ROOT) -> Path:
             'data-site-mode="local"', 'data-site-mode="static"'
         )
         page.write_text(
-            version_page_assets(html, page, destination), encoding="utf-8", newline="\n",
+            version_page_assets(html, page, destination),
+            encoding="utf-8",
+            newline="\n",
         )
     (destination / ".nojekyll").write_text("", encoding="utf-8")
 
-    for route, relative in evidence.EVIDENCE.items():
-        source = evidence.contained_file(root, relative)
+    for route in evidence.EVIDENCE:
+        source = evidence.evidence_image(root, route)
         if source:
             copy_image(source, destination / route.lstrip("/"))
     for candidate_id, relative in evidence.CANDIDATES.items():
@@ -162,7 +164,7 @@ def export_site(destination: Path, root: Path = ROOT) -> Path:
     write_json(destination / "experiment-evidence.json", registry)
     for batch in registry["batches"]:
         manifest, _ = evidence.experiments.read_manifest(root, batch["id"])
-        if manifest is not None:
+        if manifest is not None or evidence.experiments.read_public_batch(root, batch["id"]):
             write_json(destination / batch["manifest_url"], batch)
         for record in batch["records"]:
             if not record["available"] or not record["image_url"]:
@@ -199,7 +201,7 @@ def main() -> None:
     args = parser.parse_args()
     destination = export_site(args.output)
     print(f"Static Pages snapshot: {destination}")
-    print("Publish this directory manually to the Pages branch. No workflow was created.")
+    print("The Pages Actions workflow deploys this export from main. Use it locally for previews.")
 
 
 if __name__ == "__main__":

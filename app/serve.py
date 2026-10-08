@@ -139,7 +139,9 @@ def read_public_report(root: Path) -> dict[str, Any] | None:
     """Read a known smoke report and omit private paths and unknown fields."""
     report_path = contained_file(root, REPORT_PATH)
     if report_path is None:
-        return None
+        report_path = contained_file(root, "app/site/evidence/smoke-report.json")
+        if report_path is None:
+            return None
     try:
         report = json.loads(report_path.read_text(encoding="utf-8"))
     except (OSError, UnicodeError, json.JSONDecodeError):
@@ -160,11 +162,17 @@ def read_public_report(root: Path) -> dict[str, Any] | None:
     return public
 
 
+def evidence_image(root: Path, route: str) -> Path | None:
+    """Prefer original local evidence, then a tracked copy of a fixed public route."""
+    relative = EVIDENCE.get(route)
+    if relative is None:
+        return None
+    return contained_file(root, relative) or contained_file(root, f"app/site/{route.lstrip('/')}")
+
+
 def project_status(root: Path) -> dict[str, Any]:
-    raw_available = contained_file(root, EVIDENCE["/evidence/raw-image.jpg"]) is not None
-    prediction_available = (
-        contained_file(root, EVIDENCE["/evidence/smoke-prediction.jpg"]) is not None
-    )
+    raw_available = evidence_image(root, "/evidence/raw-image.jpg") is not None
+    prediction_available = evidence_image(root, "/evidence/smoke-prediction.jpg") is not None
     report_available = read_public_report(root) is not None
     return {
         "mode": "documentation",
@@ -435,8 +443,13 @@ class SiteHandler(BaseHTTPRequestHandler):
                 return
             batch_id, name = parts
             if name == "manifest.json":
-                manifest, _ = experiments.read_manifest(root, batch_id)
-                if manifest is None:
+                manifest, availability = experiments.read_manifest(root, batch_id)
+                published = (
+                    experiments.read_public_batch(root, batch_id)
+                    if availability == "missing"
+                    else None
+                )
+                if manifest is None and published is None:
                     self._not_found(send_body)
                 else:
                     self._json(experiments.public_batch(root, batch_id), 200, send_body)
@@ -451,7 +464,7 @@ class SiteHandler(BaseHTTPRequestHandler):
                 self._json(report, 200, send_body)
             return
         if path in EVIDENCE:
-            self._file(contained_file(root, EVIDENCE[path]), send_body)
+            self._file(evidence_image(root, path), send_body)
             return
         if path.startswith("/evidence/candidates/"):
             relative = {

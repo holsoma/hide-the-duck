@@ -2,6 +2,8 @@
 
 Assumption: four contributors use the roles in the [project plan](project-plan.md). Hours are active person-hours and exclude unattended compute. Reassign named roles if availability changes, but keep each output owned and reviewed.
 
+The assessed sequence establishes a real-data baseline, a versioned hard-example collection and matched real-only and hard-example continuations. The intended end product is a semi-automatic CI/CD retraining pipeline connecting review and annotation, approved collection updates, fine-tuning, validation, run logging and checkpoint promotion. Build those connections after the assessed outputs work; their inclusion in this plan does not imply they are implemented.
+
 ## Week 1: feasibility and foundations
 
 | Task | Owner | Hours | Output and completion check | Fallback |
@@ -47,7 +49,7 @@ Week check: G2 and G3 pass. Test artefact is access-controlled and baseline weak
 | Score candidates with baseline | Model lead | 5 | Detector outputs stored with exact baseline version | Score a representative subset |
 | Manual validity and plausibility review | Synthetic + data leads | 14 | Each candidate has accept/reject reason; invalid targets rejected | Require consensus for ambiguous images |
 | Annotate and review accepted images | Data lead | 10 | Accepted examples have reviewed boxes and condition tags | Lower accepted count rather than accept uncertain labels |
-| Version curated synthetic artefact | Synthetic lead | 4 | Images, labels and provenance manifest have an exact version | Store manifest first; upload images when quota allows |
+| Version the hard-example collection | Synthetic lead | 4 | Selected synthetic images, reviewed labels, selection records and provenance manifest have an exact version | Store manifest first; upload images when quota allows |
 
 Week check: G4 passes; no test input or result influenced generation or curation.
 
@@ -59,7 +61,7 @@ Week check: G4 passes; no test input or result influenced generation or curation
 | Run real-only continuation | Model lead | 5 | Run completes or resumes; exact baseline checkpoint recorded | Smaller batch with matched gradient accumulation |
 | Run hard-example continuation | Model lead | 5 | Same optimisation budget and recorded sampling ratio | Reduce synthetic count but keep comparison matched |
 | Validation comparison and errors | Evaluation lead | 10 | Requested metrics and condition counts recorded | Use one seed and state uncertainty |
-| Optional random-valid control | Synthetic lead | 5 | Same synthetic count, only if core work is secure | Omit it |
+| Review hard-example selection records | Synthetic lead | 5 | Selected examples have reviewed annotations and recorded baseline failure evidence | Reduce the collection to examples with complete evidence |
 | Select deployment candidates | All | 3 | Selection uses validation only and is documented | Deploy baseline and best valid continuation |
 
 Week check: G5 passes. No one has inspected test metrics.
@@ -95,7 +97,13 @@ Week check: G6 passes and the team signs off the one-time test procedure.
 | Analyse and write limitations | Evaluation + model leads | 8 | All requested metrics, counts, ordinary scenes and failures reported | Reduce prose, retain complete tables |
 | Final interface and deployment check | Deployment lead | 5 | Fresh-machine path and endpoint demo pass | Record local demo and cloud incident clearly |
 | Evidence and submission audit | All | 10 total | Rubric evidence linked; no invented results; licences checked | Remove incomplete optional features |
-| Optional CI/CD | Deployment lead | 4 | Only after all checks above | Omit it |
+| Plan the final retraining pipeline | Deployment lead | 4 | After all checks above, record the review queue, approved collection updates, fine-tuning, validation, logging and promotion steps and any implementation gaps | Deliver the agreed pipeline plan with unimplemented stages clearly marked |
 
 Week check: G7 and all [acceptance criteria](project-plan.md#acceptance-criteria) pass.
+
+## Intended final system
+
+The pipeline queues low-confidence predictions and human- or annotation-confirmed missed ducks for human review and annotation. Approved, training-eligible examples enter a new version of the hard-example collection. A recorded checkpoint is fine-tuned, validation results and run inputs are logged, and a candidate is promoted only when the agreed validation and deployment checks pass. Preserve the previous deployed checkpoint and keep the fixed hold-out test set outside routine retraining.
+
+The assessed schedule above remains the first delivery sequence. Pipeline implementation follows those working stages. Report its actual completion status separately from the baseline and continuation results.
 

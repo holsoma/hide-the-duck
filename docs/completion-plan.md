@@ -6,9 +6,11 @@ Planning starts on 6 October 2026. The dates below assume the check-in is on 9 O
 
 ## Aim and scope
 
-Test whether choosing difficult, manually verified synthetic occlusions improves rubber-duck detection on unseen real photographs more than an equal number of randomly selected valid synthetic examples.
+Test whether continuing a real-data baseline with reviewed and annotated synthetic hard examples improves rubber-duck detection on unseen real photographs, compared with an equally budgeted real-only continuation.
 
 Use one detector, one `duck` class and partial occlusion as the main difficulty. Fine-tune pretrained weights on team-collected photographs. Keep generation offline. The site documents the raw photographs, annotation decisions, baseline training, synthetic experiments and final evidence.
+
+The intended end product is a semi-automatic CI/CD retraining pipeline. It queues low-confidence predictions and human- or annotation-confirmed missed ducks for review and annotation, adds approved examples to the hard-example collection, fine-tunes a candidate checkpoint, validates and logs the run, and promotes the candidate only when the agreed checks pass. This is planned work. Complete the assessed dataset, comparison, inference and evaluation evidence first, then build on those stages to connect the pipeline.
 
 Pause SDXL tuning until the real baseline and local demonstration work. Further generation work must pass a bounded screening trial before bulk curation starts. An improvement is a hypothesis, not a promised result.
 
@@ -54,7 +56,7 @@ The check-in is complete when the lead can upload a validation photograph, show 
 | --- | --- | --- |
 | 10 to 11 October, days 4 to 5 | Finish the real dataset; start cloud inference using the stable adapter | Reviewed, grouped splits; reproducible real baseline; cloud upload runs an actual model |
 | 12 October, day 6 | Run one bounded SDXL trial or select controlled pasted occlusions | Documented method decision, reviewed candidate batch and recorded generation/review time |
-| 13 to 16 October, days 7 to 10 | Curate the candidate pool and run the three matched comparisons | Valid annotations, fixed selection rule, three saved checkpoints and validation tables |
+| 13 to 16 October, days 7 to 10 | Curate the hard-example collection and run the two matched continuations | Valid annotations, fixed selection rule, baseline plus two continuation checkpoints and validation tables |
 | 17 to 18 October, days 11 to 12 | Freeze choices, run final real-test evaluation and verify deployment | Fixed aggregate/condition results; source/export comparison; local/cloud latency measurements |
 | 19 to 20 October, days 13 to 14 | Finish the report, rehearse and fix blocking faults | Evidence links, limitations, reproducible commands and working demonstration |
 
@@ -76,23 +78,24 @@ If the trial fails, stop SDXL tuning for this submission. Use controlled foregro
 
 Record acceptance counts, rejection reasons, active review time and generation time. Review validity before measuring difficulty. A missing or malformed duck is not a valid hard example.
 
+Store selected synthetic examples in a versioned hard-example collection only after their target identity, intended condition and boxes have been reviewed. Retain generation provenance, acceptance decisions, annotations and the baseline outputs used to justify selection.
+
 ## Controlled training comparison
 
-Save one real-data baseline, then start all three continuation runs from identical copies of that checkpoint.
+Save one real-data baseline, then start both continuation runs from identical copies of that checkpoint.
 
 | Run | Additional training inputs | Question |
 | --- | --- | --- |
 | A | Real training images | What changes through additional training alone? |
-| B | Real training images plus randomly selected valid synthetic images | What changes when synthetic data is added? |
-| C | Real training images plus detector-selected valid synthetic images | Does selecting difficult examples add value? |
+| B | Real training images plus selected, reviewed and annotated synthetic examples from the hard-example collection | What changes when curated hard examples are added? |
 
-B and C must use equal synthetic counts drawn from the same reviewed pool, the same real-to-synthetic sampling ratio and a recorded selection seed. Use the fixed baseline to score difficulty against reviewed annotations. Define missed detections and box-error rules on validation, before selecting candidates; low confidence alone is insufficient.
+Use the fixed baseline to score synthetic candidates against reviewed annotations. Define missed-detection and box-error rules on validation before selecting candidates. Record the selected count, the selection rule and the real-to-synthetic sampling ratio for B. Low confidence can flag an example for review, but does not establish that a duck was missed or that the example is a valid hard case.
 
-Match optimiser steps, effective batch size, resolution, optimiser, learning-rate schedule and ordinary augmentations across A, B and C. Match steps explicitly because different dataset sizes make equal epoch counts unequal training budgets. Record the data composition and exact checkpoints for every run.
+Match optimiser steps, effective batch size, resolution, optimiser, learning-rate schedule and ordinary augmentations across A and B. Match steps explicitly because different dataset sizes make equal epoch counts unequal training budgets. Record the data composition and exact checkpoints for every run.
 
-C versus B supports a claim about detector-based selection. C versus A alone does not isolate that contribution. Treat one seed as preliminary evidence, and add repeated seeds only when the required report and deployments are secure. If the candidate pool is too small or insufficiently varied to make B and C meaningfully different, report that limitation rather than presenting overlapping subsets as strong evidence.
+B versus A measures the effect of adding the curated hard-example collection under matched training budgets. It does not isolate selection from the effect of adding synthetic images. Treat one seed as preliminary evidence, and add repeated seeds only when the required report and deployments are secure. Report a small or insufficiently varied hard-example collection as a limitation.
 
-The baseline, A, B and C receive the same frozen final evaluation. Report AP50-95, AP50, precision and recall at a shared validation-selected threshold, ordinary/occluded scene results and negative-image false detections, with counts. State whether differences are consistent across independent scenes and avoid claiming statistical certainty from a small single-seed study.
+The baseline, A and B receive the same frozen final evaluation. Report AP50-95, AP50, precision and recall at a shared validation-selected threshold, ordinary/occluded scene results and negative-image false detections, with counts. State whether differences are consistent across independent scenes and avoid claiming statistical certainty from a small single-seed study.
 
 ## Website and deployment stages
 
@@ -100,6 +103,7 @@ The baseline, A, B and C receive the same frozen final evaluation. Report AP50-9
 2. **Local baseline by the check-in:** upload JPEG/PNG, run the trained duck checkpoint, display boxes, confidence and model identity, and handle empty detections and invalid files.
 3. **Comparison after training:** send the same decoded image to the baseline and selected continuation; show both outputs; permit prediction and annotated-image download.
 4. **Local and cloud delivery:** use the same inference adapter, identify the backend, and measure deployment behaviour. Validate an export such as ONNX if it suits the actual hardware; measure accuracy and timing before claiming an improvement.
+5. **Intended retraining pipeline:** after the assessed stages work, connect the review queue, approved hard-example collection, fine-tuning, validation, run logging and checkpoint promotion. Preserve the frozen evaluation protocol and use new training-eligible inputs for feedback.
 
 Document hardware, resolution, batch size, warm-up, cold starts and median/p95 latency. The initial generic smoke duration includes model initialisation and cannot stand in for these measurements. Keep test photographs out of a public demo upload set until the frozen evaluation is complete, and document whether any final examples are later published.
 
@@ -115,7 +119,7 @@ Document hardware, resolution, batch size, warm-up, cold starts and median/p95 l
 
 Standard YOLO fine-tuning aligns with the rubric's satisfactory model-development description. At the check-in, ask whether the evaluated synthetic-selection training procedure can satisfy the excellent criterion and whether an architecture change is required. Do not assume that a familiar method becomes novel because it uses rubber ducks or SDXL.
 
-Prepare a concise account of related hard-example methods and describe the contribution as a controlled study unless stronger evidence exists. Defer new architectures, segmentation, video input, elaborate motion, automatic generation loops and CI/CD until the assessed outputs work.
+Prepare a concise account of related hard-example methods and describe the contribution as a controlled study unless stronger evidence exists. Defer new architectures, segmentation, video input, elaborate motion and automatic generation loops until the assessed outputs work. The semi-automatic CI/CD retraining pipeline is the intended end product, built from the reviewed data, repeatable training and validated deployment stages. State which parts are implemented at submission and which remain planned.
 
 ## Submission check
 

@@ -130,7 +130,11 @@ test("page navigation distinguishes notebook sections from tools and keeps acces
       assert.equal(link.target, undefined);
       assert.equal(new URL(link.href, base).pathname, `/hide-the-duck/${tool}`);
     }
-    assert.match(app.header, /class="nav-group-label">Tools</);
+    assert.match(app.header, /class="nav-sections"/);
+    const toolGroup = app.header.match(/<div class="nav-tools">([\s\S]*?)<\/div>/)?.[1];
+    assert.ok(toolGroup, "Tool links must retain their navigation group");
+    assert.match(toolGroup, /href="annotator\.html"/);
+    assert.match(toolGroup, /href="detector\.html"/);
     assert.match(app.header, /aria-label="View repository on GitHub"/);
     assert.equal((app.header.match(/class="page-arrow"/g) || []).length, 2);
     assert.match(app.html, /<script src="site-shell\.js" defer>/);

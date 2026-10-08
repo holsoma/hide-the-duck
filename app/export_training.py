@@ -146,7 +146,7 @@ def main() -> None:
     except (OSError, ValueError, TypeError, KeyError) as error:
         parser.exit(2, f"Cannot export training results: {error}\n")
     print(f"Public training results: {result}")
-    print("Reload the local detector page. Publish a new Pages snapshot to share these results.")
+    print("Reload the local detector page. Commit the public assets to main to publish through Pages.")
 
 
 if __name__ == "__main__":

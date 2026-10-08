@@ -164,3 +164,79 @@ def test_windows_checkpoint_paths_are_reduced_to_filename(generator_repository):
     assert metadata["checkpoint"] == "duck.pt"
     assert metadata["model"] is None
     assert "private" not in json.dumps(metadata)
+
+
+@pytest.fixture
+def published_repository(tmp_path):
+    directory = tmp_path / "app" / "site" / "evidence" / "generation" / BATCH_ID
+    directory.mkdir(parents=True)
+    (directory / "candidate.png").write_bytes(b"already-public image")
+    (directory / "unlisted.png").write_bytes(b"not named by public summary")
+    summary = {
+        "id": BATCH_ID,
+        "family": "llamagen512",
+        "title": "LlamaGen 512 px / original prompts",
+        "manifest_status": "not_recorded",
+        "manifest_url": f"evidence/generation/{BATCH_ID}/manifest.json",
+        "image_count": 1,
+        "record_count": 1,
+        "settings": {"image_size": 512},
+        "metadata": {"checkpoint": "model.pt", "prompt_file_sha256": "recorded-hash"},
+        "records": [
+            {
+                "id": "partial-occlusion",
+                "hard_case": "partial occlusion",
+                "prompt": "A toy behind a mug",
+                "seed": 7,
+                "generation_seconds": 19.4,
+                "available": True,
+                "image_url": f"evidence/generation/{BATCH_ID}/candidate.png",
+                "review_status": "pending",
+            }
+        ],
+    }
+    (directory / "manifest.json").write_text(json.dumps(summary), encoding="utf-8")
+    return tmp_path, summary
+
+
+def test_clean_checkout_uses_the_recorded_public_snapshot(published_repository):
+    root, summary = published_repository
+    assert not (root / "outputs").exists()
+    assert experiments.public_batch(root, BATCH_ID) == summary
+    assert experiments.generation_image(root, BATCH_ID, "candidate.png").read_bytes() == (
+        b"already-public image"
+    )
+    assert experiments.generation_image(root, BATCH_ID, "unlisted.png") is None
+    assert experiments.generation_image(root, BATCH_ID, "../candidate.png") is None
+    assert experiments.generation_image(root, "../private", "candidate.png") is None
+
+
+@pytest.mark.parametrize(
+    "contents,status",
+    [
+        ("not JSON", "invalid"),
+        ('{"status":"running","records":[]}', "running"),
+    ],
+)
+def test_public_snapshot_does_not_replace_local_recorded_state(
+    published_repository, contents, status
+):
+    root, _ = published_repository
+    local = root / "outputs" / "generator" / BATCH_ID
+    local.mkdir(parents=True)
+    (local / "manifest.json").write_text(contents, encoding="utf-8")
+    public = experiments.public_batch(root, BATCH_ID)
+    assert public["manifest_status"] == status
+    assert public["image_count"] == 0
+    assert public["records"] == []
+    assert experiments.generation_image(root, BATCH_ID, "candidate.png") is None
+
+
+def test_public_snapshot_rejects_noncanonical_record_urls(published_repository):
+    root, summary = published_repository
+    summary["records"][0]["image_url"] = f"evidence/generation/{BATCH_ID}/../private.png"
+    source = root / "app" / "site" / summary["manifest_url"]
+    source.write_text(json.dumps(summary), encoding="utf-8")
+    assert experiments.read_public_batch(root, BATCH_ID) is None
+    assert experiments.public_batch(root, BATCH_ID)["manifest_status"] == "missing"
+    assert experiments.generation_image(root, BATCH_ID, "candidate.png") is None

@@ -4,8 +4,9 @@ This is the working baseline path for Apple Silicon: annotate real photographs,
 import the website's YOLO ZIP, review labels, train YOLO11n and serve its saved
 duck checkpoint locally. Synthetic examples belong in the later comparison.
 The repository includes the 55-image real pilot dataset with approved review
-records. No trained real-image checkpoint or measured duck baseline is supplied.
-Follow [the Mac pilot instructions](mac-pilot.md) to pull this dataset and train it.
+records and saved validation metrics and plots from the 27-epoch baseline run
+`y9c7q3bn`. Follow [the Mac pilot instructions](mac-pilot.md) to pull this dataset
+and train a local checkpoint.
 
 ## Install on the Mac
 
@@ -260,13 +261,17 @@ and the single-class YOLO11n detector architecture. All 55 annotation reviews ar
 approved. It works locally and on GitHub Pages, with the
 [CoreWeave pilot report](https://forge.coreweave.com/wandb/monkeyyey-singapore-institute-of-technology/hide-the-duck/reports/Hide-the-Duck-real-image-pilot-baseline--VmlldzoxODA3MTIzMg)
 embedded at full width and 1024 px high. The report also has a direct open link.
-Saved validation metrics and plots still await export. The current site links to
-W&B run
+Saved validation metrics and plots are exported from W&B run
 [`y9c7q3bn`](https://wandb.ai/monkeyyey-singapore-institute-of-technology/hide-the-duck/runs/y9c7q3bn).
-Its metrics and plots must be exported from the training machine before the
-site's saved summary can display them.
+The run completed 27 epochs. Its selected checkpoint's validation results are
+85.6% precision, 85.2% recall, 86.1% AP50 and 75.8% AP50-95. These measurements use
+the ten-image validation split with seven labelled ducks. There are no heavily
+occluded ducks in that split, and the evaluator selects the confidence operating
+point for precision and recall. The results do not measure the demo's default
+confidence threshold or held-out test performance. Repository training defaults
+remain separate from the completed run's recorded settings.
 
-After pulling this branch, replace `<run>` with the completed training directory:
+To refresh the saved results, replace `<run>` with a completed training directory:
 
 ```bash
 python app/export_training.py --run "outputs/baseline/<run>"
@@ -301,11 +306,11 @@ signed-out browser if assessors need to view it without an account. The site
 does not authenticate visitors to W&B or include API credentials.
 See [W&B report embedding](https://docs.wandb.ai/support/models/articles/embedding-reports).
 
-To share the exported results, commit `app/site/assets/training/` on this branch,
-then explicitly export and publish a new Pages snapshot using `app/export_site.py`.
-Pushing the source branch alone does not update Pages. No automatic deployment
-workflow is added. Selected plots are served as static images, so they remain
-available even if the W&B embed cannot load.
+To share the exported results, commit `app/site/assets/training/` and merge the
+changes into `main`. The Pages workflow runs `app/export_site.py`, uploads its
+output and deploys the static site. Pull requests check the export without
+publishing it. Selected plots remain available as static images even if the W&B
+embed cannot load. The workflow can also be run manually from the Actions tab.
 
 To run predictions while viewing the published training results, keep the local
 server running with the trained checkpoint and select **Check connection** on

@@ -1,0 +1,44 @@
+{
+  "id": "sdxl-ip-adapter-feasibility",
+  "family": "sdxl",
+  "title": "SDXL / original recorded attempt",
+  "manifest_status": "running",
+  "manifest_url": "evidence/generation/sdxl-ip-adapter-feasibility/manifest.json",
+  "image_count": 0,
+  "record_count": 0,
+  "settings": {
+    "width": 1024,
+    "height": 1024,
+    "steps": 30,
+    "guidance_scale": 7.0,
+    "ip_adapter_scale": 0.6,
+    "dtype": "torch.float16",
+    "batch_size": 1
+  },
+  "metadata": {
+    "model": "stabilityai/stable-diffusion-xl-base-1.0",
+    "device_requested": "mps",
+    "device_used": "mps:0",
+    "prompt_file_sha256": "c443da3017213c6a866bf443788c456c9628d8a0a75c753f8f3c6ce090cedbed",
+    "reference_source_id": "duck-reference-001",
+    "reference_sha256": "0ca7decd938acd44409e8196f7cab1028b05fb0cb0ff25ab30aa4fec65cd8605",
+    "adapter": "h94/IP-Adapter",
+    "adapter_weight_sha256": "3f5062b8400c94b7159665b21ba5c62acdcd7682262743d7f2aefedef00e6581",
+    "python": "3.11.16",
+    "platform": "macOS-26.6.2-arm64-arm-64bit",
+    "started_utc": "2026-09-25T11:40:45.814992+00:00",
+    "adapter_weight": "ip-adapter-plus_sdxl_vit-h.safetensors",
+    "revisions": {
+      "model": "462165984030d82259a11f4367a4eed129e94a7b",
+      "adapter": "018e402774aeeddd60609b4ecdb7e298259dc729"
+    },
+    "versions": {
+      "torch": "2.14.0",
+      "diffusers": "0.40.0",
+      "transformers": "5.17.0",
+      "huggingface-hub": "1.33.0",
+      "Pillow": "12.3.0"
+    }
+  },
+  "records": []
+}

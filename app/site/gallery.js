@@ -1,17 +1,48 @@
-/* A manual photo carousel. Only the selected photograph is shown at full size. */
+/* A photo carousel with automatic advance and controls for manual browsing. */
 (function (scope) {
   "use strict";
   function mount(container, records, options = {}) {
+    container._duckGalleryCleanup?.();
     const doc = container.ownerDocument;
     const get = id => doc.getElementById(id);
     const previous = get("gallery-previous"), next = get("gallery-next");
     const caption = get("gallery-caption"), status = get("gallery-status");
+    const playback = get("gallery-playback");
+    const carousel = container.closest?.(".training-carousel") || container;
     const entries = (Array.isArray(records) ? records : []).filter(entry => entry && entry.image
       && entry.split === "train" && entry.reviewStatus === "approved"
       && /^assets\/gallery\/[a-z0-9_-]+\.jpg$/.test(entry.image));
     const url = options.siteUrl || (path => path);
-    const reduced = () => scope.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    const motion = scope.matchMedia?.("(prefers-reduced-motion: reduce)");
+    const reduced = () => Boolean(motion?.matches);
     let active = 0;
+    let enabled = !reduced(), hovered = false, focused = false, interacting = false;
+    let visible = !scope.IntersectionObserver, timer = null;
+    const cleanups = [];
+    function on(target, name, callback) {
+      target.addEventListener(name, callback);
+      cleanups.push(() => target.removeEventListener?.(name, callback));
+    }
+    function schedule() {
+      if (timer !== null) scope.clearTimeout(timer);
+      timer = null;
+      const playing = enabled && entries.length > 1 && visible && !doc.hidden
+        && !hovered && !focused && !interacting;
+      playback.disabled = entries.length < 2;
+      playback.textContent = enabled && entries.length > 1 ? "Pause" : "Play";
+      playback.setAttribute("aria-label", enabled && entries.length > 1 ? "Pause gallery" : "Play gallery");
+      status.setAttribute("aria-live", playing ? "off" : "polite");
+      if (playing) timer = scope.setTimeout(() => {
+        timer = null;
+        select(active + 1, {instant: active === entries.length - 1});
+      }, 5000);
+    }
+    container._duckGalleryCleanup = () => {
+      enabled = false;
+      if (timer !== null) scope.clearTimeout(timer);
+      cleanups.forEach(cleanup => cleanup());
+      previous.onclick = next.onclick = playback.onclick = container.onkeydown = null;
+    };
     const buttons = [];
     container.replaceChildren();
     caption.hidden = true;
@@ -19,6 +50,7 @@
       container.textContent = "The reviewed photographs are unavailable. Download the annotated dataset below.";
       previous.disabled = next.disabled = true;
       status.textContent = "No photographs available";
+      schedule();
       return {select() {}};
     }
     entries.forEach((entry, index) => {
@@ -51,6 +83,7 @@
       if (focus) selected.focus({preventScroll: true});
       container.scrollTo({left: selected.offsetLeft - container.offsetLeft - (container.clientWidth - selected.offsetWidth) / 2,
         behavior: instant || reduced() ? "auto" : "smooth"});
+      schedule();
     }
     previous.onclick = event => select(active - 1, {instant: event.detail === 0});
     next.onclick = event => select(active + 1, {instant: event.detail === 0});
@@ -59,6 +92,34 @@
       if (!(event.key in keys) || event.altKey || event.ctrlKey || event.metaKey) return;
       event.preventDefault(); select(keys[event.key], {instant: true, focus: true});
     };
+    playback.onclick = () => {
+      enabled = !enabled;
+      // Explicit Play resumes even when the playback control has focus or hover.
+      if (enabled) hovered = focused = interacting = false;
+      schedule();
+    };
+    on(carousel, "pointerenter", () => {hovered = true; schedule();});
+    on(carousel, "pointerleave", () => {hovered = interacting = false; schedule();});
+    on(carousel, "focusin", () => {focused = true; schedule();});
+    on(carousel, "focusout", event => {focused = carousel.contains(event.relatedTarget); schedule();});
+    on(carousel, "pointerdown", () => {interacting = true; schedule();});
+    on(carousel, "pointerup", () => {interacting = false; schedule();});
+    on(carousel, "pointercancel", () => {interacting = false; schedule();});
+    on(carousel, "wheel", schedule);
+    on(doc, "visibilitychange", schedule);
+    if (motion?.addEventListener) {
+      const change = () => {if (reduced()) enabled = false; schedule();};
+      motion.addEventListener("change", change);
+      cleanups.push(() => motion.removeEventListener?.("change", change));
+    }
+    if (scope.IntersectionObserver) {
+      const observer = new scope.IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting && entry.intersectionRatio >= .2;
+        schedule();
+      }, {threshold: .2});
+      observer.observe(carousel);
+      cleanups.push(() => observer.disconnect());
+    }
     select(0, {instant: true});
     return {select, get activeIndex() {return active;}};
   }

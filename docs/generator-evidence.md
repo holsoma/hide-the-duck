@@ -1,10 +1,10 @@
 # Generator evidence
 
-The gallery shows recorded generator outputs, prompts and run settings. It documents why the project moved from autoregressive generation towards SDXL and why the next priority is a detector trained on real photographs. It does not establish that the candidates are suitable for training or that synthetic data improves detection.
+The gallery shows generator outputs, recorded prompts and run settings, including five supplied FLUX.2 Klein JPEGs generated from a shared reference image. It documents the move from autoregressive generation towards reference-image generation with SDXL and FLUX.2 Klein. It does not establish that the candidates are suitable for training or that synthetic data improves detection.
 
 ## Available batches
 
-The uploaded evidence contains 25 images across five completed image batches. One additional SDXL directory contains only an incomplete manifest.
+The available generator evidence contains 30 distinct images: 25 images across five earlier completed image batches, plus five supplied FLUX.2 Klein outputs. One additional SDXL directory contains only an incomplete manifest.
 
 | Batch directory | Images | Resolution | Recorded comparison | Review state |
 | --- | ---: | --- | --- | --- |
@@ -14,8 +14,9 @@ The uploaded evidence contains 25 images across five completed image batches. On
 | `sdxl-ip-adapter-feasibility` | 0 | 1024 × 1024 requested | Original manifest retains `running` and an empty `records` array | No completed candidate evidence in this directory |
 | `sdxl-ip-adapter-feasibility-retry1` | 5 | 1024 × 1024 | SDXL plus IP-Adapter, reference hash beginning `0ca7decd` | Independent review pending |
 | `sdxl-ip-adapter-feasibility-retry2` | 5 | 1024 × 1024 | Same prompts, seeds and settings; reference hash beginning `7d864bfb` | Independent review pending |
+| `app/site/assets/flux2-klein` | 5 | 768 × 768 JPEGs | Five scenes generated from the same reference duck image | Independent review and annotation pending |
 
-Each directory is under `outputs/generator/`. These uploaded files are ignored local evidence, rather than automatically committed dataset assets. The original SDXL status is a value saved in a manifest; it does not show that a generation process is currently active.
+The original earlier batch directories are under `outputs/generator/` and remain ignored local run files. Public image copies and sanitised records are tracked under `app/site/evidence/generation/`, so the Pages workflow can reproduce the galleries from a clean checkout. These copies are experiment evidence and are not approved training data. The five FLUX.2 Klein attachments are copied unchanged into the website's assets and have a separate sanitised evidence record. The original SDXL status is a value saved in a manifest; it does not show that a generation process is currently active.
 
 The gallery also retains the five committed copies of the initial 256 px trial. Do not add the uploaded copies as five more distinct candidates.
 
@@ -32,6 +33,22 @@ This is a comparison with a changed reference image. The uploaded manifests do n
 
 The ten uploaded SDXL candidate files match their manifest SHA-256 values. Both 512 px batches contain the five expected image files, but those manifests do not provide per-image hashes. File availability and manifest consistency are not a substitute for training-data review.
 
+## FLUX.2 Klein outputs
+
+The user supplied five 768 × 768 JPEG outputs on 8 October 2026 and confirmed that the same reference image was used for all five. The gallery shows each scene with a short description and the corresponding branch prompt.
+
+The source is [`feat/flux2-klein-feasibility` at commit `9f821e0`](https://github.com/holsoma/hide-the-duck/tree/9f821e0450c25ca868db914c035370ef9cfdf3c7). Its [prompt file](https://github.com/holsoma/hide-the-duck/blob/9f821e0450c25ca868db914c035370ef9cfdf3c7/experiments/flux2-klein-feasibility/prompts.json) defines five cases, and its [Mac guide](https://github.com/holsoma/hide-the-duck/blob/9f821e0450c25ca868db914c035370ef9cfdf3c7/docs/flux2-klein-mac.md) documents the generation setup.
+
+Visible observations of the supplied images are:
+
+- Partial occlusion: the mug covers the duck's body, but the duck appears inside the mug rather than on the table partly behind it. The close composition differs from the requested small target in a wider scene.
+- Desk clutter: one small duck sits among notebooks, pens, cables, a cup and a laptop.
+- Distant target: one small duck sits on a coffee table in a furnished living room.
+- Unusual viewpoint: one duck is shown from a low rear three-quarter angle on bathroom tiles, with part of the bill visible.
+- Duck-like distractor: two rubber duck toys and a duck drawing appear in an art studio. There is no visible lemon. This does not meet the prompt's request for exactly one toy, a lemon and a drawing.
+
+These observations do not constitute formal dataset acceptance. All five remain unreviewed and unannotated. No detector result is attached to this gallery.
+
 ## Initial inspection and limits
 
 A spot check of the partial-occlusion candidate from each new batch found:
@@ -47,7 +64,7 @@ The saved generation durations describe the candidate-generation calls. They omi
 
 ## Gallery metadata
 
-Each available candidate should show its batch, intended condition, original prompt, seed, resolution, generator/checkpoint identity and recorded generation time. The five intended conditions are partial occlusion, a small target in clutter, a distant small target, an unusual viewpoint and a duck-like distractor. A condition name describes the request; it does not prove that the output contains that condition.
+Each available candidate should show its batch, intended condition, resolution and any recorded prompt, seed, generator/checkpoint identity and generation time. The five intended conditions are partial occlusion, a small target in clutter, a distant small target, an unusual viewpoint and a duck-like distractor. A condition name describes the request; it does not prove that the output contains that condition. For the FLUX.2 gallery, show the shared reference, scene description and branch prompt. Add further run details when they are available and useful; omit empty fields.
 
 Keep the original prompt text intact. Gallery labels and source records must distinguish recorded facts, user observations and pending decisions. Do not display confidence, bounding boxes, acceptance counts or detector gains unless an actual annotation, prediction or review supplies them.
 
@@ -66,7 +83,7 @@ For local routes and the export command, see the [app README](https://github.com
 1. Have two reviewers score rubber-duck recognisability, visible-extent annotation feasibility, plausibility and presence of the intended condition.
 2. Record one primary rejection reason for each rejected image and adjudicate disagreements.
 3. Confirm generation input provenance and eligibility before using any accepted candidate for training.
-4. Train the real baseline and use its validation errors to justify further synthetic work.
-5. Measure matched real-only, random-valid-synthetic and detector-selected-synthetic continuations before claiming a benefit.
+4. Use the real baseline's validation errors to guide selection of synthetic hard examples.
+5. Group approved, annotated synthetic examples into the hard-example collection. Measure matched real-only and hard-example fine-tuning runs before claiming a benefit.
 
 The current generation trials use fixed prompts. They do not demonstrate a trained duck detector changing generation or selecting hard candidates yet.

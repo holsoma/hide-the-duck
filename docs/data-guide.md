@@ -204,7 +204,15 @@ Review in this order:
 
 Reject candidates with missing or fused objects, impossible geometry, misleading text or watermarks, annotation ambiguity, obvious generator defects, or only superficial difficulty. Record one primary rejection reason. Annotate and second-review accepted candidates using the same box rules as real images.
 
-Keep separate artefacts for raw candidates and curated accepted data. If the optional random-valid control is run, sample from candidates that passed validity and plausibility checks, use the same synthetic count, and record the sampling seed.
+Keep separate artefacts for raw candidates and the approved hard-example collection. Group selected synthetic examples with their reviewed annotations, source records and difficulty tags. Version this collection and combine it with the real training split for detector fine-tuning.
+
+## Review queue for the envisioned retraining pipeline
+
+Queue images with low-confidence duck predictions and known duck images with missed detections. A missed duck can be identified from a person's report or an existing reviewed annotation. Record the flag reason and the detector version used to score the image.
+
+A person reviews the image, confirms the duck class and draws or corrects the bounding boxes. Only approved examples enter a new version of the hard-example collection. Keep real feedback images and selected synthetic images identifiable by their source.
+
+Use approved collection updates to trigger fine-tuning and validation in the envisioned CI/CD pipeline. Keep validation and held-out test images outside the training collection, and retain the existing capture-group and duplicate checks.
 
 ## Dataset versioning
 

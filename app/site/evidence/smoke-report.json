@@ -1,0 +1,12 @@
+{
+  "checkpoint": "yolo11n.pt",
+  "device_requested": "auto",
+  "device_available": "NVIDIA GeForce RTX 4050 Laptop GPU",
+  "elapsed_ms_including_initialisation": 5546.06,
+  "detections": 4,
+  "torch_version": "2.14.0+cu126",
+  "ultralytics_version": "8.4.157",
+  "licence_review": "REQUIRED before checkpoint adoption",
+  "evidence_kind": "recorded_generic_detector_smoke",
+  "not_a_duck_baseline": true
+}

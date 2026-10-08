@@ -133,6 +133,71 @@ def read_manifest(root: Path, batch_id: str) -> tuple[dict[str, Any] | None, str
     return value, "available"
 
 
+def published_batch_file(root: Path, batch_id: str, name: str) -> Path | None:
+    """Resolve only fixed public batch summaries and filename-safe PNG assets."""
+    if batch_id not in BATCHES:
+        return None
+    if name != "manifest.json" and not IMAGE_FILENAME.fullmatch(name):
+        return None
+    root = root.resolve()
+    try:
+        site = (root / "app" / "site").resolve()
+        site.relative_to(root)
+        batch_root = (site / "evidence" / "generation" / batch_id).resolve()
+        batch_root.relative_to(site)
+        candidate = (batch_root / name).resolve()
+        candidate.relative_to(batch_root)
+    except (OSError, RuntimeError, ValueError):
+        return None
+    return candidate if candidate.is_file() else None
+
+
+def read_public_batch(root: Path, batch_id: str) -> dict[str, Any] | None:
+    """Read the tracked, already-sanitised public snapshot for a known batch."""
+    source = published_batch_file(root, batch_id, "manifest.json")
+    if source is None:
+        return None
+    try:
+        value = json.loads(source.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, json.JSONDecodeError):
+        return None
+    if (
+        not isinstance(value, dict)
+        or value.get("id") != batch_id
+        or value.get("manifest_url") != f"evidence/generation/{batch_id}/manifest.json"
+        or not isinstance(value.get("records"), list)
+    ):
+        return None
+    records = []
+    images = set()
+    for record in value["records"]:
+        if not isinstance(record, dict):
+            return None
+        record = record.copy()
+        url = record.get("image_url")
+        if url is not None:
+            if not isinstance(url, str):
+                return None
+            name = url.rsplit("/", 1)[-1]
+            if (
+                not IMAGE_FILENAME.fullmatch(name)
+                or url != f"evidence/generation/{batch_id}/{name}"
+            ):
+                return None
+            record["available"] = bool(
+                record.get("available") and published_batch_file(root, batch_id, name)
+            )
+            if record["available"]:
+                images.add(name)
+        else:
+            record["available"] = False
+        records.append(record)
+    value["records"] = records
+    value["image_count"] = len(images)
+    value["record_count"] = len(records)
+    return value
+
+
 def public_metadata(manifest: dict[str, Any]) -> dict[str, Any]:
     metadata = {key: public_value(manifest[key]) for key in METADATA_FIELDS if key in manifest}
     checkpoint = manifest.get("checkpoint")
@@ -193,6 +258,10 @@ def public_batch(root: Path, batch_id: str) -> dict[str, Any] | None:
         return None
     family, title = BATCHES[batch_id]
     manifest, availability = read_manifest(root, batch_id)
+    if availability == "missing":
+        published = read_public_batch(root, batch_id)
+        if published is not None:
+            return published
     manifest = manifest or {}
     status = public_value(manifest.get("status")) if availability == "available" else availability
     status = status if isinstance(status, str) else "not_recorded"
@@ -244,8 +313,18 @@ def experiment_registry(root: Path) -> dict[str, Any]:
 
 def generation_image(root: Path, batch_id: str, name: str) -> Path | None:
     """Serve only images named by a valid manifest in an allowlisted batch."""
-    manifest, _ = read_manifest(root, batch_id)
+    if batch_id not in BATCHES or not IMAGE_FILENAME.fullmatch(name):
+        return None
+    manifest, availability = read_manifest(root, batch_id)
     if manifest is None:
+        if availability == "missing":
+            published = read_public_batch(root, batch_id)
+            if published is not None and any(
+                record["available"]
+                and record.get("image_url") == f"evidence/generation/{batch_id}/{name}"
+                for record in published["records"]
+            ):
+                return published_batch_file(root, batch_id, name)
         return None
     if not any(
         isinstance(record, dict) and record_filename(record) == name

@@ -11,17 +11,21 @@ splits and independent reviews, trains YOLO11n, records validation results and
 runs image/folder inference. A local website upload demo uses the saved duck
 checkpoint. See the [Apple Silicon baseline guide](docs/baseline.md).
 
-A reviewed real dataset and the first measured rubber-duck baseline are still
-required. The available generic smoke test and technical test fixtures do not
-establish duck accuracy. Synthetic comparisons, sealed-test evaluation and cloud
-deployment remain planned.
+The reviewed real pilot contains 55 photographs: 45 for training and 10 for
+validation. The first YOLO11n baseline has completed training, with validation
+metrics and plots saved in the website assets. This small validation split does
+not establish performance on unseen scenes. Hard-example comparisons,
+sealed-test evaluation and cloud deployment remain planned.
 
 The [published project notebook](https://holsoma.github.io/hide-the-duck/) documents the goal,
 raw images, draft annotation, recorded detector output and generator galleries.
 Its [batch annotation workspace](https://holsoma.github.io/hide-the-duck/annotator.html)
 supports multiple boxes per image, local browser storage, project backups and YOLO
 dataset export. Annotation completion still requires an independent review.
-See the [site README](app/README.md) to run it locally or publish a manual update. Follow the
+Website source in `app/site/` and the public evidence files are kept on `main`. The
+[Pages workflow](.github/workflows/pages.yml) exports and deploys website changes
+after they reach `main`; pull requests check the export without deploying.
+See the [site README](app/README.md) to run it locally or preview the export. Follow the
 [current two-week completion plan](docs/completion-plan.md) for the three-day check-in and submission.
 
 ## Quick start

@@ -194,6 +194,64 @@ def test_missing_and_traversed_generation_routes_return_not_found(running_server
     assert request(running_server, path)[0] == 404
 
 
+def test_clean_checkout_serves_tracked_public_evidence(running_server, repository):
+    site = repository / "app" / "site"
+    directory = site / "evidence"
+    directory.mkdir()
+    (directory / "raw-image.jpg").write_bytes(b"public raw image")
+    (directory / "smoke-prediction.jpg").write_bytes(b"public prediction")
+    (directory / "smoke-report.json").write_text(
+        json.dumps(
+            {
+                "checkpoint": "yolo11n.pt",
+                "detections": 4,
+                "evidence_kind": "recorded_generic_detector_smoke",
+                "not_a_duck_baseline": True,
+            }
+        ),
+        encoding="utf-8",
+    )
+    (repository / site_server.REPORT_PATH).unlink()
+    assert request(running_server, "/evidence/raw-image.jpg")[2] == b"public raw image"
+    assert request(running_server, "/evidence/smoke-prediction.jpg")[2] == b"public prediction"
+    status = json.loads(request(running_server, "/api/status")[2])
+    assert status["smoke"]["available"] is True
+    assert status["baseline"]["live_inference"] is False
+    report = json.loads(request(running_server, "/evidence/smoke-report.json")[2])
+    assert report["checkpoint"] == "yolo11n.pt"
+    assert report["not_a_duck_baseline"] is True
+
+    batch_id = "sdxl-ip-adapter-feasibility-retry1"
+    route = f"evidence/generation/{batch_id}"
+    batch = site / route
+    batch.mkdir(parents=True)
+    (batch / "candidate.png").write_bytes(b"public candidate")
+    summary = {
+        "id": batch_id,
+        "family": "sdxl",
+        "title": "SDXL / retry 1",
+        "manifest_status": "generated_unreviewed",
+        "manifest_url": f"{route}/manifest.json",
+        "image_count": 1,
+        "record_count": 1,
+        "settings": {},
+        "metadata": {},
+        "records": [
+            {
+                "id": "partial-occlusion",
+                "available": True,
+                "image_url": f"{route}/candidate.png",
+                "review_status": "pending",
+            }
+        ],
+    }
+    (batch / "manifest.json").write_text(json.dumps(summary), encoding="utf-8")
+    assert request(running_server, f"/{route}/manifest.json")[0] == 200
+    assert request(running_server, f"/{route}/candidate.png")[2] == b"public candidate"
+    registry = json.loads(request(running_server, "/api/experiments")[2])
+    assert next(item for item in registry["batches"] if item["id"] == batch_id) == summary
+
+
 def post_image(server, body=b"photo", content_type="image/png", extra_headers=None):
     connection = HTTPConnection("127.0.0.1", server.server_address[1], timeout=5)
     try:

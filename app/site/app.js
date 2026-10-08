@@ -100,14 +100,14 @@ function setStage(stage, focus = false) {
   const docButton = byId("stage-document");
   if (stage === "raw") {
     status.textContent = state.custom ? "BROWSER PREVIEW" : "LOCAL SAMPLE";
-    title.textContent = "Start with the photograph.";
+    title.textContent = "Original photograph";
     description.textContent = "Keep the original image and record its source, scene group and conditions before labelling.";
     setFacts(byId("stage-facts"), [["Image source", state.custom ? "Chosen in this browser" : "Local sample"], ["Dataset split", "Not assigned"], ["Review status", "Awaiting review"]]);
     docButton.dataset.document = "data-guide.md";
     docButton.textContent = "Read the data guide ↗";
   } else if (stage === "annotation") {
     status.textContent = "DRAFT, NOT REVIEWED";
-    title.textContent = "Label the visible duck.";
+    title.textContent = "Draft duck annotation";
     description.textContent = "Use a tight box around the visible duck. Keep the same box rule across clear and occluded images. A reviewer must check each label.";
     byId("annotation-instructions").textContent = state.custom
       ? "Draw a box around the visible duck, or enter its pixel coordinates. No annotation was supplied with this image."
@@ -118,7 +118,7 @@ function setStage(stage, focus = false) {
     renderBox();
   } else {
     status.textContent = state.custom ? "LIVE INFERENCE NOT CONNECTED" : recorded ? "RECORDED ENVIRONMENT CHECK" : "RECORDED OUTPUT UNAVAILABLE";
-    title.textContent = state.custom ? "This image has not been detected." : "Run the detector. Read its misses.";
+    title.textContent = state.custom ? "Uploaded photograph without predictions" : "Recorded general-detector output";
     description.textContent = state.custom
       ? "Your image stays in this browser. A trained duck model and an inference endpoint are still required to make predictions."
       : "This saved general-detector run checks the environment. The first duck baseline uses 55 reviewed photographs; open the detector page to test its saved checkpoint.";
@@ -450,6 +450,59 @@ async function loadExperiments() {
   }
 }
 
+function showFluxCandidate(record) {
+  byId("candidate-title").textContent = `FLUX.2 Klein / ${record.condition}`;
+  const preview = byId("candidate-image");
+  preview.hidden = false;
+  preview.src = siteUrl(record.image);
+  preview.alt = record.caption;
+  byId("candidate-unavailable").hidden = true;
+  byId("candidate-decision").textContent = "UPLOADED OUTPUT / REVIEW PENDING";
+  byId("candidate-prompt").textContent = `Branch prompt for this scene: ${record.prompt}`;
+  setFacts(byId("candidate-facts"), [
+    ["Uploaded image", `${record.width} × ${record.height} JPEG`],
+    ["Reference", "Same reference duck image for all five outputs"],
+  ]);
+  const observations = Array.isArray(record.observations) ? record.observations.join(" ") : record.caption;
+  byId("candidate-review-note").textContent = `Visual notes: ${observations} Formal validity review and bounding-box annotation are pending.`;
+  byId("candidate-dialog").showModal();
+  byId("candidate-dialog").scrollTop = 0;
+}
+
+async function loadFluxEvidence() {
+  const gallery = byId("flux2-gallery");
+  if (!gallery) return;
+  try {
+    const response = await fetch(siteUrl("assets/flux2-klein/evidence.json"));
+    if (!response.ok) throw new Error("unavailable");
+    const evidence = await response.json();
+    if (!Array.isArray(evidence.images) || evidence.images.length !== 5) throw new Error("invalid evidence");
+    const cards = evidence.images.map((record) => {
+      if (!/^assets\/flux2-klein\/[a-z0-9-]+\.jpg$/.test(record.image)) throw new Error("invalid image");
+      const card = document.createElement("button");
+      card.type = "button"; card.className = "candidate-card";
+      card.setAttribute("aria-label", `Inspect FLUX.2 Klein, ${record.condition}`);
+      card.setAttribute("aria-haspopup", "dialog");
+      const photo = document.createElement("img");
+      photo.src = siteUrl(record.image); photo.alt = record.caption;
+      photo.loading = "lazy"; photo.width = record.width; photo.height = record.height;
+      photo.addEventListener("error", () => photo.replaceWith(missingCandidateImage()));
+      const caption = document.createElement("span");
+      caption.className = "candidate-caption"; caption.textContent = record.condition;
+      const note = document.createElement("span");
+      note.className = "flux-observation"; note.textContent = record.caption;
+      const review = document.createElement("span");
+      review.className = "candidate-meta"; review.textContent = "Review pending";
+      card.append(photo, caption, note, review);
+      card.addEventListener("click", () => showFluxCandidate(record));
+      return card;
+    });
+    gallery.replaceChildren(...cards);
+  } catch {
+    gallery.textContent = "The FLUX.2 images could not be loaded. Refresh the page to try again.";
+  }
+}
+
 const documentLabels = {
   "research-phases.md": "Research phases", "data-guide.md": "Data and annotation guide",
   "experiments.md": "Training experiment procedure", "evaluation.md": "Evaluation protocol",
@@ -623,3 +676,4 @@ renderBox();
 loadEvidence();
 loadCollection();
 loadExperiments();
+loadFluxEvidence();

@@ -104,8 +104,10 @@ def test_export_versions_changed_assets_on_every_page_without_changing_source(
         assert script[1] != updated_script[1]
         assert stylesheet[1] == updated_stylesheet[1]
         for unchanged in (
-            'src="https://example.com/remote.js"', 'src="missing.js"',
-            'href="https://example.com/remote.css"', 'href="missing.css"',
+            'src="https://example.com/remote.js"',
+            'src="missing.js"',
+            'href="https://example.com/remote.css"',
+            'href="missing.css"',
         ):
             assert unchanged in after
         assert (site / name).read_text() == html
@@ -160,3 +162,67 @@ def test_export_copies_only_recorded_generator_images_and_public_manifests(
     assert json.loads(public_manifest)["records"][0]["review_status"] == "pending"
     assert not (destination / "evidence" / "generation" / batch_id / "model.pt").exists()
     assert not (destination / "evidence" / "generation" / batch_id / "unlisted.png").exists()
+
+
+def test_clean_checkout_export_preserves_tracked_public_evidence(source_repository, tmp_path):
+    site = source_repository / "app" / "site"
+    batch_id = "sdxl-ip-adapter-feasibility-retry1"
+    route = f"evidence/generation/{batch_id}"
+    directory = site / route
+    directory.mkdir(parents=True)
+    (directory / "candidate.png").write_bytes(b"already-public image")
+    summary = {
+        "id": batch_id,
+        "family": "sdxl",
+        "title": "SDXL / retry 1",
+        "manifest_status": "generated_unreviewed",
+        "manifest_url": f"{route}/manifest.json",
+        "image_count": 1,
+        "record_count": 1,
+        "settings": {"steps": 30, "ip_adapter_scale": 0.6},
+        "metadata": {"reference_sha256": "recorded-reference-hash"},
+        "records": [
+            {
+                "id": "partial-occlusion",
+                "hard_case": "partial occlusion",
+                "prompt": "A duck behind a mug",
+                "seed": 62001,
+                "generation_seconds": 42.0,
+                "available": True,
+                "image_url": f"{route}/candidate.png",
+                "review_status": "pending",
+            }
+        ],
+    }
+    (directory / "manifest.json").write_text(json.dumps(summary), encoding="utf-8")
+    (site / "experiment-evidence.json").write_text(
+        json.dumps({"batches": [summary]}), encoding="utf-8"
+    )
+    (site / "evidence" / "raw-image.jpg").write_bytes(b"already-public raw image")
+    (site / "evidence" / "smoke-prediction.jpg").write_bytes(b"already-public prediction")
+    (site / "evidence" / "smoke-report.json").write_text(
+        json.dumps(
+            {
+                "checkpoint": "yolo11n.pt",
+                "detections": 4,
+                "evidence_kind": "recorded_generic_detector_smoke",
+                "not_a_duck_baseline": True,
+            }
+        ),
+        encoding="utf-8",
+    )
+    assert not (source_repository / "outputs").exists()
+    destination = exporter.export_site(tmp_path / "release", source_repository)
+    registry = json.loads((destination / "experiment-evidence.json").read_text())
+    assert next(item for item in registry["batches"] if item["id"] == batch_id) == summary
+    assert json.loads((destination / summary["manifest_url"]).read_text()) == summary
+    assert (
+        destination / summary["records"][0]["image_url"]
+    ).read_bytes() == b"already-public image"
+    status = json.loads((destination / "project-status.json").read_text())
+    assert status["smoke"]["available"] is True
+    assert status["baseline"]["live_inference"] is False
+    assert (
+        json.loads((destination / "evidence/smoke-report.json").read_text())["not_a_duck_baseline"]
+        is True
+    )

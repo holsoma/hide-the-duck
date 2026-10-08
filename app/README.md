@@ -120,13 +120,26 @@ for concurrent uploads. It checks image type, a 16 MB byte limit and a 24 millio
 pixel limit. This is a local demonstration server, not a cloud production service.
 Running without `--checkpoint` keeps the documentation/annotation site available.
 
-## Manual GitHub Pages publication
+## GitHub Pages publication from main
 
 The published notebook is at [holsoma.github.io/hide-the-duck](https://holsoma.github.io/hide-the-duck/).
 Its first publication on 6 October 2026 includes all 25 distinct generator candidates.
 The 20 candidates from the uploaded 512 px and SDXL batches remain pending review.
 
-Build a fresh static snapshot:
+Keep website source in `app/site/` and the public evidence files on `main`. The
+[`pages.yml` workflow](../.github/workflows/pages.yml) runs the static exporter when
+website files, public documentation or experiment files change on `main`. It uses
+Python 3.11 and the standard library, with no model installation or training.
+Pull requests to `main` run the same export check without uploading or deploying.
+
+In repository **Settings > Pages**, select **GitHub Actions** as the build and
+deployment source. The workflow uploads `outputs/pages` as a Pages artefact and
+deploys it through the `github-pages` environment. The generated files are not
+committed to a deployment branch. The former `gh-pages` branch is no longer used.
+To repeat publication without a source change, run **Publish project website**
+from the **Actions** tab with `main` selected.
+
+Build a fresh static snapshot locally:
 
 ```powershell
 python app/export_site.py
@@ -141,10 +154,10 @@ include model weights, full datasets, private reference files, the internal time
 or raw generator manifests. It copies only allowlisted candidate images and selected
 metadata; it does not publish the generator output directories as directory listings.
 
-Publish the release directory as the root of the repository's `gh-pages` branch.
-Configure GitHub Pages to **Deploy from a branch**, select `gh-pages` and `/ (root)`.
-Updates are an explicit export and push to that branch. Source-branch changes do not
-publish the site. No custom GitHub Actions workflow is used.
+The committed public evidence also supplies a complete export from a fresh
+checkout. Local recorded runs can supply newer evidence when present; commit
+the intended public assets before publishing an update. Keep generated preview
+directories under `outputs/` out of Git.
 
 Pages serves HTML, CSS, JavaScript and recorded evidence. Its detector page sends
 predictions to the local Python server started with your checkpoint. Image preview
@@ -197,8 +210,9 @@ Open `detector.html` on Pages or locally. Select **Check connection**, then choo
 an upload or preset and run the local detector. The same page includes the first
 55-image baseline, its three annotation imports, YOLO11n architecture and
 the [CoreWeave pilot training report](https://forge.coreweave.com/wandb/monkeyyey-singapore-institute-of-technology/hide-the-duck/reports/Hide-the-Duck-real-image-pilot-baseline--VmlldzoxODA3MTIzMg).
-The report is embedded at full width with a height of 1024 px. Completed run
-metrics and saved plots await export; the dataset counts are already available.
+The report is embedded at full width with a height of 1024 px. The completed
+27-epoch baseline's validation metrics, training curves, confusion matrix and
+precision-recall curve are saved in the website assets alongside the dataset counts.
 
 Export the completed run's public validation evidence from the training machine:
 
@@ -208,8 +222,8 @@ python app/export_training.py --run "outputs/baseline/<run>"
 
 The command replaces `app/site/assets/training/summary.json` and copies selected
 plots. It exports no weights or photographs. Reload the detector page and
-open **Training results**. Commit the exported assets and explicitly publish a new
-Pages snapshot to share them online. See [the baseline guide](../docs/baseline.md)
+open **Training results**. Commit the exported assets and merge them into `main`
+to publish them through the Pages workflow. See [the baseline guide](../docs/baseline.md)
 for the report embed flag and access requirements. The exporter keeps the configured
 CoreWeave report by default. Another report can be previewed by pasting its URL
 into the form. That preview changes only the current tab. The form and exporter
