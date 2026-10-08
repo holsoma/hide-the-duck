@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "title": "First real-image baseline",
+  "dataset": {
+    "images": 55,
+    "annotation_imports": 3,
+    "source_import_images": [
+      30,
+      15,
+      10
+    ],
+    "counts": {
+      "train": {
+        "images": 45,
+        "objects": 40,
+        "groups": 3,
+        "negatives": 5
+      },
+      "val": {
+        "images": 10,
+        "objects": 7,
+        "groups": 1,
+        "negatives": 3
+      }
+    },
+    "conditions": {
+      "train": {
+        "unobscured": 30,
+        "no-duck": 5,
+        "partial-occlusion": 8,
+        "heavy-occlusion": 2
+      },
+      "val": {
+        "unobscured": 4,
+        "no-duck": 3,
+        "partial-occlusion": 3
+      }
+    },
+    "review_status": "approved",
+    "dataset_fingerprint": "ae96eb944f904139f3cd45aeab5d1582d7904e726f0747514f8e365e79959528"
+  },
+  "model": {
+    "architecture": "YOLO11n",
+    "starting_checkpoint": "yolo11n.pt",
+    "class_names": {
+      "0": "duck"
+    },
+    "description": "A pretrained Ultralytics YOLO11n detector is fine-tuned to locate one class: rubber duck.",
+    "evidence": "Repository configuration and detector source; selected run settings await export.",
+    "stages": [
+      {
+        "name": "Image input",
+        "description": "Resize and pad the photograph to the configured input size."
+      },
+      {
+        "name": "Feature extraction",
+        "description": "Convolution and C3k2 blocks learn visual features. SPPF pooling and C2PSA attention combine context."
+      },
+      {
+        "name": "Feature combination",
+        "description": "Upsampling and concatenation combine fine and coarse image features."
+      },
+      {
+        "name": "Duck detection",
+        "description": "Three detection scales, at strides 8, 16 and 32, predict duck boxes and confidence scores. Overlapping predictions are filtered."
+      }
+    ]
+  },
+  "configured_training": {
+    "epochs": 50,
+    "patience": 15,
+    "batch_size": 8,
+    "image_size": 640,
+    "optimiser": "AdamW",
+    "learning_rate": 0.001,
+    "seed": 42,
+    "settings_verified_for_published_run": false
+  },
+  "run": {
+    "id": "y9c7q3bn",
+    "url": "https://wandb.ai/monkeyyey-singapore-institute-of-technology/hide-the-duck/runs/y9c7q3bn",
+    "metrics_status": "awaiting_export",
+    "report_embed_url": "",
+    "note": "Measured settings and results await export from the selected run. Repository defaults do not confirm completed epochs."
+  }
+}

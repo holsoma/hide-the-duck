@@ -16,7 +16,9 @@ dist/
 build/
 
 # Data, generated artefacts and experiment outputs
-data/
+/data/
+/label/
+/labels/
 datasets/
 outputs/
 runs/

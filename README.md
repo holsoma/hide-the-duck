@@ -6,7 +6,27 @@ The project covers bounding-box detection only. Segmentation, online generation 
 
 ## Current status
 
-Repository and experiment scaffolding are implemented. Configuration loading and its tests are functional. Dataset collection, detector integration, offline generator selection, training, the comparison interface and deployment are **planned, not implemented**. No measurements are reported yet.
+The baseline implementation imports browser annotation exports, checks grouped
+splits and independent reviews, trains YOLO11n, records validation results and
+runs image/folder inference. A local website upload demo uses the saved duck
+checkpoint. See the [Apple Silicon baseline guide](docs/baseline.md).
+
+The reviewed real pilot contains 55 photographs: 45 for training and 10 for
+validation. The first YOLO11n baseline has completed training, with validation
+metrics and plots saved in the website assets. This small validation split does
+not establish performance on unseen scenes. Hard-example comparisons,
+sealed-test evaluation and cloud deployment remain planned.
+
+The [published project notebook](https://holsoma.github.io/hide-the-duck/) documents the goal,
+raw images, draft annotation, recorded detector output and generator galleries.
+Its [batch annotation workspace](https://holsoma.github.io/hide-the-duck/annotator.html)
+supports multiple boxes per image, local browser storage, project backups and YOLO
+dataset export. Annotation completion still requires an independent review.
+Website source in `app/site/` and the public evidence files are kept on `main`. The
+[Pages workflow](.github/workflows/pages.yml) exports and deploys website changes
+after they reach `main`; pull requests check the export without deploying.
+See the [site README](app/README.md) to run it locally or preview the export. Follow the
+[current two-week completion plan](docs/completion-plan.md) for the three-day check-in and submission.
 
 ## Quick start
 
@@ -36,15 +56,26 @@ hide-duck-config configs/baseline.yaml
 pytest
 ```
 
-For GPU, W&B and training dependencies, continue with [first-time setup](docs/setup.md). Do not run planned training commands until the dataset, model and configuration decisions marked `PENDING` are resolved.
+For the Mac baseline, install `python -m pip install -e '.[baseline,dev]'` and follow
+the [collection-to-detector commands](docs/baseline.md). Dataset review and grouped
+split checks are enforced before training. W&B is optional and disabled in this
+baseline runner. General environment guidance is in [first-time setup](docs/setup.md).
+
+For the Week 1 generator feasibility spike on an Apple Silicon Mac, follow [the LlamaGen setup](docs/llamagen-mac.md). The separate stage-two 512 px follow-up is documented in [the LlamaGen 512 px Mac trial guide](docs/llamagen-512-mac.md).
+
+The [generator evidence guide](docs/generator-evidence.md) inventories the uploaded batches. Both LlamaGen 512 px prompt batches and both completed SDXL retries now have five images and a manifest each; independent reviews remain pending. The original SDXL directory has an incomplete manifest and no images. The remaining LlamaGen review and provenance checks are recorded in [the audit](experiments/llamagen-512-feasibility/audit.md), and the SDXL settings and changed reference hashes are recorded in [the trial record](experiments/sdxl-image-conditioned-feasibility/results.md). Further SDXL tuning is paused until the real baseline and local demonstration work.
 
 ## Documentation
 
 - [Start by task](docs/index.md)
+- [Current two-week completion plan](docs/completion-plan.md)
+- [Local documentation and evidence site](app/README.md)
+- [Uploaded generator evidence and review status](docs/generator-evidence.md)
 - [Project plan and acceptance criteria](docs/project-plan.md)
-- [Eight-week delivery plan](docs/weekly-plan.md)
+- [Earlier eight-week delivery plan](docs/weekly-plan.md)
 - [Repository guide](docs/repository-guide.md)
 - [Data and annotation guide](docs/data-guide.md)
+- [Working real-image baseline on Apple Silicon](docs/baseline.md)
 - [Experiment procedure](docs/experiments.md)
 - [W&B conventions](docs/wandb.md)
 - [Evaluation protocol](docs/evaluation.md)
@@ -53,7 +84,6 @@ For GPU, W&B and training dependencies, continue with [first-time setup](docs/se
 
 ## Immediate decisions
 
-1. Assign the four roles in the [weekly plan](docs/weekly-plan.md) and select the annotation tool.
-2. Run the detector smoke test and time-box the generator feasibility check before choosing checkpoints.
-3. Approve the collection protocol, condition labels and scene-grouped split policy before collecting data.
-
+1. Follow the [two-person completion schedule](docs/completion-plan.md): one lead handles models and the site, and one member handles collection and annotation.
+2. Calibrate visible-extent annotations, assign whole scene groups to splits and run training on the first reviewed pilot batch.
+3. Deliver local inference with a real-trained duck checkpoint for the check-in before resuming bounded synthetic experiments.

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Yellow rubber duck</title>
+  <path fill="#ffcf25" d="M7 33c5 4 9 6 16 5-2-3-3-7-3-11a16 16 0 1 1 30 8c4 4 6 8 6 12 0 9-10 13-24 13C17 60 6 54 6 44c0-4 0-8 1-11Z"/>
+  <path fill="#f4b61b" d="M12 44c6 10 29 12 40 4-1 6-9 10-20 10S14 53 12 44Z"/>
+  <path fill="#ff822d" d="M45 27h14c3 0 4 3 2 5l-12 6c-3 1-6-2-6-5 0-2 1-4 2-6Z"/>
+  <circle cx="39" cy="24" r="3.5" fill="#17251e"/>
+  <circle cx="40" cy="23" r="1" fill="#fff"/>
+</svg>

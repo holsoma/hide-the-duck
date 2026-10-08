@@ -1,0 +1,63 @@
+{
+  "generator": "FoundationVision/LlamaGen",
+  "checkpoint": "/Users/amosloh/.cache/hide-the-duck/LlamaGen/pretrained_models/t2i_XL_stage1_256.pt",
+  "tokenizer_checkpoint": "/Users/amosloh/.cache/hide-the-duck/LlamaGen/pretrained_models/vq_ds16_t2i.pt",
+  "text_encoder": "google/flan-t5-xl",
+  "device": "cpu",
+  "python": "3.11.16",
+  "platform": "macOS-26.6.2-arm64-arm-64bit",
+  "torch_version": "2.14.0",
+  "transformers_version": "5.17.0",
+  "upstream_checkout": "/Users/amosloh/.cache/hide-the-duck/LlamaGen",
+  "prompt_file_sha256": "0772602513c1e6f369558d5d54fd68f04bbde837f5ba1e2cd59fac1b0ab6a289",
+  "image_size": 256,
+  "seed_start": 11,
+  "cfg_scale": 7.5,
+  "temperature": 1.0,
+  "top_k": 1000,
+  "top_p": 1.0,
+  "left_padding": true,
+  "mps_fallback": true,
+  "records": [
+    {
+      "index": 0,
+      "prompt": "one yellow rubber duck partially hidden behind a ceramic mug on a kitchen table",
+      "seed": 11,
+      "path": "outputs/generator/llamagen-xl-256/candidate-00-seed-11.png",
+      "generation_seconds": 24.409,
+      "peak_gpu_memory_mb": null
+    },
+    {
+      "index": 1,
+      "prompt": "one small yellow rubber duck among cluttered stationery and household objects",
+      "seed": 12,
+      "path": "outputs/generator/llamagen-xl-256/candidate-01-seed-12.png",
+      "generation_seconds": 22.475,
+      "peak_gpu_memory_mb": null
+    },
+    {
+      "index": 2,
+      "prompt": "a tiny yellow rubber duck far away on a large tabletop, wide viewpoint",
+      "seed": 13,
+      "path": "outputs/generator/llamagen-xl-256/candidate-02-seed-13.png",
+      "generation_seconds": 22.491,
+      "peak_gpu_memory_mb": null
+    },
+    {
+      "index": 3,
+      "prompt": "a yellow rubber duck photographed from a low rear three-quarter viewpoint",
+      "seed": 14,
+      "path": "outputs/generator/llamagen-xl-256/candidate-03-seed-14.png",
+      "generation_seconds": 22.492,
+      "peak_gpu_memory_mb": null
+    },
+    {
+      "index": 4,
+      "prompt": "a yellow rubber duck beside a duck drawing and a yellow non-duck object",
+      "seed": 15,
+      "path": "outputs/generator/llamagen-xl-256/candidate-04-seed-15.png",
+      "generation_seconds": 22.494,
+      "peak_gpu_memory_mb": null
+    }
+  ]
+}

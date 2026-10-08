@@ -1,0 +1,2 @@
+# Preserve the prepared dataset's exact bytes for its SHA-256 audit on all systems.
+data/real-pilot-55/** -text whitespace=cr-at-eol

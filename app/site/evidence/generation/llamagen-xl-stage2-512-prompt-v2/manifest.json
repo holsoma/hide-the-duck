@@ -1,0 +1,116 @@
+{
+  "id": "llamagen-xl-stage2-512-prompt-v2",
+  "family": "llamagen512",
+  "title": "LlamaGen 512 px / prompt revision 2",
+  "manifest_status": "not_recorded",
+  "manifest_url": "evidence/generation/llamagen-xl-stage2-512-prompt-v2/manifest.json",
+  "image_count": 5,
+  "record_count": 5,
+  "settings": {
+    "image_size": 512,
+    "downsample_size": 16,
+    "latent_size": 32,
+    "gpt_block_size": 1024,
+    "generated_image_tokens": 1024,
+    "vq_decoder_shape_per_image": [
+      1,
+      8,
+      32,
+      32
+    ],
+    "vq_codebook_size": 16384,
+    "vq_codebook_embed_dim": 8,
+    "vq_model": "VQ-16",
+    "gpt_model": "GPT-XL",
+    "gpt_type": "t2i",
+    "class_token_num": 120,
+    "text_encoder_max_length": 120,
+    "cfg_scale": 7.5,
+    "temperature": 1.0,
+    "top_k": 1000,
+    "top_p": 1.0,
+    "sample_logits": true,
+    "left_padding": true,
+    "precision_policy": "float16 on MPS; float32 on CPU",
+    "precision": "float16"
+  },
+  "metadata": {
+    "generator": "FoundationVision/LlamaGen",
+    "device_requested": "auto",
+    "device_used": "mps",
+    "prompt_file_sha256": "dd1e582bcf266f8f907a9dd5eafb581d3f224f1a62350788e5f77ec19173c730",
+    "python": "3.11.16",
+    "platform": "macOS-26.6.2-arm64-arm-64bit",
+    "torch_version": "2.14.0",
+    "torchvision_version": "0.29.0",
+    "transformers_version": "4.57.6",
+    "huggingface_hub_version": "0.36.2",
+    "accelerate_version": "1.15.0",
+    "sentencepiece_version": "0.2.2",
+    "run_started_utc": "2026-09-24T07:48:11.036074+00:00",
+    "run_finished_utc": "2026-09-24T07:49:49.496865+00:00",
+    "checkpoint": "t2i_XL_stage2_512.pt",
+    "checkpoint_repository": "peizesun/llamagen_t2i",
+    "checkpoint_sha256": "7d02d368751c21b61dc3914b0ccba70fc913dafc063dd5b16bc9abf7091f8be1",
+    "tokenizer_checkpoint": "vq_ds16_t2i.pt",
+    "text_encoder": "google/flan-t5-xl",
+    "revisions": {
+      "upstream": {
+        "commit": "ce98ec41803a74a90ce68c40ababa9eaeffeb4ec",
+        "working_tree_dirty": true
+      }
+    }
+  },
+  "records": [
+    {
+      "id": "partial-occlusion",
+      "hard_case": "partial occlusion",
+      "prompt": "Product photograph of one inanimate molded plastic bath toy shaped like a duck, the familiar yellow rubber duck toy. It has a smooth glossy plastic body, round black bead eyes and a flat orange bill. The toy is partly hidden behind a ceramic mug on a kitchen table, with enough of its head and body visible to identify and box it.",
+      "seed": 51201,
+      "generation_seconds": 17.851,
+      "available": true,
+      "image_url": "evidence/generation/llamagen-xl-stage2-512-prompt-v2/candidate-00-partial-occlusion-seed-51201.png",
+      "review_status": "pending"
+    },
+    {
+      "id": "small-clutter",
+      "hard_case": "small target in clutter",
+      "prompt": "Product photograph of one inanimate molded plastic bath toy shaped like a duck, the familiar yellow rubber duck toy. It has a smooth glossy plastic body, round black bead eyes and a flat orange bill. The toy is small but clearly visible among cluttered stationery and household objects on a desk.",
+      "seed": 51202,
+      "generation_seconds": 18.048,
+      "available": true,
+      "image_url": "evidence/generation/llamagen-xl-stage2-512-prompt-v2/candidate-01-small-clutter-seed-51202.png",
+      "review_status": "pending"
+    },
+    {
+      "id": "distant-target",
+      "hard_case": "small distant target",
+      "prompt": "Wide photograph of one inanimate molded plastic bath toy shaped like a duck, the familiar yellow rubber duck toy. It has a smooth glossy plastic body, round black bead eyes and a flat orange bill. The toy is tiny and far away on a large tabletop, with much empty table around it.",
+      "seed": 51203,
+      "generation_seconds": 18.331,
+      "available": true,
+      "image_url": "evidence/generation/llamagen-xl-stage2-512-prompt-v2/candidate-02-distant-target-seed-51203.png",
+      "review_status": "pending"
+    },
+    {
+      "id": "unusual-viewpoint",
+      "hard_case": "unusual viewpoint",
+      "prompt": "Low rear three-quarter product photograph of one inanimate molded plastic bath toy shaped like a duck, the familiar yellow rubber duck toy. It has a smooth glossy plastic body, a molded tail, round black bead eyes and a flat orange bill visible in profile.",
+      "seed": 51204,
+      "generation_seconds": 18.501,
+      "available": true,
+      "image_url": "evidence/generation/llamagen-xl-stage2-512-prompt-v2/candidate-03-unusual-viewpoint-seed-51204.png",
+      "review_status": "pending"
+    },
+    {
+      "id": "duck-like-distractor",
+      "hard_case": "duck-like distractor",
+      "prompt": "Product photograph of one inanimate molded plastic bath toy shaped like a duck, the familiar yellow rubber duck toy. It has a smooth glossy plastic body, round black bead eyes and a flat orange bill. Beside it on the table are a printed illustration of a real mallard bird and a smooth yellow lemon. Keep all three objects separate and distinct, with the toy duck clearly visible.",
+      "seed": 51205,
+      "generation_seconds": 18.545,
+      "available": true,
+      "image_url": "evidence/generation/llamagen-xl-stage2-512-prompt-v2/candidate-04-duck-like-distractor-seed-51205.png",
+      "review_status": "pending"
+    }
+  ]
+}

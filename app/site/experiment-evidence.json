@@ -1,0 +1,472 @@
+{
+  "batches": [
+    {
+      "id": "llamagen-xl-stage2-512",
+      "family": "llamagen512",
+      "title": "LlamaGen 512 px / original prompts",
+      "manifest_status": "not_recorded",
+      "manifest_url": "evidence/generation/llamagen-xl-stage2-512/manifest.json",
+      "image_count": 5,
+      "record_count": 5,
+      "settings": {
+        "image_size": 512,
+        "downsample_size": 16,
+        "latent_size": 32,
+        "gpt_block_size": 1024,
+        "generated_image_tokens": 1024,
+        "vq_decoder_shape_per_image": [
+          1,
+          8,
+          32,
+          32
+        ],
+        "vq_codebook_size": 16384,
+        "vq_codebook_embed_dim": 8,
+        "vq_model": "VQ-16",
+        "gpt_model": "GPT-XL",
+        "gpt_type": "t2i",
+        "class_token_num": 120,
+        "text_encoder_max_length": 120,
+        "cfg_scale": 7.5,
+        "temperature": 1.0,
+        "top_k": 1000,
+        "top_p": 1.0,
+        "sample_logits": true,
+        "left_padding": true,
+        "precision_policy": "float16 on MPS; float32 on CPU",
+        "precision": "float16"
+      },
+      "metadata": {
+        "generator": "FoundationVision/LlamaGen",
+        "device_requested": "auto",
+        "device_used": "mps",
+        "prompt_file_sha256": "0368998ea9a71b5d1d3a8df42549699a659f97380a409ab00f86d854b8169331",
+        "python": "3.11.16",
+        "platform": "macOS-26.6.2-arm64-arm-64bit",
+        "torch_version": "2.14.0",
+        "torchvision_version": "0.29.0",
+        "transformers_version": "4.57.6",
+        "huggingface_hub_version": "0.36.2",
+        "accelerate_version": "1.15.0",
+        "sentencepiece_version": "0.2.2",
+        "run_started_utc": "2026-09-24T06:58:01.516764+00:00",
+        "run_finished_utc": "2026-09-24T06:59:44.325244+00:00",
+        "checkpoint": "t2i_XL_stage2_512.pt",
+        "checkpoint_repository": "peizesun/llamagen_t2i",
+        "checkpoint_sha256": "7d02d368751c21b61dc3914b0ccba70fc913dafc063dd5b16bc9abf7091f8be1",
+        "tokenizer_checkpoint": "vq_ds16_t2i.pt",
+        "text_encoder": "google/flan-t5-xl",
+        "revisions": {
+          "upstream": {
+            "commit": "ce98ec41803a74a90ce68c40ababa9eaeffeb4ec",
+            "working_tree_dirty": true
+          }
+        }
+      },
+      "records": [
+        {
+          "id": "partial-occlusion",
+          "hard_case": "partial occlusion",
+          "prompt": "A single recognisable yellow rubber duck partly hidden behind a ceramic mug on a kitchen table, with its head and bill visible, realistic photograph",
+          "seed": 51201,
+          "generation_seconds": 19.407,
+          "available": true,
+          "image_url": "evidence/generation/llamagen-xl-stage2-512/candidate-00-partial-occlusion-seed-51201.png",
+          "review_status": "pending"
+        },
+        {
+          "id": "small-clutter",
+          "hard_case": "small target in clutter",
+          "prompt": "A small yellow rubber duck among cluttered stationery and household objects on a desk, the duck remains a distinct visible object, realistic photograph",
+          "seed": 51202,
+          "generation_seconds": 18.165,
+          "available": true,
+          "image_url": "evidence/generation/llamagen-xl-stage2-512/candidate-01-small-clutter-seed-51202.png",
+          "review_status": "pending"
+        },
+        {
+          "id": "distant-target",
+          "hard_case": "small distant target",
+          "prompt": "A tiny yellow rubber duck far away on a large tabletop, wide view with much empty table around it, realistic photograph",
+          "seed": 51203,
+          "generation_seconds": 18.363,
+          "available": true,
+          "image_url": "evidence/generation/llamagen-xl-stage2-512/candidate-02-distant-target-seed-51203.png",
+          "review_status": "pending"
+        },
+        {
+          "id": "unusual-viewpoint",
+          "hard_case": "unusual viewpoint",
+          "prompt": "A recognisable yellow rubber duck photographed from a low rear three-quarter viewpoint, realistic close photograph",
+          "seed": 51204,
+          "generation_seconds": 18.49,
+          "available": true,
+          "image_url": "evidence/generation/llamagen-xl-stage2-512/candidate-03-unusual-viewpoint-seed-51204.png",
+          "review_status": "pending"
+        },
+        {
+          "id": "duck-like-distractor",
+          "hard_case": "duck-like distractor",
+          "prompt": "One yellow rubber duck beside a printed drawing of a duck and a smooth yellow lemon on a table, all three objects distinct, realistic photograph",
+          "seed": 51205,
+          "generation_seconds": 18.558,
+          "available": true,
+          "image_url": "evidence/generation/llamagen-xl-stage2-512/candidate-04-duck-like-distractor-seed-51205.png",
+          "review_status": "pending"
+        }
+      ]
+    },
+    {
+      "id": "llamagen-xl-stage2-512-prompt-v2",
+      "family": "llamagen512",
+      "title": "LlamaGen 512 px / prompt revision 2",
+      "manifest_status": "not_recorded",
+      "manifest_url": "evidence/generation/llamagen-xl-stage2-512-prompt-v2/manifest.json",
+      "image_count": 5,
+      "record_count": 5,
+      "settings": {
+        "image_size": 512,
+        "downsample_size": 16,
+        "latent_size": 32,
+        "gpt_block_size": 1024,
+        "generated_image_tokens": 1024,
+        "vq_decoder_shape_per_image": [
+          1,
+          8,
+          32,
+          32
+        ],
+        "vq_codebook_size": 16384,
+        "vq_codebook_embed_dim": 8,
+        "vq_model": "VQ-16",
+        "gpt_model": "GPT-XL",
+        "gpt_type": "t2i",
+        "class_token_num": 120,
+        "text_encoder_max_length": 120,
+        "cfg_scale": 7.5,
+        "temperature": 1.0,
+        "top_k": 1000,
+        "top_p": 1.0,
+        "sample_logits": true,
+        "left_padding": true,
+        "precision_policy": "float16 on MPS; float32 on CPU",
+        "precision": "float16"
+      },
+      "metadata": {
+        "generator": "FoundationVision/LlamaGen",
+        "device_requested": "auto",
+        "device_used": "mps",
+        "prompt_file_sha256": "dd1e582bcf266f8f907a9dd5eafb581d3f224f1a62350788e5f77ec19173c730",
+        "python": "3.11.16",
+        "platform": "macOS-26.6.2-arm64-arm-64bit",
+        "torch_version": "2.14.0",
+        "torchvision_version": "0.29.0",
+        "transformers_version": "4.57.6",
+        "huggingface_hub_version": "0.36.2",
+        "accelerate_version": "1.15.0",
+        "sentencepiece_version": "0.2.2",
+        "run_started_utc": "2026-09-24T07:48:11.036074+00:00",
+        "run_finished_utc": "2026-09-24T07:49:49.496865+00:00",
+        "checkpoint": "t2i_XL_stage2_512.pt",
+        "checkpoint_repository": "peizesun/llamagen_t2i",
+        "checkpoint_sha256": "7d02d368751c21b61dc3914b0ccba70fc913dafc063dd5b16bc9abf7091f8be1",
+        "tokenizer_checkpoint": "vq_ds16_t2i.pt",
+        "text_encoder": "google/flan-t5-xl",
+        "revisions": {
+          "upstream": {
+            "commit": "ce98ec41803a74a90ce68c40ababa9eaeffeb4ec",
+            "working_tree_dirty": true
+          }
+        }
+      },
+      "records": [
+        {
+          "id": "partial-occlusion",
+          "hard_case": "partial occlusion",
+          "prompt": "Product photograph of one inanimate molded plastic bath toy shaped like a duck, the familiar yellow rubber duck toy. It has a smooth glossy plastic body, round black bead eyes and a flat orange bill. The toy is partly hidden behind a ceramic mug on a kitchen table, with enough of its head and body visible to identify and box it.",
+          "seed": 51201,
+          "generation_seconds": 17.851,
+          "available": true,
+          "image_url": "evidence/generation/llamagen-xl-stage2-512-prompt-v2/candidate-00-partial-occlusion-seed-51201.png",
+          "review_status": "pending"
+        },
+        {
+          "id": "small-clutter",
+          "hard_case": "small target in clutter",
+          "prompt": "Product photograph of one inanimate molded plastic bath toy shaped like a duck, the familiar yellow rubber duck toy. It has a smooth glossy plastic body, round black bead eyes and a flat orange bill. The toy is small but clearly visible among cluttered stationery and household objects on a desk.",
+          "seed": 51202,
+          "generation_seconds": 18.048,
+          "available": true,
+          "image_url": "evidence/generation/llamagen-xl-stage2-512-prompt-v2/candidate-01-small-clutter-seed-51202.png",
+          "review_status": "pending"
+        },
+        {
+          "id": "distant-target",
+          "hard_case": "small distant target",
+          "prompt": "Wide photograph of one inanimate molded plastic bath toy shaped like a duck, the familiar yellow rubber duck toy. It has a smooth glossy plastic body, round black bead eyes and a flat orange bill. The toy is tiny and far away on a large tabletop, with much empty table around it.",
+          "seed": 51203,
+          "generation_seconds": 18.331,
+          "available": true,
+          "image_url": "evidence/generation/llamagen-xl-stage2-512-prompt-v2/candidate-02-distant-target-seed-51203.png",
+          "review_status": "pending"
+        },
+        {
+          "id": "unusual-viewpoint",
+          "hard_case": "unusual viewpoint",
+          "prompt": "Low rear three-quarter product photograph of one inanimate molded plastic bath toy shaped like a duck, the familiar yellow rubber duck toy. It has a smooth glossy plastic body, a molded tail, round black bead eyes and a flat orange bill visible in profile.",
+          "seed": 51204,
+          "generation_seconds": 18.501,
+          "available": true,
+          "image_url": "evidence/generation/llamagen-xl-stage2-512-prompt-v2/candidate-03-unusual-viewpoint-seed-51204.png",
+          "review_status": "pending"
+        },
+        {
+          "id": "duck-like-distractor",
+          "hard_case": "duck-like distractor",
+          "prompt": "Product photograph of one inanimate molded plastic bath toy shaped like a duck, the familiar yellow rubber duck toy. It has a smooth glossy plastic body, round black bead eyes and a flat orange bill. Beside it on the table are a printed illustration of a real mallard bird and a smooth yellow lemon. Keep all three objects separate and distinct, with the toy duck clearly visible.",
+          "seed": 51205,
+          "generation_seconds": 18.545,
+          "available": true,
+          "image_url": "evidence/generation/llamagen-xl-stage2-512-prompt-v2/candidate-04-duck-like-distractor-seed-51205.png",
+          "review_status": "pending"
+        }
+      ]
+    },
+    {
+      "id": "sdxl-ip-adapter-feasibility",
+      "family": "sdxl",
+      "title": "SDXL / original recorded attempt",
+      "manifest_status": "running",
+      "manifest_url": "evidence/generation/sdxl-ip-adapter-feasibility/manifest.json",
+      "image_count": 0,
+      "record_count": 0,
+      "settings": {
+        "width": 1024,
+        "height": 1024,
+        "steps": 30,
+        "guidance_scale": 7.0,
+        "ip_adapter_scale": 0.6,
+        "dtype": "torch.float16",
+        "batch_size": 1
+      },
+      "metadata": {
+        "model": "stabilityai/stable-diffusion-xl-base-1.0",
+        "device_requested": "mps",
+        "device_used": "mps:0",
+        "prompt_file_sha256": "c443da3017213c6a866bf443788c456c9628d8a0a75c753f8f3c6ce090cedbed",
+        "reference_source_id": "duck-reference-001",
+        "reference_sha256": "0ca7decd938acd44409e8196f7cab1028b05fb0cb0ff25ab30aa4fec65cd8605",
+        "adapter": "h94/IP-Adapter",
+        "adapter_weight_sha256": "3f5062b8400c94b7159665b21ba5c62acdcd7682262743d7f2aefedef00e6581",
+        "python": "3.11.16",
+        "platform": "macOS-26.6.2-arm64-arm-64bit",
+        "started_utc": "2026-09-25T11:40:45.814992+00:00",
+        "adapter_weight": "ip-adapter-plus_sdxl_vit-h.safetensors",
+        "revisions": {
+          "model": "462165984030d82259a11f4367a4eed129e94a7b",
+          "adapter": "018e402774aeeddd60609b4ecdb7e298259dc729"
+        },
+        "versions": {
+          "torch": "2.14.0",
+          "diffusers": "0.40.0",
+          "transformers": "5.17.0",
+          "huggingface-hub": "1.33.0",
+          "Pillow": "12.3.0"
+        }
+      },
+      "records": []
+    },
+    {
+      "id": "sdxl-ip-adapter-feasibility-retry1",
+      "family": "sdxl",
+      "title": "SDXL / retry 1",
+      "manifest_status": "generated_unreviewed",
+      "manifest_url": "evidence/generation/sdxl-ip-adapter-feasibility-retry1/manifest.json",
+      "image_count": 5,
+      "record_count": 5,
+      "settings": {
+        "width": 1024,
+        "height": 1024,
+        "steps": 30,
+        "guidance_scale": 7.0,
+        "ip_adapter_scale": 0.6,
+        "dtype": "torch.float16",
+        "batch_size": 1
+      },
+      "metadata": {
+        "model": "stabilityai/stable-diffusion-xl-base-1.0",
+        "device_requested": "mps",
+        "device_used": "mps:0",
+        "prompt_file_sha256": "c443da3017213c6a866bf443788c456c9628d8a0a75c753f8f3c6ce090cedbed",
+        "reference_source_id": "duck-reference-001",
+        "reference_sha256": "0ca7decd938acd44409e8196f7cab1028b05fb0cb0ff25ab30aa4fec65cd8605",
+        "adapter": "h94/IP-Adapter",
+        "adapter_weight_sha256": "3f5062b8400c94b7159665b21ba5c62acdcd7682262743d7f2aefedef00e6581",
+        "python": "3.11.16",
+        "platform": "macOS-26.6.2-arm64-arm-64bit",
+        "started_utc": "2026-09-26T23:11:15.274226+00:00",
+        "ended_utc": "2026-09-26T23:13:55.318230+00:00",
+        "adapter_weight": "ip-adapter-plus_sdxl_vit-h.safetensors",
+        "revisions": {
+          "model": "462165984030d82259a11f4367a4eed129e94a7b",
+          "adapter": "018e402774aeeddd60609b4ecdb7e298259dc729"
+        },
+        "versions": {
+          "torch": "2.14.0",
+          "diffusers": "0.40.0",
+          "transformers": "5.17.0",
+          "huggingface-hub": "1.33.0",
+          "Pillow": "12.3.0"
+        }
+      },
+      "records": [
+        {
+          "id": "partial-occlusion",
+          "hard_case": "partial occlusion",
+          "prompt": "A realistic photograph of one small yellow moulded plastic rubber duck bath toy, partly hidden behind a ceramic mug on a table; visible head and body, clear boxable outline.",
+          "seed": 62001,
+          "generation_seconds": 31.41,
+          "available": true,
+          "image_url": "evidence/generation/sdxl-ip-adapter-feasibility-retry1/partial-occlusion-seed-62001.png",
+          "review_status": "pending"
+        },
+        {
+          "id": "small-clutter",
+          "hard_case": "small target in clutter",
+          "prompt": "A realistic photograph of one small yellow moulded plastic rubber duck bath toy among stationery and household clutter on a desk; distinct visible toy.",
+          "seed": 62002,
+          "generation_seconds": 32.243,
+          "available": true,
+          "image_url": "evidence/generation/sdxl-ip-adapter-feasibility-retry1/small-clutter-seed-62002.png",
+          "review_status": "pending"
+        },
+        {
+          "id": "distant-target",
+          "hard_case": "small distant target",
+          "prompt": "A wide realistic photograph of one tiny yellow moulded plastic rubber duck bath toy far away on a large tabletop; much surrounding scene visible.",
+          "seed": 62003,
+          "generation_seconds": 31.682,
+          "available": true,
+          "image_url": "evidence/generation/sdxl-ip-adapter-feasibility-retry1/distant-target-seed-62003.png",
+          "review_status": "pending"
+        },
+        {
+          "id": "unusual-viewpoint",
+          "hard_case": "unusual viewpoint",
+          "prompt": "A realistic photograph of one yellow moulded plastic rubber duck bath toy from a low rear three-quarter viewpoint, with its orange bill visible in profile.",
+          "seed": 62004,
+          "generation_seconds": 32.361,
+          "available": true,
+          "image_url": "evidence/generation/sdxl-ip-adapter-feasibility-retry1/unusual-viewpoint-seed-62004.png",
+          "review_status": "pending"
+        },
+        {
+          "id": "duck-like-distractor",
+          "hard_case": "duck-like distractor",
+          "prompt": "A realistic photograph of one yellow moulded plastic rubber duck bath toy beside a printed drawing of a live duck and a yellow lemon; three distinct objects.",
+          "seed": 62005,
+          "generation_seconds": 32.35,
+          "available": true,
+          "image_url": "evidence/generation/sdxl-ip-adapter-feasibility-retry1/duck-like-distractor-seed-62005.png",
+          "review_status": "pending"
+        }
+      ]
+    },
+    {
+      "id": "sdxl-ip-adapter-feasibility-retry2",
+      "family": "sdxl",
+      "title": "SDXL / retry 2",
+      "manifest_status": "generated_unreviewed",
+      "manifest_url": "evidence/generation/sdxl-ip-adapter-feasibility-retry2/manifest.json",
+      "image_count": 5,
+      "record_count": 5,
+      "settings": {
+        "width": 1024,
+        "height": 1024,
+        "steps": 30,
+        "guidance_scale": 7.0,
+        "ip_adapter_scale": 0.6,
+        "dtype": "torch.float16",
+        "batch_size": 1
+      },
+      "metadata": {
+        "model": "stabilityai/stable-diffusion-xl-base-1.0",
+        "device_requested": "mps",
+        "device_used": "mps:0",
+        "prompt_file_sha256": "c443da3017213c6a866bf443788c456c9628d8a0a75c753f8f3c6ce090cedbed",
+        "reference_source_id": "duck-reference-001",
+        "reference_sha256": "7d864bfb871908d34677cd5256620510eb0bfc691c6626ba92175e8b366dada3",
+        "adapter": "h94/IP-Adapter",
+        "adapter_weight_sha256": "3f5062b8400c94b7159665b21ba5c62acdcd7682262743d7f2aefedef00e6581",
+        "python": "3.11.16",
+        "platform": "macOS-26.6.2-arm64-arm-64bit",
+        "started_utc": "2026-09-27T00:35:31.715175+00:00",
+        "ended_utc": "2026-09-27T00:38:11.840129+00:00",
+        "adapter_weight": "ip-adapter-plus_sdxl_vit-h.safetensors",
+        "revisions": {
+          "model": "462165984030d82259a11f4367a4eed129e94a7b",
+          "adapter": "018e402774aeeddd60609b4ecdb7e298259dc729"
+        },
+        "versions": {
+          "torch": "2.14.0",
+          "diffusers": "0.40.0",
+          "transformers": "5.17.0",
+          "huggingface-hub": "1.33.0",
+          "Pillow": "12.3.0"
+        }
+      },
+      "records": [
+        {
+          "id": "partial-occlusion",
+          "hard_case": "partial occlusion",
+          "prompt": "A realistic photograph of one small yellow moulded plastic rubber duck bath toy, partly hidden behind a ceramic mug on a table; visible head and body, clear boxable outline.",
+          "seed": 62001,
+          "generation_seconds": 31.29,
+          "available": true,
+          "image_url": "evidence/generation/sdxl-ip-adapter-feasibility-retry2/partial-occlusion-seed-62001.png",
+          "review_status": "pending"
+        },
+        {
+          "id": "small-clutter",
+          "hard_case": "small target in clutter",
+          "prompt": "A realistic photograph of one small yellow moulded plastic rubber duck bath toy among stationery and household clutter on a desk; distinct visible toy.",
+          "seed": 62002,
+          "generation_seconds": 32.534,
+          "available": true,
+          "image_url": "evidence/generation/sdxl-ip-adapter-feasibility-retry2/small-clutter-seed-62002.png",
+          "review_status": "pending"
+        },
+        {
+          "id": "distant-target",
+          "hard_case": "small distant target",
+          "prompt": "A wide realistic photograph of one tiny yellow moulded plastic rubber duck bath toy far away on a large tabletop; much surrounding scene visible.",
+          "seed": 62003,
+          "generation_seconds": 31.928,
+          "available": true,
+          "image_url": "evidence/generation/sdxl-ip-adapter-feasibility-retry2/distant-target-seed-62003.png",
+          "review_status": "pending"
+        },
+        {
+          "id": "unusual-viewpoint",
+          "hard_case": "unusual viewpoint",
+          "prompt": "A realistic photograph of one yellow moulded plastic rubber duck bath toy from a low rear three-quarter viewpoint, with its orange bill visible in profile.",
+          "seed": 62004,
+          "generation_seconds": 31.992,
+          "available": true,
+          "image_url": "evidence/generation/sdxl-ip-adapter-feasibility-retry2/unusual-viewpoint-seed-62004.png",
+          "review_status": "pending"
+        },
+        {
+          "id": "duck-like-distractor",
+          "hard_case": "duck-like distractor",
+          "prompt": "A realistic photograph of one yellow moulded plastic rubber duck bath toy beside a printed drawing of a live duck and a yellow lemon; three distinct objects.",
+          "seed": 62005,
+          "generation_seconds": 32.379,
+          "available": true,
+          "image_url": "evidence/generation/sdxl-ip-adapter-feasibility-retry2/duck-like-distractor-seed-62005.png",
+          "review_status": "pending"
+        }
+      ]
+    }
+  ]
+}

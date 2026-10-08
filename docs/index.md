@@ -2,6 +2,12 @@
 
 Use this page to find the next task. Project-wide status stays in the [README](../README.md).
 
+Start with the [current two-week completion plan](completion-plan.md) for the three-day check-in and submission schedule. The [local documentation site](../app/README.md) presents the project goal and the raw-image, annotation and baseline stages.
+
+The site's [research phases](research-phases.md) describe the baseline, matched
+real-only and hard-example continuations, real evaluation and intended retraining
+pipeline without deadlines.
+
 ## Join or set up the project
 
 1. Follow [setup](setup.md).
@@ -11,20 +17,26 @@ Use this page to find the next task. Project-wide status stays in the [README](.
 ## Work with data
 
 - Collect, annotate, review and version data: [data guide](data-guide.md)
+- Store selected, reviewed and annotated synthetic inputs in the hard-example collection: [project plan](project-plan.md)
 - Understand when validation and hold-out test data may be used: [evaluation](evaluation.md)
 - Log exact dataset versions: [W&B](wandb.md)
 
 ## Run an experiment
 
-1. Use the [experiment procedure](experiments.md).
-2. Copy the [`experiments/template`](../experiments/template/README.md).
-3. Track inputs, runs and checkpoints using [W&B conventions](wandb.md).
-4. Report metrics using the [evaluation protocol](evaluation.md).
+1. For the real-only baseline, follow the [working Apple Silicon commands](baseline.md).
+2. Use the [experiment procedure](experiments.md) for later controlled comparisons.
+3. Copy the [`experiments/template`](../experiments/template/README.md).
+4. Track inputs, runs and checkpoints using [W&B conventions](wandb.md).
+5. Report metrics using the [evaluation protocol](evaluation.md).
 
 ## Build or deliver a system
 
-- Eight-week tasks and fallback actions: [weekly plan](weekly-plan.md)
+- Current two-person tasks, check-in targets and fallback actions: [completion plan](completion-plan.md)
+- Earlier eight-week schedule for reference: [weekly plan](weekly-plan.md)
+- Week 1 decisions and feasibility evidence: [Week 1 feasibility record](week1-feasibility.md)
+- Mac generator setup: [LlamaGen on Apple Silicon](llamagen-mac.md)
 - Local interface, optimisation and cloud stages: [deployment](deployment.md)
+- Intended semi-automatic CI/CD retraining pipeline, from human review to checkpoint promotion: [project plan](project-plan.md#intended-retraining-pipeline)
 - Evidence supporting the project rationale: [related work](related-work.md)
 
 ## Scope guardrails
@@ -32,5 +44,6 @@ Use this page to find the next task. Project-wide status stays in the [README](.
 - Bounding boxes only. Do not add segmentation work.
 - Generate candidates offline, never inside an inference request.
 - Keep the real hold-out test set out of training, generation inputs, candidate selection and tuning.
-- Finish assessed dataset, training, deployment and interface work before optional architectures, repeated seeds, adaptive generation, paper work or CI/CD.
-
+- Compare the saved baseline with matched real-only and hard-example continuations. Keep the selected synthetic examples reviewed, annotated and versioned in the hard-example collection.
+- Queue low-confidence predictions and human- or annotation-confirmed missed ducks for human review. Only approved, training-eligible inputs can enter retraining.
+- Finish assessed dataset, training, deployment and interface work before connecting the intended CI/CD retraining pipeline. Record implementation status accurately; optional architectures, repeated seeds, adaptive generation and paper work remain later work.

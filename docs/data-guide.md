@@ -34,6 +34,98 @@ Annotate the visible rubber duck as one `duck` object.
 
 ## Annotation review
 
+### Browser batch annotation
+
+The [website annotation workspace](https://holsoma.github.io/hide-the-duck/annotator.html)
+accepts multiple JPEG/PNG files and stores images and draft labels in the current
+browser using IndexedDB. It supports up to 200 images and 250 MB per workspace,
+with a 16 MB and 24 million pixel limit per image. No photograph or annotation is
+uploaded to the website. Browser storage is not shared with teammates and may be
+cleared by the browser.
+
+1. Enter a name in **Annotator for all loaded images**. Editing this field applies
+   the name to every loaded photograph and future imports. The browser remembers
+   it after a reload or a new batch. Restoring a project keeps its saved per-image
+   annotator names until you edit this shared field.
+2. Leave **Import capture group** on **New automatic group** to give each import
+   one unique, stable group ID. For later photographs of the same scene, choose
+   its existing group before adding the files. Use the queue or Previous/Next
+   controls to open an image.
+3. If an import contains several scenes, tick the photographs that belong
+   together and choose **New group for selected**. Use **Select all** or
+   **Clear selection** to change the ticked set. **Assign selected to existing
+   group** joins selected photographs to a group already in the workspace.
+   The current image's **Capture group** dropdown can also move that image to
+   an existing group. Group IDs are generated for you; no ID typing is required.
+4. Draw one visible-extent box per physical duck. Select a box to edit or delete it.
+   After editing pixel coordinates, choose **Apply coordinates** and check the box.
+5. Record the condition, optional extra tags and notes. Choose **Mark labelled**
+   only after checking all ducks. For a genuine negative,
+   choose **Mark no duck** with no boxes. Exclude unresolved or unsuitable images.
+6. Choose the **Dataset split** for the current group. It takes effect immediately
+   and applies to every loaded member of that group. Exact duplicate files are
+   skipped, but near-duplicates still require a separate check.
+7. Download **Save project JSON** regularly. To move work between browsers, add
+   the same original photographs first, then restore this JSON. Matching uses
+   image SHA-256, not filenames. A backup includes labels and metadata, not images.
+8. Download **YOLO ZIP** for finished positives and explicit negatives. Unfinished
+   and excluded images are omitted. Independent review remains pending.
+
+Automatic IDs do not detect scenes. A burst, repeated background setup and its
+clear/occluded pairs must share one group, including across separate imports.
+Separate unrelated scenes before allocating groups to different splits. Older
+projects with blank groups receive generated IDs grouped by their existing split;
+their previous split choices are preserved. Check these groups before training.
+
+Localhost and GitHub Pages have separate browser storage. Transfer work using the
+project JSON and original images. The tool does not implement shared queues,
+reviewer sign-off, polygon segmentation or model-assisted labelling.
+
+The [baseline importer](baseline.md#import-the-export) combines one or more YOLO
+exports, checks files and grouped splits, and creates a pending `reviews.csv`.
+A second reviewer signs off there before the training command accepts the data.
+Complete the annotator and visibility fields before exporting a baseline batch.
+
+### YOLO output format
+
+Use one matching `.txt` label file per image, with one row per duck:
+
+```text
+0 0.500000 0.500000 0.250000 0.400000
+```
+
+The five values are class ID, horizontal centre, vertical centre, width and
+height. Class `0` means `duck`. All four coordinates are normalised to 0–1.
+For a 1000 × 500 image, a pixel box `[375, 150, 625, 350]` produces that row.
+Multiple ducks produce multiple rows. The tool writes an empty file for an
+explicit negative; it never exports an unfinished image as a negative. See the
+[Ultralytics detection format](https://docs.ultralytics.com/datasets/detect/).
+
+```text
+images/train/duck_<image-id>.jpg
+labels/train/duck_<image-id>.txt
+images/val/duck_<image-id>.png
+labels/val/duck_<image-id>.txt
+annotations.json
+data.yaml
+```
+
+Exported filenames contain a checksum prefix, so duplicate original filenames do
+not overwrite labels. `annotations.json` preserves the full checksum, original
+name, image dimensions, pixel boxes, condition tags, capture group, split,
+annotator, notes and pending review status. Keep this metadata with the dataset;
+YOLO text files do not preserve collection or review information.
+
+The exporter creates `data.yaml` only when all exported images have a capture
+group and split, and both training and validation images exist. Set its `path`
+to the extracted dataset's absolute directory before training. Otherwise the ZIP
+contains `SPLITS_REQUIRED.txt` and unassigned files remain under `unassigned/`.
+The presence of a configuration does not prove independent review or split
+quality. Images retain original bytes, so use an image loader that honours JPEG
+orientation metadata when decoding them.
+
+### Independent review procedure
+
 1. Calibrate all annotators on the same 30 to 50 varied images.
 2. Discuss disagreements and add visual examples to the annotation tool instructions.
 3. A second person reviews every image for class, count, box tightness and missed objects.
@@ -53,6 +145,42 @@ Assign complete capture groups, not individual images, to train, validation or t
 5. Publish the manifest as an immutable dataset artefact.
 
 The exact split proportions are `PENDING` until collection volume is known. A starting proposal is 70/15/15 by groups, adjusted only to preserve enough independent test scenes. Record image, object and group counts for every split and condition.
+
+### Collection coverage matrix
+
+Maintain the following matrix from the reviewed split manifest. The site currently
+shows planned conditions and pending counts; it does not establish that the
+collection or balancing checks have been completed.
+
+| Condition | Review rule | Train | Validation | Real test |
+| --- | --- | --- | --- | --- |
+| Unobscured | The target is fully visible | Pending | Pending | Pending |
+| Partial occlusion | Some target parts are covered; identity and visible extent remain clear | Pending | Pending | Pending |
+| Heavy occlusion | Most target parts are covered; a reviewer can still recognise the duck | Pending | Pending | Pending |
+| No duck / negative | Two reviewers confirm there is no approved target | Pending | Pending | Pending |
+| Clutter / distractors | Additional scene tag | Pending | Pending | Pending |
+| Small target | Additional size tag, with image and box dimensions recorded | Pending | Pending | Pending |
+| Unusual viewpoint | Additional viewpoint tag | Pending | Pending | Pending |
+
+Partial obscuration and partial occlusion name the same condition. Agree visual
+examples for the two occlusion tags during annotator calibration. Record the main
+visibility condition for each image; where several ducks are present, use the most
+occluded identifiable duck and retain object-level tags in the annotation record.
+Clutter, size and viewpoint tags may overlap the visibility groups, so row totals
+must not be added as though the groups were all exclusive. Fully hidden or
+unidentifiable targets do not become positive labels by assumption.
+
+Check condition coverage after capture groups are allocated. Address missing
+conditions by collecting new independent groups, not by moving near-duplicates
+across splits. Record actual counts and deviations rather than claiming exact
+balance. Keep the real test data sealed against tuning and generation.
+
+Gallery placeholders are configured in `app/site/assets/collection.json`. Replace
+them only with deliberately selected publication examples from reviewed training
+data. Add the asset path, `split: "train"` and `reviewStatus: "approved"` for each
+example. A public gallery is not a storage location for the full dataset or the
+sealed test set. Populate matrix counts from the full reviewed manifest, not from
+the gallery sample.
 
 ## Negative images
 
@@ -76,7 +204,15 @@ Review in this order:
 
 Reject candidates with missing or fused objects, impossible geometry, misleading text or watermarks, annotation ambiguity, obvious generator defects, or only superficial difficulty. Record one primary rejection reason. Annotate and second-review accepted candidates using the same box rules as real images.
 
-Keep separate artefacts for raw candidates and curated accepted data. If the optional random-valid control is run, sample from candidates that passed validity and plausibility checks, use the same synthetic count, and record the sampling seed.
+Keep separate artefacts for raw candidates and the approved hard-example collection. Group selected synthetic examples with their reviewed annotations, source records and difficulty tags. Version this collection and combine it with the real training split for detector fine-tuning.
+
+## Review queue for the envisioned retraining pipeline
+
+Queue images with low-confidence duck predictions and known duck images with missed detections. A missed duck can be identified from a person's report or an existing reviewed annotation. Record the flag reason and the detector version used to score the image.
+
+A person reviews the image, confirms the duck class and draws or corrects the bounding boxes. Only approved examples enter a new version of the hard-example collection. Keep real feedback images and selected synthetic images identifiable by their source.
+
+Use approved collection updates to trigger fine-tuning and validation in the envisioned CI/CD pipeline. Keep validation and held-out test images outside the training collection, and retain the existing capture-group and duplicate checks.
 
 ## Dataset versioning
 
