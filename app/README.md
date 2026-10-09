@@ -213,8 +213,9 @@ Open `detector.html` on Pages or locally. Select **Check connection**, then choo
 an upload or preset and run the local detector. The same page includes the first
 55-image baseline, its three annotation imports, YOLO11n architecture and
 the [CoreWeave pilot training report](https://forge.coreweave.com/wandb/monkeyyey-singapore-institute-of-technology/hide-the-duck/reports/Hide-the-Duck-real-image-pilot-baseline--VmlldzoxODA3MTIzMg).
-The report is embedded at full width with a height of 1024 px. The completed
-27-epoch baseline's validation metrics, training curves, confusion matrix and
+The report is embedded at full width with a height of 1024 px and contains the
+training graphs. The completed 27-epoch baseline's validation metrics, training
+curves, confusion matrix and
 precision-recall curve are saved in the website assets alongside the dataset counts.
 
 Export the completed run's public validation evidence from the training machine:

@@ -49,12 +49,6 @@
           fact(label, `${(value * 100).toFixed(1)}%`);
         }
         $("training-metrics").hidden = false; $("training-metric-note").hidden = false;
-        for (const plot of record.plots || []) {
-          if (!["results.png", "confusion_matrix.png", "BoxPR_curve.png"].includes(plot.filename)) continue;
-          const figure = document.createElement("figure"), image = document.createElement("img"), caption = document.createElement("figcaption");
-          image.src = `assets/training/${plot.filename}`; image.alt = plot.caption; image.loading = "lazy";
-          caption.textContent = plot.caption; figure.append(image, caption); $("training-plots").append(figure);
-        }
       }
       if (record.run_url) { $("training-run").href = trainingUrl(record.run_url); $("training-run").hidden = false; }
       if (record.report_embed_url && !previewSelected) showReport(record.report_embed_url);
