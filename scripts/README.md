@@ -20,6 +20,8 @@ The planned comparison is B0 against SF55 and SF100. Both fine-tuning
 runs start independently from `checkpoints/baseline-20261006.pt`, use synthetic
 training images only and retain the fixed 55-image collection inside the
 100-image collection. New real photographs supply validation and sealed test
-only. The current real-only baseline trainer does not yet implement these
-synthetic fine-tuning runs.
+only. Use [the synthetic fine-tuning guide](../docs/synthetic-finetuning.md) for
+the dedicated `hide_duck.detection.finetune plan` and `train` commands after
+dataset preparation and independent review. The generation wrapper does not
+train the detector, and available training commands do not establish a result.
 

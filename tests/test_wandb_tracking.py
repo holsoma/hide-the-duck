@@ -108,6 +108,67 @@ def test_config_logs_identity_and_settings_without_user_paths_or_test_details(tm
     assert safe["data"]["counts"] == {s: audit["counts"][s] for s in ("train", "val")}
     assert safe["data"]["review_fingerprint"] == "approval-sha256"
     assert safe["training"]["device"] == "mps" and safe["git"]["dirty"] is True
+    assert safe["data"]["synthetic_sampling_ratio"] == 0
+    assert all(key not in safe for key in ("sampling", "exposure", "provenance"))
+
+
+def synthetic_details():
+    return {
+        "sampling": {
+            "policy": "uniform-with-replacement", "batch_size": 8, "batches_per_epoch": 13,
+            "epochs": 10, "planned_optimizer_updates": 130, "observed_optimizer_updates": 130,
+            "planned_draws": 1040, "observed_draws": 1040,
+        },
+        "exposure": {
+            "expected_draws_per_image": 1040 / 55, "minimum_observed_draws": 10,
+            "maximum_observed_draws": 26, "unique_images_sampled": 55,
+        },
+        "provenance": {
+            "synthetic_fingerprint": "a" * 64, "synthetic_55_fingerprint": "a" * 64,
+            "validation_fingerprint": "b" * 64, "comparison_fingerprint": "c" * 64,
+            "baseline_sha256": "d" * 64, "synthetic_image_count": 55,
+            "validation_image_count": 30, "nested_subset_verified": True,
+        },
+    }
+
+
+def test_synthetic_config_logs_only_declared_safe_counters_and_fingerprints(tmp_path):
+    effective, audit, report, _ = inputs(tmp_path)
+    effective["data"]["synthetic_sampling_ratio"] = 1.0
+    effective["experiment"]["stage"] = "synthetic-finetuning"
+    expected = synthetic_details()
+    report.update(expected)
+    report["sampling"]["local_schedule"] = "/Users/private-user/draws.json"
+    report["exposure"]["per_image_counts"] = {"private-image-id": 20}
+    report["provenance"]["source_audits"] = {"raw_records": ["secret-token"]}
+    audit["source_audits"] = {"raw_records": ["secret-token"]}
+    safe = public_config(effective, audit, report)
+    assert safe["data"]["synthetic_sampling_ratio"] == 1.0
+    assert safe["experiment"]["stage"] == "synthetic-finetuning"
+    for section, values in synthetic_details().items():
+        assert safe[section] == values
+    serialised = json.dumps(safe)
+    assert all(value not in serialised for value in (
+        "private-user", "private-image-id", "secret-token", "source_audits", "per_image_counts",
+    ))
+
+
+def test_public_run_details_ignore_wrong_types_paths_and_nonfinite_values(tmp_path):
+    effective, audit, report, _ = inputs(tmp_path)
+    report.update({
+        "sampling": {"policy": "https://private.invalid/?token=secret-token", "batch_size": True,
+                     "epochs": "10", "planned_draws": -1, "observed_draws": 16},
+        "exposure": {"expected_draws_per_image": float("inf"), "minimum_observed_draws": -1,
+                     "maximum_observed_draws": 3.5, "unique_images_sampled": 2},
+        "provenance": {"synthetic_fingerprint": "/Users/private-user/manifest.json",
+                       "baseline_sha256": {"token": "secret-token"},
+                       "synthetic_image_count": 55, "nested_subset_verified": "true"},
+    })
+    safe = public_config(effective, audit, report)
+    assert safe["sampling"] == {"observed_draws": 16}
+    assert safe["exposure"] == {"unique_images_sampled": 2}
+    assert safe["provenance"] == {"synthetic_image_count": 55}
+    assert "secret-token" not in json.dumps(safe)
 
 
 def test_epoch_logging_deduplicates_best_model_callback_and_ignores_nonfinite_values(tmp_path):
@@ -145,6 +206,7 @@ def test_complete_run_saves_checkpoints_metrics_and_allowed_plots_only(tmp_path)
     assert sdk.current.summary["best_validation/map50"] == 0.4
     assert sdk.current.summary["test_split_used"] is False
     model, evaluation = sdk.current.artifacts
+    assert model.name.startswith("yolo11n-baseline-")
     assert model.files == {"best.pt": b"best", "last.pt": b"last"}
     assert set(evaluation.files) == {"report.json", "train/results.csv", "train/results.png"}
     assert "private-user" not in evaluation.files["report.json"].decode()
@@ -153,6 +215,49 @@ def test_complete_run_saves_checkpoints_metrics_and_allowed_plots_only(tmp_path)
         for a in tracker.info()["artifacts"]
     )
     assert sdk.current.aliases == [["run-run123"], ["run-run123"]]
+
+
+@pytest.mark.parametrize("status", ["complete", "failed"])
+def test_synthetic_finish_refreshes_actual_updates_exposures_and_model_stage(tmp_path, status):
+    effective, audit, report, options = inputs(tmp_path)
+    effective["data"]["synthetic_sampling_ratio"] = 1.0
+    effective["experiment"]["stage"] = "synthetic-finetuning"
+    report.update(synthetic_details())
+    report["sampling"]["observed_optimizer_updates"] = 0
+    report["sampling"]["observed_draws"] = 0
+    report["exposure"].update(minimum_observed_draws=0, maximum_observed_draws=0, unique_images_sampled=0)
+    weights = tmp_path / "train/weights"
+    weights.mkdir(parents=True)
+    (weights / "best.pt").write_bytes(b"best")
+    (weights / "last.pt").write_bytes(b"last")
+    sdk = FakeSDK()
+    tracker = WandbTracker(tmp_path, options, effective, audit, report, sdk=sdk)
+
+    class RunConfig(dict):
+        def update(self, values, *, allow_val_change=False):
+            assert allow_val_change is True
+            super().update(values)
+
+    sdk.current.config = RunConfig()
+    report.update(synthetic_details())
+    report["status"] = status
+    report["provenance"]["raw_records"] = [{"path": "/Users/private-user/secret-token.jpg"}]
+    tracker.finish(report)
+    assert sdk.current.exit_code == (0 if status == "complete" else 1)
+    assert sdk.current.summary["sampling/observed_optimizer_updates"] == 130
+    assert sdk.current.summary["sampling/observed_draws"] == 1040
+    assert sdk.current.summary["exposure/unique_images_sampled"] == 55
+    assert sdk.current.config["sampling"]["observed_optimizer_updates"] == 130
+    model, evaluation = sdk.current.artifacts
+    assert model.name.startswith("yolo11n-synthetic-finetuning-")
+    assert model.metadata["sampling"]["observed_optimizer_updates"] == 130
+    assert model.metadata["provenance"]["nested_subset_verified"] is True
+    public = json.loads(evaluation.files["report.json"])
+    assert public["config"]["sampling"] == synthetic_details()["sampling"]
+    assert public["config"]["exposure"] == synthetic_details()["exposure"]
+    assert public["config"]["provenance"] == synthetic_details()["provenance"]
+    serialised = json.dumps({"public": public, "metadata": model.metadata})
+    assert "private-user" not in serialised and "secret-token" not in serialised
 
 
 def test_tracking_options_apply_cli_then_environment_and_keep_disabled_local(monkeypatch, tmp_path):

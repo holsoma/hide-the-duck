@@ -93,6 +93,6 @@ budgets 30 pilot candidates plus 53 main candidates, for 83 candidates and a
 55-image approval target. A later 67-candidate extension gives 150 candidates
 for 100 approvals. Historical gallery images remain evidence of the earlier
 trials; they do not automatically count towards either approved collection.
-The current real-only baseline trainer does not yet support SF55 or SF100
-synthetic fine-tuning. Generation, selection and annotation are separate from
-that pending training implementation.
+The separate [synthetic fine-tuning commands](synthetic-finetuning.md) support
+SF55 and SF100 after generation, selection, annotation and independent review.
+No detector improvement is claimed by these generation records.

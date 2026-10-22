@@ -172,10 +172,12 @@ or **4 hours 30 minutes for 150**. These estimates exclude setup, weight
 downloads, review, annotation and detector training. They are not a batch
 benchmark for the current Mac; time the pilot to estimate its actual duration.
 
-The current real-only baseline trainer does not yet support synthetic
-fine-tuning. The wrapper prepares candidate images and provenance; it does not
-train SF55 or SF100. Implement that training support and freeze the settings
-before starting either run. The collection sizes are practical review budgets,
+The wrapper prepares candidate images and provenance; it does not train the
+detector. After selection, annotation and independent review, use
+[the synthetic fine-tuning guide](synthetic-finetuning.md) to prepare the
+55- and 100-image training collections, audit the plans and run SF55 and SF100
+independently from B0. Use the detector environment, rather than `.venv-flux`,
+for these training commands. The collection sizes are practical review budgets,
 not measured optima or guarantees of improvement. See
 [the experiment protocol](occlusion-experiment.md).
 

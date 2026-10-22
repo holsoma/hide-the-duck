@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import copy
 import csv
 import hashlib
 import io
@@ -10,7 +11,9 @@ import json
 import math
 import re
 import stat
+import sys
 import tempfile
+import time
 import warnings
 import zipfile
 from collections import Counter
@@ -189,7 +192,17 @@ class _ExportSource:
         self.close()
 
 
-def _records(annotations: dict[str, Any], *, require_coverage: bool = True) -> list[dict[str, Any]]:
+def _normalise_required_splits(required_splits: tuple[str, ...]) -> tuple[str, ...]:
+    if (not isinstance(required_splits, tuple) or not required_splits
+            or any(not isinstance(split, str) or split not in {"train", "val"}
+                   for split in required_splits)
+            or len(set(required_splits)) != len(required_splits)):
+        raise DatasetError("required_splits must be a non-empty tuple of distinct train/val names.")
+    return tuple(split for split in SPLITS if split in required_splits)
+
+
+def _records(annotations: dict[str, Any], *, require_coverage: bool = True,
+             required_splits: tuple[str, ...] = ("train", "val")) -> list[dict[str, Any]]:
     if (annotations.get("format") != "hide-the-duck-annotations"
             or type(annotations.get("version")) is not int or annotations.get("version") != 1
             or annotations.get("classes") != {"0": "duck"}
@@ -266,7 +279,7 @@ def _records(annotations: dict[str, Any], *, require_coverage: bool = True) -> l
             raise DatasetError("Image identifier prefixes conflict in exported filenames.")
         seen_paths.update({image_path, label_path})
     if require_coverage:
-        for split in ("train", "val"):
+        for split in required_splits:
             members = [record for record in records if record["split"] == split]
             if not members or not any(record["boxes"] for record in members):
                 raise DatasetError(f"The {split} split needs images and at least one labelled duck.")
@@ -380,13 +393,29 @@ def _write_reviews(path: Path, records: list[dict[str, Any]]) -> None:
                           "notes": ""} for record in records)
 
 
+def _rename_prepared_directory(staging: Path, output: Path) -> None:
+    """Retry short Windows file locks while retaining the atomic directory rename."""
+    for attempt in range(4):
+        try:
+            staging.rename(output)
+            return
+        except PermissionError as error:
+            if (sys.platform != "win32" or getattr(error, "winerror", None) not in {5, 32}
+                    or attempt == 3):
+                raise
+            time.sleep(0.05 * (attempt + 1))
+
+
 def prepare_dataset(source: Path | Sequence[Path], output: Path,
-                    source_kind: str = "real") -> dict[str, Any]:
+                    source_kind: str = "real", *,
+                    required_splits: tuple[str, ...] = ("train", "val")) -> dict[str, Any]:
     """Merge website exports and create a portable dataset with pending reviews.
 
     Importing does not imply human approval. Use ``reviews.csv`` to record independent
     checks, then call ``validate_dataset`` before training. Input images retain their bytes.
+    ``required_splits`` sets minimum coverage; all other supplied splits remain audited.
     """
+    required_splits = _normalise_required_splits(required_splits)
     if source_kind not in {"real", "synthetic"}:
         raise DatasetError("source_kind must be real or synthetic.")
     sources = ([Path(source).expanduser()] if isinstance(source, (str, Path))
@@ -432,7 +461,7 @@ def prepare_dataset(source: Path | Sequence[Path], output: Path,
             raw_manifest = (json.dumps(annotations, ensure_ascii=False, indent=2) + "\n").encode(
                 "utf-8")
         # Coverage, duplicate image hashes and capture-group conflicts apply to the merged set.
-        records = _records(annotations)
+        records = _records(annotations, required_splits=required_splits)
         if len(raw_manifest) > MAX_MANIFEST_BYTES:
             raise DatasetError("The combined annotation manifest exceeds its size limit.")
         output.parent.mkdir(parents=True, exist_ok=True)
@@ -444,9 +473,10 @@ def prepare_dataset(source: Path | Sequence[Path], output: Path,
                 audited.extend(_audit_payloads(export, batch_records, staging))
             audited.sort(key=lambda record: record["id"])
             (staging / "annotations.json").write_bytes(raw_manifest)
-            config = {"path": ".", "train": "images/train", "val": "images/val"}
-            if any(record["split"] == "test" for record in records):
-                config["test"] = "images/test"
+            config = {"path": "."}
+            for split in SPLITS:
+                if any(record["split"] == split for record in records):
+                    config[split] = f"images/{split}"
             config["names"] = {0: "duck"}
             (staging / "data.yaml").write_text(yaml.safe_dump(config, sort_keys=False),
                                                encoding="utf-8")
@@ -465,8 +495,9 @@ def prepare_dataset(source: Path | Sequence[Path], output: Path,
                 if not output.is_dir() or any(output.iterdir()):
                     raise DatasetError(f"Refusing to overwrite a nonempty output: {output}")
                 output.rmdir()
-            staging.rename(output)
-    return validate_dataset(output / "data.yaml", require_review=False, require_real=False)
+            _rename_prepared_directory(staging, output)
+    return validate_dataset(output / "data.yaml", require_review=False, require_real=False,
+                            required_splits=required_splits)
 
 
 class _UniqueKeyLoader(yaml.SafeLoader):
@@ -490,7 +521,7 @@ def _yaml_mapping(loader: yaml.SafeLoader, node: yaml.MappingNode) -> dict[Any, 
 _UniqueKeyLoader.add_constructor(yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG, _yaml_mapping)
 
 
-def _dataset_yaml(path: Path) -> tuple[dict[str, Any], Path]:
+def _dataset_yaml(path: Path, required_splits: tuple[str, ...]) -> tuple[dict[str, Any], Path]:
     try:
         if path.stat().st_size > MAX_LABEL_BYTES:
             raise DatasetError("The dataset YAML is too large.")
@@ -512,11 +543,10 @@ def _dataset_yaml(path: Path) -> tuple[dict[str, Any], Path]:
     root = (path.parent / root_value).resolve()
     if root != path.parent:
         raise DatasetError("Keep data.yaml beside the prepared dataset and set path: .")
-    for split in ("train", "val"):
-        if config.get(split) != f"images/{split}":
+    for split in SPLITS:
+        if ((split in required_splits or split in config)
+                and config.get(split) != f"images/{split}"):
             raise DatasetError(f"Expected {split}: images/{split} in the prepared dataset YAML.")
-    if "test" in config and config["test"] != "images/test":
-        raise DatasetError("Expected test: images/test in the prepared dataset YAML.")
     return config, root
 
 
@@ -570,17 +600,22 @@ def _reviews(path: Path, records: list[dict[str, Any]], require_review: bool) ->
 
 
 def validate_dataset(dataset_yaml: Path, reviews: Path | None = None,
-                     require_review: bool = True, require_real: bool = True) -> dict[str, Any]:
+                     require_review: bool = True, require_real: bool = True, *,
+                     required_splits: tuple[str, ...] = ("train", "val")) -> dict[str, Any]:
     """Audit files, grouped splits, provenance and independent annotation reviews.
 
-    ``require_review=False`` is for annotation auditing only. Training must use both
-    default requirements. Exact file hashes cannot discover visually similar photographs.
+    ``require_review=False`` is for annotation auditing only. Baseline training keeps
+    the default real-only and train/val requirements. Single-split comparison inputs
+    require explicit options. Exact hashes cannot discover visually similar photographs.
+    Returned records preserve manifest metadata; approval is verified from the review CSV.
     """
+    required_splits = _normalise_required_splits(required_splits)
     data_yaml = Path(dataset_yaml).expanduser().resolve()
-    config, root = _dataset_yaml(data_yaml)
+    config, root = _dataset_yaml(data_yaml, required_splits)
     with _ExportSource(root, prepared=True) as source:
         raw_annotations = source.read("annotations.json")
-        records = _records(_load_json(raw_annotations, "annotations.json"))
+        records = _records(_load_json(raw_annotations, "annotations.json"),
+                           required_splits=required_splits)
         _check_inventory(source, records)
         raw_manifest = source.read("dataset-manifest.json")
         manifest = _load_json(raw_manifest, "dataset-manifest.json")
@@ -602,9 +637,10 @@ def validate_dataset(dataset_yaml: Path, reviews: Path | None = None,
         if manifest.get("records") != audited or manifest.get("dataset_fingerprint") != fingerprint:
             raise DatasetError("Dataset files or metadata changed after preparation. Prepare "
                                "and review a new dataset before training.")
-    has_test = any(record["split"] == "test" for record in audited)
-    if has_test != ("test" in config):
-        raise DatasetError("The test split in data.yaml does not match the annotation manifest.")
+    for split in SPLITS:
+        has_split = any(record["split"] == split for record in audited)
+        if has_split != (split in config):
+            raise DatasetError(f"The {split} split in data.yaml does not match the annotation manifest.")
     review_path = Path(reviews).expanduser().resolve() if reviews is not None else root / "reviews.csv"
     review_report = _reviews(review_path, audited, require_review)
     counts: dict[str, dict[str, int]] = {}
@@ -627,11 +663,12 @@ def validate_dataset(dataset_yaml: Path, reviews: Path | None = None,
     if any(record["condition"] == "unassigned" for record in audited):
         audit_warnings.append("Some visibility conditions are unassigned. Complete these tags for "
                               "the collection coverage report.")
-    if counts["train"]["groups"] < 2 or counts["val"]["groups"] < 2:
-        audit_warnings.append("Train or validation has fewer than two capture groups. This is a "
+    if any(counts[split]["groups"] < 2 for split in required_splits):
+        audit_warnings.append("A required split has fewer than two capture groups. This is a "
                               "small pilot dataset, not strong evidence of generalisation.")
     return {"data_yaml": str(data_yaml), "dataset_root": str(root), "source_kind": source_kind,
             "dataset_fingerprint": fingerprint, "counts": counts, "conditions": conditions,
+            "required_splits": list(required_splits), "records": copy.deepcopy(audited),
             "split_paths": split_paths, "warnings": audit_warnings,
             "dataset_manifest_sha256": _sha(raw_manifest),
             "input_manifest_sha256": _sha(raw_annotations), "reviews": str(review_path),
@@ -646,6 +683,8 @@ def main() -> None:
                          help="One or more annotation ZIPs or exported directories")
     prepare.add_argument("--output", type=Path, required=True, help="New or empty dataset directory")
     prepare.add_argument("--source-kind", choices=("real", "synthetic"), default="real")
+    prepare.add_argument("--required-splits", choices=("train", "val"), nargs="+",
+                         default=("train", "val"), help="Splits that need images and labelled ducks")
     validate = commands.add_parser("validate", help="Audit a prepared dataset before training")
     validate.add_argument("data_yaml", type=Path)
     validate.add_argument("--reviews", type=Path)
@@ -653,14 +692,18 @@ def main() -> None:
                           help="Data audit only; cannot be used by the training command")
     validate.add_argument("--allow-synthetic", action="store_true",
                           help="Data audit only; the real-only baseline refuses synthetic data")
+    validate.add_argument("--required-splits", choices=("train", "val"), nargs="+",
+                          default=("train", "val"), help="Splits that need images and labelled ducks")
     args = parser.parse_args()
     try:
         if args.command == "prepare":
-            report = prepare_dataset(args.source, args.output, args.source_kind)
+            report = prepare_dataset(args.source, args.output, args.source_kind,
+                                      required_splits=tuple(args.required_splits))
         else:
             report = validate_dataset(args.data_yaml, args.reviews,
                                       require_review=not args.allow_pending_review,
-                                      require_real=not args.allow_synthetic)
+                                      require_real=not args.allow_synthetic,
+                                      required_splits=tuple(args.required_splits))
     except (DatasetError, OSError) as error:
         parser.exit(2, f"Dataset error: {error}\n")
     print(json.dumps(report, indent=2, ensure_ascii=False))

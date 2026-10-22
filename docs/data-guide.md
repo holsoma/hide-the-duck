@@ -266,8 +266,10 @@ current experiment compares the unchanged baseline B0, SF55 fine-tuned on
 55 approved synthetic images, and SF100 independently fine-tuned on those same
 55 plus 45 more. Both start from exact B0 weights with fresh optimisers. Neither
 training run includes real photographs in batches, replay or augmentation
-sources. The current baseline trainer does not yet support these synthetic-only
-runs; exporting labels does not make that training support available.
+sources. Follow [the synthetic fine-tuning guide](synthetic-finetuning.md) to
+prepare training-only synthetic datasets and a separate validation-only real
+dataset. The dedicated trainer requires both independently reviewed inputs;
+exporting labels alone does not establish training readiness.
 
 Generate 30 pilot candidates and 53 more, aiming for 55 approved images from
 83 candidates. For the 100-image extension, plan 67 further candidates, making
@@ -292,10 +294,13 @@ before relying on subsequent training comparisons.
 
 Match the fine-tuning runs by total optimiser updates and effective batch size,
 rather than epochs, and report their different per-image exposures. Keep real
-evaluation exports separate from synthetic training exports. Do not mislabel
-images or move them between splits merely to produce a training YAML with the
-current browser exporter or importer; integrating these separate sources for
-synthetic-only training remains planned work.
+evaluation exports separate from synthetic training exports. Prepare each with
+the matching single-split option: `--required-splits train --source-kind synthetic`
+for a synthetic collection, or `--required-splits val --source-kind real` for
+real validation. The importer accepts a single-split browser export even when
+it contains `SPLITS_REQUIRED.txt`, and creates its own `data.yaml`. Do not
+mislabel images or move them between splits to obtain a configuration. See
+[the commands and review checks](synthetic-finetuning.md#prepare-the-fixed-synthetic-collections).
 
 ## Review queue for the envisioned retraining pipeline
 

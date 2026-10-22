@@ -35,9 +35,12 @@ selection. Fine-tune SF55 and SF100 independently from the exact B0 weights,
 each with a fresh optimiser. SF100 does not continue from SF55. Neither uses
 real images in training batches, replay or augmentation sources. Match total
 optimiser updates, schedule, effective batch size, resolution and ordinary
-augmentation. Report unequal epochs and per-image exposure. Synthetic-only
-training support remains planned; the current baseline command accepts real
-training data only. Follow the [experiment procedure](experiments.md).
+augmentation. The shared trainer draws 80 images per sampling epoch, giving
+both runs 20 sampling epochs and 200 optimiser updates. Report their unequal
+equivalent full-dataset passes and actual per-image exposure. Use the
+[synthetic fine-tuning guide](synthetic-finetuning.md) for reviewed single-split
+dataset preparation, the plan audit and the SF55/SF100 training commands.
+Follow the [experiment procedure](experiments.md) before running them.
 
 ## Phase 3: Real-world evaluation
 

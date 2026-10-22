@@ -29,6 +29,7 @@ hide-duck-config = "hide_duck.config:main"
 hide-duck-detector-smoke = "hide_duck.detection.smoke:main"
 hide-duck-data = "hide_duck.data.dataset:main"
 hide-duck-baseline = "hide_duck.detection.baseline:main"
+hide-duck-finetune = "hide_duck.detection.finetune:main"
 hide-duck-predict = "hide_duck.detection.predict:main"
 hide-duck-flux2 = "hide_duck.generation.flux2_mac:main"
 

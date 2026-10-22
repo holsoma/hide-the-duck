@@ -6,10 +6,58 @@ import csv
 import json
 import logging
 import math
+import re
 from pathlib import Path, PureWindowsPath
 from typing import Any
 
 LOGGER = logging.getLogger(__name__)
+
+
+def _public_run_details(report: dict) -> dict:
+    """Copy only declared counters and hashes, never raw source audits or paths."""
+    def integer(value):
+        return type(value) is int and value >= 0
+
+    def number(value):
+        return integer(value) or (type(value) is float and math.isfinite(value) and value >= 0)
+
+    def fingerprint(value):
+        return isinstance(value, str) and re.fullmatch(r"[a-f0-9]{64}", value)
+
+    schemas = {
+        "sampling": {
+            "policy": lambda value: value == "uniform-with-replacement",
+            **{key: integer for key in (
+                "batch_size", "batches_per_epoch", "epochs", "planned_optimizer_updates",
+                "observed_optimizer_updates", "planned_draws", "observed_draws",
+            )},
+        },
+        "exposure": {
+            "expected_draws_per_image": number,
+            **{key: integer for key in (
+                "minimum_observed_draws", "maximum_observed_draws", "unique_images_sampled",
+            )},
+        },
+        "provenance": {
+            **{key: fingerprint for key in (
+                "synthetic_fingerprint", "synthetic_55_fingerprint", "validation_fingerprint",
+                "comparison_fingerprint", "baseline_sha256",
+            )},
+            "synthetic_image_count": integer,
+            "validation_image_count": integer,
+            "nested_subset_verified": lambda value: type(value) is bool,
+        },
+    }
+    result = {}
+    for section, schema in schemas.items():
+        source = report.get(section)
+        if not isinstance(source, dict):
+            continue
+        selected = {key: source[key] for key, valid in schema.items()
+                    if key in source and valid(source[key])}
+        if selected:
+            result[section] = selected
+    return result
 
 
 def public_config(effective: dict, audit: dict, report: dict) -> dict:
@@ -28,7 +76,7 @@ def public_config(effective: dict, audit: dict, report: dict) -> dict:
             "training_arguments", effective.get("resolved_training_arguments", {})
         ),
         "data": {
-            "synthetic_sampling_ratio": 0,
+            "synthetic_sampling_ratio": effective.get("data", {}).get("synthetic_sampling_ratio", 0),
             "dataset_fingerprint": audit["dataset_fingerprint"],
             "dataset_manifest_sha256": audit.get("dataset_manifest_sha256"),
             "review_fingerprint": audit.get("review_fingerprint"),
@@ -44,6 +92,7 @@ def public_config(effective: dict, audit: dict, report: dict) -> dict:
             "branch": report.get("git", {}).get("branch"),
             "dirty": bool(report.get("git", {}).get("working_tree")),
         },
+        **_public_run_details(report),
     }
 
 
@@ -206,6 +255,7 @@ class WandbTracker:
             "review_fingerprint": self.config["data"]["review_fingerprint"],
             "git_commit": self.config["git"]["commit"],
             "status": report["status"],
+            **_public_run_details(report),
         }
         weights = [
             (self.directory / f"train/weights/{name}.pt", f"{name}.pt") for name in ("best", "last")
@@ -215,13 +265,25 @@ class WandbTracker:
             model = self.config["model"]["architecture"]
             dataset = self.config["data"]["dataset_fingerprint"][:12]
             seed = self.config["experiment"]["seed"]
-            self._log_artifact(f"{model}-baseline-{dataset}-s{seed}", "model", weights, metadata)
+            stage = str(self.config["experiment"].get("stage", "baseline"))
+            stage = re.sub(r"[^A-Za-z0-9_.-]+", "-", stage).strip("-")[:100] or "baseline"
+            self._log_artifact(f"{model}-{stage}-{dataset}-s{seed}", "model", weights, metadata)
         self._log_artifact(f"{self.directory.name}-results", "evaluation", files, metadata)
 
     def finish(self, report: dict) -> None:
         """Retain successful training if logging fails; record the tracking failure locally."""
         try:
+            details = _public_run_details(report)
+            self.config.update(details)
+            if details and getattr(self.run, "config", None) is not None:
+                try:
+                    self.run.config.update(details, allow_val_change=True)
+                except Exception as error:  # noqa: BLE001 - Retain outputs if config sync fails.
+                    self._error("final configuration logging", error)
             self.run.summary.update({"status": report["status"], "test_split_used": False})
+            self.run.summary.update({f"{section}/{key}": value
+                                     for section, values in details.items()
+                                     for key, value in values.items()})
             self.run.summary.update(
                 {
                     f"best_validation/{k}": v

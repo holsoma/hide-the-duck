@@ -264,10 +264,11 @@ The generation wrapper defaults to a dry-run `--stage pilot` plan for 30
 candidates. `--stage main` adds 53 candidates for an 83-candidate budget and 55
 approval target. After reviewing the 55-image collection, `--stage extension`
 adds 67, giving 150 candidates for
-100 approvals. Only `--run` generates images, on an Apple Silicon Mac. The
-current real-only baseline trainer does not yet support synthetic fine-tuning.
-These instructions prepare reviewed data; they do not provide a runnable SF55
-or SF100 training command. The documentation
+100 approvals. Only `--run` generates images, on an Apple Silicon Mac. Use
+[the synthetic fine-tuning guide](../docs/synthetic-finetuning.md) for
+single-split dataset preparation, independent-review audits, plan checks and
+the separate SF55/SF100 training commands. No training result is claimed by
+these instructions. The documentation
 server does not invoke generator scripts or load checkpoints unless one is
 supplied on startup. Cloud deployment and model export remain separate from
 serving this page.

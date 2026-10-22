@@ -36,7 +36,7 @@ candidates for 100 approvals. The default stage is a pilot dry run; only
 `--run` starts generation, and it requires an Apple Silicon Mac.
 
 1. For the real-only baseline, follow the [working Apple Silicon commands](baseline.md).
-2. Use the [experiment procedure](experiments.md) for the B0, SF55 and SF100 comparison. The existing real-only trainer does not yet support synthetic fine-tuning.
+2. Use the [synthetic fine-tuning guide](synthetic-finetuning.md) to prepare single-split datasets, complete reviews, audit the plan and run SF55 and SF100 independently from B0. The [experiment procedure](experiments.md) defines the comparison.
 3. Copy the [`experiments/template`](../experiments/template/README.md).
 4. Track inputs, runs and checkpoints using [W&B conventions](wandb.md).
 5. Report metrics using the [evaluation protocol](evaluation.md).

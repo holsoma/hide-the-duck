@@ -3,13 +3,16 @@ import hashlib
 import io
 import json
 import stat
+import sys
 import zipfile
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 import yaml
 from PIL import Image
 
+from hide_duck.data import dataset as dataset_tools
 from hide_duck.data.dataset import DatasetError, prepare_dataset, validate_dataset
 
 
@@ -390,3 +393,288 @@ def test_only_known_training_caches_are_ignored_in_prepared_datasets(tmp_path: P
     (source / "labels/train.cache").write_bytes(b"Untrusted input cache")
     with pytest.raises(DatasetError, match="Unexpected file"):
         prepare_dataset(source, tmp_path / "second")
+
+
+@pytest.mark.parametrize("split,source_kind", [("train", "synthetic"), ("val", "real")])
+@pytest.mark.parametrize("as_zip", [False, True])
+def test_single_split_exports_keep_payload_and_review_checks(
+    tmp_path: Path, split: str, source_kind: str, as_zip: bool
+) -> None:
+    full_export = _export(tmp_path)
+    source = _batch(full_export, tmp_path / "single-export", {split})
+    (source / "SPLITS_REQUIRED.txt").write_text("Browser export has no training YAML yet.\n")
+    original = _manifest(source)
+    assert not (source / "data.yaml").exists()
+    if as_zip:
+        source = _zip(source, tmp_path / "single-export.zip")
+    output = tmp_path / "single-prepared"
+    report = prepare_dataset(source, output, source_kind=source_kind, required_splits=(split,))
+    assert report["required_splits"] == [split]
+    assert report["source_kind"] == source_kind
+    assert report["counts"][split]["images"] == len(original["records"])
+    assert report["counts"]["val" if split == "train" else "train"]["images"] == 0
+    assert yaml.safe_load((output / "data.yaml").read_text()) == {
+        "path": ".", split: f"images/{split}", "names": {0: "duck"},
+    }
+    with pytest.raises(DatasetError, match="Independent review is incomplete"):
+        validate_dataset(output / "data.yaml", require_real=source_kind == "real",
+                         required_splits=(split,))
+    _approve(output)
+    validated = validate_dataset(output / "data.yaml", require_real=source_kind == "real",
+                                 required_splits=(split,))
+    assert validated["review_counts"] == {"approved": len(original["records"])}
+    assert validated["dataset_fingerprint"] == report["dataset_fingerprint"]
+    expected = {record["id"]: record for record in original["records"]}
+    for record in validated["records"]:
+        assert record["id"] in expected
+        assert record["image_sha256"] == record["id"]
+        assert record["label_sha256"] == hashlib.sha256(
+            (output / record["labelPath"]).read_bytes()).hexdigest()
+        assert record["boxes"] == expected[record["id"]]["boxes"]
+        assert record["captureGroup"] == expected[record["id"]]["captureGroup"]
+    missing_split = "val" if split == "train" else "train"
+    with pytest.raises(DatasetError, match=f"Expected {missing_split}"):
+        validate_dataset(output / "data.yaml", require_real=False)
+
+
+def test_train_only_synthetic_data_needs_explicit_synthetic_validation(tmp_path: Path) -> None:
+    full_export = _export(tmp_path)
+    source = _batch(full_export, tmp_path / "training-export", {"train"})
+    output = tmp_path / "synthetic-training"
+    prepare_dataset(source, output, source_kind="synthetic", required_splits=("train",))
+    _approve(output)
+    with pytest.raises(DatasetError, match="baseline requires real"):
+        validate_dataset(output / "data.yaml", required_splits=("train",))
+    assert validate_dataset(output / "data.yaml", require_real=False,
+                            required_splits=("train",))["source_kind"] == "synthetic"
+
+
+def test_real_baseline_still_refuses_train_only_dataset_before_model_loading(tmp_path: Path) -> None:
+    from hide_duck.detection.baseline import train_baseline
+
+    full_export = _export(tmp_path)
+    source = _batch(full_export, tmp_path / "training-export", {"train"})
+    output = tmp_path / "real-training"
+    prepare_dataset(source, output, required_splits=("train",))
+    _approve(output)
+
+    def forbidden(*args):
+        pytest.fail("The real baseline must refuse missing validation before loading a model")
+
+    with pytest.raises(DatasetError, match="Expected val"):
+        train_baseline(output / "data.yaml", model_factory=forbidden,
+                       output=tmp_path / "baseline-runs", torch_module=object())
+    assert not (tmp_path / "baseline-runs").exists()
+
+
+@pytest.mark.parametrize("split", ["train", "val"])
+def test_single_split_still_needs_a_labelled_duck(tmp_path: Path, split: str) -> None:
+    full_export = _export(tmp_path)
+    source = _batch(full_export, tmp_path / "negative-only-export", {split})
+    manifest = _manifest(source)
+    for record in manifest["records"]:
+        record.update(boxes=[], annotationStatus="negative", condition="no-duck")
+        (source / record["labelPath"]).write_text("")
+    _write_manifest(source, manifest)
+    with pytest.raises(DatasetError, match=f"The {split} split needs images"):
+        prepare_dataset(source, tmp_path / "prepared", required_splits=(split,))
+    assert not (tmp_path / "prepared").exists()
+
+
+@pytest.mark.parametrize("required_splits", [(), ("test",), ("train", "train"), "train", ["train"], (None,)])
+def test_invalid_required_splits_are_rejected_before_io(tmp_path: Path, required_splits) -> None:
+    with pytest.raises(DatasetError, match="required_splits"):
+        prepare_dataset(tmp_path / "absent", tmp_path / "prepared", required_splits=required_splits)
+    with pytest.raises(DatasetError, match="required_splits"):
+        validate_dataset(tmp_path / "absent.yaml", required_splits=required_splits)
+    assert not (tmp_path / "prepared").exists()
+
+
+def test_optional_splits_remain_checked_for_group_leakage(tmp_path: Path) -> None:
+    source = _export(tmp_path)
+    manifest = _manifest(source)
+    manifest["records"][1]["captureGroup"] = manifest["records"][0]["captureGroup"]
+    _write_manifest(source, manifest)
+    with pytest.raises(DatasetError, match="more than one split"):
+        prepare_dataset(source, tmp_path / "prepared", required_splits=("train",))
+    assert not (tmp_path / "prepared").exists()
+
+
+@pytest.mark.parametrize("fault", ["image", "label", "same-reviewer"])
+def test_train_only_audit_does_not_bypass_payload_integrity_or_reviews(tmp_path: Path, fault: str) -> None:
+    full_export = _export(tmp_path)
+    source = _batch(full_export, tmp_path / "training-export", {"train"})
+    output = tmp_path / "prepared"
+    report = prepare_dataset(source, output, source_kind="synthetic", required_splits=("train",))
+    _approve(output, reviewer="Amos" if fault == "same-reviewer" else "Sarah")
+    record = report["records"][0]
+    if fault == "image":
+        (output / record["imagePath"]).write_bytes(b"changed image")
+        message = "SHA-256 identifier"
+    elif fault == "label":
+        label = output / record["labelPath"]
+        label.write_bytes(label.read_bytes() + b"\n")
+        message = "changed after preparation"
+    else:
+        message = "reviewer different"
+    with pytest.raises(DatasetError, match=message):
+        validate_dataset(output / "data.yaml", require_real=False, required_splits=("train",))
+
+
+@pytest.mark.parametrize("extra_yaml_split", [False, True])
+def test_yaml_membership_matches_all_audited_splits(tmp_path: Path, extra_yaml_split: bool) -> None:
+    full_export = _export(tmp_path)
+    source = (_batch(full_export, tmp_path / "training-export", {"train"})
+              if extra_yaml_split else full_export)
+    output = tmp_path / "prepared"
+    prepare_dataset(source, output, required_splits=("train",))
+    _approve(output)
+    yaml_path = output / "data.yaml"
+    config = yaml.safe_load(yaml_path.read_text())
+    if extra_yaml_split:
+        config["val"] = "images/val"
+    else:
+        del config["val"]
+    yaml_path.write_text(yaml.safe_dump(config))
+    with pytest.raises(DatasetError, match="val split in data.yaml does not match"):
+        validate_dataset(yaml_path, required_splits=("train",))
+
+
+@pytest.mark.parametrize("split,source_kind", [("train", "synthetic"), ("val", "real")])
+def test_single_split_prepare_and_validate_cli(
+    tmp_path: Path, monkeypatch, capsys, split: str, source_kind: str
+) -> None:
+    source = _batch(_export(tmp_path), tmp_path / "single-export", {split})
+    output = tmp_path / "prepared"
+    monkeypatch.setattr(sys, "argv", ["hide-duck-data", "prepare", str(source), "--output", str(output),
+                                      "--source-kind", source_kind, "--required-splits", split])
+    dataset_tools.main()
+    report = json.loads(capsys.readouterr().out)
+    assert report["required_splits"] == [split]
+    assert report["source_kind"] == source_kind
+    _approve(output)
+    arguments = ["hide-duck-data", "validate", str(output / "data.yaml"), "--required-splits", split]
+    if source_kind == "synthetic":
+        monkeypatch.setattr(sys, "argv", arguments)
+        with pytest.raises(SystemExit) as error:
+            dataset_tools.main()
+        assert error.value.code == 2
+        assert "baseline requires real" in capsys.readouterr().err
+        arguments.append("--allow-synthetic")
+    monkeypatch.setattr(sys, "argv", arguments)
+    dataset_tools.main()
+    assert json.loads(capsys.readouterr().out)["review_counts"] == {
+        "approved": len(_manifest(source)["records"]),
+    }
+
+
+def test_cli_defaults_still_require_both_training_and_validation(tmp_path: Path, monkeypatch, capsys) -> None:
+    source = _batch(_export(tmp_path), tmp_path / "single-export", {"train"})
+    output = tmp_path / "prepared"
+    monkeypatch.setattr(sys, "argv", ["hide-duck-data", "prepare", str(source), "--output", str(output)])
+    with pytest.raises(SystemExit) as error:
+        dataset_tools.main()
+    assert error.value.code == 2
+    assert "val split needs images" in capsys.readouterr().err
+    assert not output.exists()
+
+
+def _windows_permission_error(winerror: int) -> PermissionError:
+    error = PermissionError("simulated temporary directory lock")
+    error.winerror = winerror
+    return error
+
+
+@pytest.mark.parametrize("winerror", [5, 32])
+def test_prepare_retries_transient_windows_directory_locks_without_changing_metadata(
+    tmp_path: Path, monkeypatch, winerror: int
+) -> None:
+    source = _export(tmp_path)
+    output = tmp_path / "prepared"
+    original_rename = Path.rename
+    renames = []
+    delays = []
+
+    def rename(path, target):
+        if path.name == "dataset" and Path(target) == output:
+            renames.append((path, target))
+            if len(renames) < 3:
+                raise _windows_permission_error(winerror)
+        return original_rename(path, target)
+
+    monkeypatch.setattr(dataset_tools, "sys", SimpleNamespace(platform="win32"))
+    monkeypatch.setattr(dataset_tools.time, "sleep", delays.append)
+    monkeypatch.setattr(Path, "rename", rename)
+    report = prepare_dataset(source, output)
+    assert len(renames) == 3
+    assert delays == [0.05, 0.1]
+    assert len({str(path) for path, _ in renames}) == 1
+    assert (output / "annotations.json").read_bytes() == (source / "annotations.json").read_bytes()
+    assert report["review_counts"] == {"pending": 4}
+    _approve(output)
+    validated = validate_dataset(output / "data.yaml")
+    assert validated["dataset_fingerprint"] == report["dataset_fingerprint"]
+    assert validated["review_counts"] == {"approved": 4}
+    for record in validated["records"]:
+        assert (output / record["imagePath"]).read_bytes() == (source / record["imagePath"]).read_bytes()
+        assert (output / record["labelPath"]).read_bytes() == (source / record["labelPath"]).read_bytes()
+
+
+@pytest.mark.parametrize("winerror", [5, 32])
+def test_persistent_windows_directory_lock_stops_after_four_attempts(
+    tmp_path: Path, monkeypatch, winerror: int
+) -> None:
+    staging, output = tmp_path / "staging", tmp_path / "prepared"
+    staging.mkdir()
+    (staging / "metadata.json").write_text("keep original staged metadata")
+    error = _windows_permission_error(winerror)
+    attempts = []
+    delays = []
+
+    def rename(path, target):
+        attempts.append((path, target))
+        raise error
+
+    monkeypatch.setattr(dataset_tools, "sys", SimpleNamespace(platform="win32"))
+    monkeypatch.setattr(dataset_tools.time, "sleep", delays.append)
+    monkeypatch.setattr(Path, "rename", rename)
+    with pytest.raises(PermissionError) as raised:
+        dataset_tools._rename_prepared_directory(staging, output)
+    assert raised.value is error
+    assert len(attempts) == 4
+    assert delays == pytest.approx([0.05, 0.1, 0.15])
+    assert (staging / "metadata.json").read_text() == "keep original staged metadata"
+    assert not output.exists()
+
+
+@pytest.mark.parametrize("platform,error", [
+    ("linux", _windows_permission_error(5)),
+    ("darwin", _windows_permission_error(32)),
+    ("win32", _windows_permission_error(2)),
+    ("win32", PermissionError("no Windows error code")),
+    ("win32", FileExistsError("target already exists")),
+])
+def test_directory_rename_does_not_retry_unrelated_errors(
+    tmp_path: Path, monkeypatch, platform: str, error: OSError
+) -> None:
+    staging, output = tmp_path / "staging", tmp_path / "prepared"
+    staging.mkdir()
+    output.mkdir()
+    (output / "keep.txt").write_text("existing output must remain")
+    attempts = []
+
+    def rename(path, target):
+        attempts.append((path, target))
+        raise error
+
+    def forbidden_sleep(_):
+        pytest.fail("Unrelated rename errors must fail immediately")
+
+    monkeypatch.setattr(dataset_tools, "sys", SimpleNamespace(platform=platform))
+    monkeypatch.setattr(dataset_tools.time, "sleep", forbidden_sleep)
+    monkeypatch.setattr(Path, "rename", rename)
+    with pytest.raises(type(error)) as raised:
+        dataset_tools._rename_prepared_directory(staging, output)
+    assert raised.value is error
+    assert len(attempts) == 1
+    assert (output / "keep.txt").read_text() == "existing output must remain"

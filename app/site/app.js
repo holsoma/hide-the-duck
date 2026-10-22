@@ -505,6 +505,7 @@ async function loadFluxEvidence() {
 
 const documentLabels = {
   "occlusion-experiment.md": "Synthetic-only training and real-image evaluation",
+  "synthetic-finetuning.md": "Fine-tune on 55 and 100 synthetic images",
   "research-phases.md": "Research phases", "data-guide.md": "Data and annotation guide",
   "experiments.md": "Training experiment procedure", "evaluation.md": "Evaluation protocol",
   "deployment.md": "Deployment plan", "related-work.md": "Related work",

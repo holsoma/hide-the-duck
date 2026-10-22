@@ -41,9 +41,10 @@ The first generation budget is 83 candidates for 55 approved synthetic images:
 30 pilot candidates followed by 53 main candidates. A later 67-candidate
 extension brings the total to 150 candidates for 100 approvals. These are review
 targets, not guaranteed acceptance counts. No additional real images enter either
-fine-tuning run. The current real-only baseline trainer does not yet support
-synthetic fine-tuning, so generation and annotation can proceed before the
-training implementation is ready.
+fine-tuning run. The [synthetic fine-tuning guide](docs/synthetic-finetuning.md)
+provides preparation, independent-review audits, a plan command and the
+SF55/SF100 training commands. Both runs must start from the saved baseline;
+no synthetic fine-tuning result is claimed yet.
 
 ## Quick start
 
@@ -87,6 +88,7 @@ The [generator evidence guide](docs/generator-evidence.md) inventories the uploa
 - [Start by task](docs/index.md)
 - [Current occluded-duck experiment protocol](docs/occlusion-experiment.md)
 - [Generate the synthetic collection on the Mac](docs/flux2-klein-mac.md#generate-the-occlusion-experiment-collection)
+- [Prepare and run synthetic-only fine-tuning](docs/synthetic-finetuning.md)
 - [Earlier two-week completion plan](docs/completion-plan.md)
 - [Local documentation and evidence site](app/README.md)
 - [Uploaded generator evidence and review status](docs/generator-evidence.md)
@@ -105,4 +107,4 @@ The [generator evidence guide](docs/generator-evidence.md) inventories the uploa
 
 1. Reserve new real capture groups for validation and sealed test, then calibrate visible-extent annotations and object-level occlusion labels.
 2. Review the 30-candidate pilot before generating the remaining 53 candidates for the 55-image synthetic collection.
-3. Complete synthetic fine-tuning support before training SF55. Review the 55-image collection before the extension, keep those images fixed within the planned 100-image collection and start SF100 independently from B0.
+3. Prepare and independently review the collections, then use the synthetic fine-tuning plan and training commands. Keep the 55 images fixed within the 100-image collection and start both SF55 and SF100 independently from B0.

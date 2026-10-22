@@ -25,6 +25,7 @@ PUBLIC_DOCUMENTS = (
     "data-guide.md",
     "baseline.md",
     "occlusion-experiment.md",
+    "synthetic-finetuning.md",
     "flux2-klein-mac.md",
     "experiments.md",
     "evaluation.md",

@@ -9,10 +9,12 @@ This protocol extends [the experiment procedure](experiments.md),
 the experiment to prepare; creating this document does not run training,
 generate FLUX images or implement an object-condition evaluator.
 
-SF55 and SF100 are planned comparisons, not available training commands. The
-current baseline trainer accepts real datasets and starts from pretrained `.pt`
-weights; it does not support this synthetic-only training protocol. Separate
-training support and validated configurations are needed before either run.
+The [synthetic fine-tuning guide](synthetic-finetuning.md) provides single-split
+dataset preparation, independent-review audits, a plan command and separate
+SF55/SF100 training commands. Both use the shared fine-tuning configuration.
+The real-only baseline command remains the route for reproducing B0. No
+fine-tuning result or improvement is claimed until these runs are completed
+and evaluated on real photographs.
 
 ## Question and comparison
 
@@ -325,14 +327,35 @@ Before launching SF55 or SF100, record:
   non-maximum suppression settings, maximum detections and decoding/orientation.
 - Planned random seeds and the success criteria below.
 
+Run the guide's `plan` command for each collection before `train`. The trainer
+audits the required baseline hash, independent reviews, source types, split
+isolation and frozen subset relationship before loading the detector.
+
 Use a predeclared, matched total optimiser-update budget for SF55 and SF100.
-B0 receives no additional updates. Equal epochs over different dataset sizes
-would give SF100 more updates, so epochs are not the primary matching rule.
+B0 receives no additional updates. Equal full-dataset epochs over different
+collection sizes would give SF100 more updates, so those epochs are not the
+primary matching rule.
 Record actual epochs, processed samples and repeated exposure per image.
 At equal total updates and effective batch size, an image in the smaller set
 will on average be seen more often. With uniform sampling, the expected
 per-image exposure is proportional to `updates * effective_batch_size / count`.
 This is part of the fixed-budget dataset-size comparison and must be reported.
+
+The runnable trainer uses 20 sampling epochs, each containing ten full batches
+of eight images drawn with replacement. These are 200 actual optimiser updates
+and 1,600 sampled images for either collection. A sampling epoch is not a
+full-dataset pass. Expected draws per image are approximately 29.09 for SF55
+and 16 for SF100; retain the actual counts in `sampling-exposure.json`. See
+[the shared settings and output records](synthetic-finetuning.md#fixed-training-budget).
+
+Predeclare the primary checkpoint as validation-selected `best.pt`, using
+real-validation AP50-95 under the pinned backend. Both training runs complete
+all 200 updates, while the selected best checkpoints may come from different
+earlier epochs. Report each selected checkpoint's sampling epoch and update
+count. This is a comparison under the same maximum training budget, not a
+claim that both selected checkpoints contain all 200 updates. Retain the final
+`last.pt` checkpoints for a separately declared fixed-final-state comparison;
+do not choose between best and last after seeing test results.
 
 An optional equal-epochs comparison may be predeclared separately. It gives the
 100-image run more total training than the 55-image run, so report its actual

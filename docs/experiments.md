@@ -82,13 +82,13 @@ evaluation inputs and their annotations outside this training collection.
       weights and total update budgets must match.
 - [ ] Define stopping, checkpoint-selection and failure-recovery rules before launch.
 
-The existing real/mixed continuation configuration templates describe an earlier
-comparison. They are not ready-to-run configurations for this design. Prepare
-and validate the SF55 and SF100 configurations before launching training; this
-documentation change does not implement or run either training job.
-The current baseline command requires real training data and pretrained `.pt`
-initialisation. It cannot execute the planned synthetic-only runs; separate
-training support is required first.
+Follow [the synthetic fine-tuning commands](synthetic-finetuning.md) to prepare
+training-only synthetic collections and a separate validation-only real
+collection, complete independent review and run `plan` before `train`. The
+shared configuration is `configs/synthetic-finetune.yaml`. The existing
+real/mixed continuation templates describe an earlier comparison; do not use
+them for SF55 or SF100. The real-only baseline command remains separate.
+Training commands being available does not mean either experiment has run.
 
 ## During and after a run
 
@@ -119,6 +119,10 @@ often on average than each image in the 100-image set. Report actual epochs,
 processed images and per-image exposure. An optional equal-epochs follow-up
 gives the 100-image run more updates; predeclare and report it separately,
 without replacing the primary matched-update comparison.
+The primary `best.pt` checkpoints use the same real-validation AP50-95 selection
+rule. Both runs complete 200 updates, but best may come from an earlier epoch;
+record its epoch and update count. Keep `last.pt` as the optional secondary
+comparison of final 200-update states. Fix this distinction before test access.
 Do not compensate for a disappointing run with unreported extra steps, different
 test thresholds or a second look at test results.
 
