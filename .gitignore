@@ -31,6 +31,12 @@ wandb/
 *.onnx
 *.engine
 
+# Saved baseline supplied with the local detector; keep other checkpoints ignored.
+!/checkpoints/
+/checkpoints/*
+!/checkpoints/baseline-20261006.pt
+!/checkpoints/README.md
+
 # Editors and operating systems
 .idea/
 .vscode/

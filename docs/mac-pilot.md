@@ -82,13 +82,18 @@ two-epoch run checks the software; it does not establish detector accuracy.
 
 ## Start the local detector page
 
-Replace `<run>` with the run directory printed by the 50-epoch command:
+The repository includes the trained baseline. After installing the dependencies,
+run from the repository root:
 
 ```bash
 python app/serve.py \
-  --checkpoint "outputs/baseline/<run>/train/weights/best.pt" \
+  --checkpoint checkpoints/baseline-20261006.pt \
   --device mps
 ```
+
+For a new training run, replace the checkpoint path with
+`outputs/baseline/<run>/train/weights/best.pt`, using the run directory printed by
+the training command.
 
 Open <http://127.0.0.1:8000/detector.html> and try validation photographs.
 GitHub Pages hosts the documentation and [annotator](https://holsoma.github.io/hide-the-duck/annotator.html); the Python server runs

@@ -77,12 +77,16 @@ on known training images and do not measure accuracy on unseen photographs.
 
 ## Detector uploads and website presets
 
-Prepare reviewed real data and train the checkpoint using the
-[Apple Silicon baseline guide](../docs/baseline.md), then run:
+The trained baseline is included at `checkpoints/baseline-20261006.pt`. Install
+the dependencies in the [Apple Silicon baseline guide](../docs/baseline.md),
+then run from the repository root:
 
 ```bash
-python app/serve.py --checkpoint outputs/baseline/<run>/train/weights/best.pt --device auto
+python app/serve.py --checkpoint checkpoints/baseline-20261006.pt --device auto
 ```
+
+For a new training run, replace the checkpoint path with its saved
+`outputs/baseline/<run>/train/weights/best.pt`.
 
 Open [the Pages detector](https://holsoma.github.io/hide-the-duck/detector.html) and
 select **Check connection**. The default local model address is
@@ -104,7 +108,7 @@ The local API allows the exact Pages origin `https://holsoma.github.io`. For a
 preview served on another origin, add its exact scheme, host and port:
 
 ```bash
-python app/serve.py --checkpoint outputs/baseline/<run>/train/weights/best.pt \
+python app/serve.py --checkpoint checkpoints/baseline-20261006.pt \
   --device auto --allowed-origin http://127.0.0.1:8080
 ```
 
@@ -203,10 +207,10 @@ manifest remains visible as incomplete evidence, rather than a successful batch.
 
 ## Detector and training results
 
-Live detection is implemented. Start the server with a trained duck checkpoint:
+Live detection is implemented. Start the server with the included duck checkpoint:
 
 ```bash
-python app/serve.py --checkpoint "outputs/baseline/<run>/train/weights/best.pt" --device auto
+python app/serve.py --checkpoint checkpoints/baseline-20261006.pt --device auto
 ```
 
 Open `detector.html` on Pages or locally. Select **Check connection**, then choose

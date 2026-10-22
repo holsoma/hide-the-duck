@@ -8,8 +8,16 @@ The project covers bounding-box detection only. Segmentation, online generation 
 
 The baseline implementation imports browser annotation exports, checks grouped
 splits and independent reviews, trains YOLO11n, records validation results and
-runs image/folder inference. A local website upload demo uses the saved duck
-checkpoint. See the [Apple Silicon baseline guide](docs/baseline.md).
+runs image/folder inference. The saved duck checkpoint is included at
+`checkpoints/baseline-20261006.pt`. After installing the baseline dependencies,
+start the local website upload demo from the repository root:
+
+```bash
+python app/serve.py --checkpoint checkpoints/baseline-20261006.pt --device auto
+```
+
+See the [Apple Silicon baseline guide](docs/baseline.md) and
+[checkpoint source and checksum](checkpoints/README.md).
 
 The reviewed real pilot contains 55 photographs: 45 for training and 10 for
 validation. The first YOLO11n baseline has completed training, with validation

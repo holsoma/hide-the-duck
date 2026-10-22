@@ -17,7 +17,8 @@
 | `tests/` | Unit and integration tests using small fixtures | Yes |
 | `requirements/` | Install groups; generated lock files may be added later | Yes |
 | `docs/` | Project procedures and decisions | Yes |
-| `data/`, `outputs/`, `checkpoints/`, `artifacts/`, `wandb/` | Local or downloaded material | No |
+| `checkpoints/baseline-20261006.pt`, `checkpoints/README.md` | Saved baseline and its source and checksum | Yes |
+| `data/`, `outputs/`, other `checkpoints/` files, `artifacts/`, `wandb/` | Local or downloaded material | No |
 
 The package is installable from `src/` so tests use the installed package rather than importing accidental root files.
 
@@ -37,6 +38,10 @@ Do not rename source images after annotation without updating a manifest and che
 ## Git versus artefact storage
 
 Commit code, small configurations, schemas, split manifests, aggregate result tables, documentation and tiny synthetic test fixtures. Use W&B artefacts or approved object storage for photographs, annotations at scale, generated candidates, checkpoints, exported models and prediction bundles.
+
+The saved local detector checkpoint `checkpoints/baseline-20261006.pt` is a tracked
+exception, with its source and checksum in `checkpoints/README.md`. Other
+checkpoints remain ignored.
 
 Before each commit:
 

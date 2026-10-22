@@ -40,7 +40,7 @@ hide-duck-config configs/continuation-hard.yaml
 
 ## During and after a run
 
-Track step-level losses and learning rate, validation metrics at a fixed interval, wall time, processed samples, effective batch size and recovery events. Log checkpoints as artefacts, not Git files.
+Track step-level losses and learning rate, validation metrics at a fixed interval, wall time, processed samples, effective batch size and recovery events. Log run checkpoints as artefacts. The saved local detector copy at `checkpoints/baseline-20261006.pt` is the documented Git exception.
 
 After completion:
 
