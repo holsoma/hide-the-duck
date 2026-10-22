@@ -510,6 +510,7 @@ const documentLabels = {
   "experiments.md": "Training experiment procedure", "evaluation.md": "Evaluation protocol",
   "deployment.md": "Deployment plan", "related-work.md": "Related work",
   "generator-evidence.md": "Uploaded generator evidence",
+  "experiments/flux2-occlusion-pilot-20261022-review/results.md": "FLUX.2 occlusion pilot review",
   "experiments/week1-llamagen-feasibility/results.md": "LlamaGen 256 px trial",
   "experiments/llamagen-512-feasibility/results.md": "LlamaGen 512 px trial",
   "experiments/sdxl-image-conditioned-feasibility/results.md": "SDXL feasibility trial",

@@ -134,30 +134,56 @@ photographs. Neither a prompt's requested count nor a detector's count is a labe
 
 ## 3. Generate and select synthetic candidates
 
-Start with 30 pilot candidates, six per condition, then generate 53 more for a
-first candidate budget of 83, which is `ceil(55 * 1.5)`. Review these to obtain
-55 approved images. For the planned 100-image experiment, generate 67 further
-candidates, for a total candidate budget of 150. These are practical
-budgets allowing for rejected outputs, not established optima or guaranteed
-acceptance rates. If too few pass, record the shortfall and any additional
-generation without weakening the review rules.
+**Stop before the main stage.** The original 30-image pilot generated files,
+but did not reliably produce the requested occlusion. Its records and PNG
+hashes have been verified; image validity and annotation review remain pending.
+See [the visual review](../experiments/flux2-occlusion-pilot-20261022-review/results.md).
+No approved synthetic collection exists from that pilot, and no detector
+performance or numeric occlusion fraction has been measured from it.
 
-| Main intended condition | First 83 candidates | First 55 approved | Total 150 candidates | Total 100 approved |
-| --- | ---: | ---: | ---: | ---: |
-| Partial occlusion | 24 | 16 | 45 | 30 |
-| Heavy occlusion | 24 | 16 | 45 | 30 |
-| Multiple ducks | 17 | 11 | 30 | 20 |
-| No duck | 9 | 6 | 15 | 10 |
-| Ordinary | 9 | 6 | 15 | 10 |
-| Total | 83 | 55 | 150 | 100 |
+Run the [controlled occlusion probe](flux2-klein-mac.md#controlled-occlusion-probe)
+next: three partial and three heavy cases, using a fixed straight-on view,
+plain table, medium duck size and foreground upright opaque card. Its default
+padded reference crop reduces background context while retaining original
+source hashes, group and crop metadata. It is not a mask or inpainting
+operation. Compare the full-reference option when testing the conditioning
+choice; bulk generation still uses full references.
 
-The 53-candidate stage adds 18 partial, 18 heavy, 11 multi-duck, three negative
-and three ordinary candidates to the pilot. The 67-candidate extension adds
-21 partial, 21 heavy, 13 multi-duck, six negative and six ordinary candidates.
-Pilot outputs may count only if they meet the final fixed selection rules and
-generation settings; otherwise retain them as pilot evidence and record any
-replacement generation separately. Assign each image one main category for
-these quotas, while retaining all actual object-level and scene tags.
+Require at least two usable partial and two usable heavy images out of their
+three cases, then repeat with a second reference before another full pilot.
+This is a practical manual gate, not a code-enforced permission or a dependable
+yield estimate. New prompts have not yet been shown to pass it. If the gate
+fails, change the method before scaling generation.
+
+The approved collection targets remain:
+
+| Main intended condition | First 55 approved | Nested 100 approved |
+| --- | ---: | ---: |
+| Partial occlusion | 16 | 30 |
+| Heavy occlusion | 16 | 30 |
+| Multiple ducks | 11 | 20 |
+| No duck | 6 | 10 |
+| Ordinary | 6 | 10 |
+| Total | 55 | 100 |
+
+The original 83- and 150-candidate plans used a 1.5-times allowance, implicitly
+expecting roughly two-thirds usable yield. The present occlusion failures do
+not support that allowance. After the controlled gate, measure human-reviewed
+usable yield by actual condition and revise budgets transparently, including
+failed probes and replacement generations in the cost. A zero-yield condition
+requires redesign before generating a large pool. Do not weaken review rules
+to reach a count.
+
+The bulk script now records revision `occlusion-v2`, `v2-` case IDs and seeds
+starting at 650001. Occlusion prompts constrain the camera to a low horizontal
+view and specify an occluder between camera and duck with a visible boundary.
+Their effectiveness remains unverified. After resolving crop versus full
+reference and passing the probe gate, generate a fresh full pilot for that
+revision. Do not combine the old 30-image pilot with a revised 53-image main
+stage as one consistent 83-image plan. Keep the original files and manifests
+unchanged, with any later individual acceptance or reclassification recorded
+explicitly. Assign one main category per approved image for the quotas while
+retaining all actual object-level and scene tags.
 
 Before detector scoring, fix candidate IDs, category quotas, acceptance rules
 and a deterministic selection order within each category. Review target

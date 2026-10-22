@@ -36,7 +36,8 @@ APPROVED_TARGETS = {
 }
 PILOT_PER_CONDITION = 6
 STAGES = ("pilot", "main", "extension")
-SEED_START = 640001
+PROMPT_REVISION = "occlusion-v2"
+SEED_START = 650001
 SCENES = (
     "a kitchen worktop with a kettle, tiles and a dish towel",
     "a student desk with notebooks, cables and a laptop",
@@ -57,7 +58,11 @@ VIEWPOINTS = (
     "a right-side viewpoint",
     "a high diagonal viewpoint",
 )
-OCCLUDERS = ("a ceramic mug", "a folded cloth", "a small plant pot", "a book", "a box")
+OCCLUSION_VIEWPOINTS = (
+    "a straight-on view with the camera at the duck's head height",
+    "a horizontal front three-quarter view with the camera at the duck's head height",
+)
+OCCLUDERS = ("a plain blue ceramic mug", "a closed cardboard carton", "an upright hardback book")
 LIGHTING = (
     "soft window daylight",
     "warm evening lamplight",
@@ -81,14 +86,12 @@ def _variation(seed: int, field: str, choices: tuple[str, ...]) -> str:
 
 def _prompt(condition: str, seed: int) -> str:
     scene = _variation(seed, "scene", SCENES)
-    view = _variation(seed, "view", VIEWPOINTS)
+    occluded = condition in {"partial", "heavy", "multiple"}
+    view = _variation(seed, "view", OCCLUSION_VIEWPOINTS if occluded else VIEWPOINTS)
     light = _variation(seed, "light", LIGHTING)
     occluder = _variation(seed, "occluder", OCCLUDERS)
     distance = _variation(seed, "distance", DISTANCES)
-    setting = (
-        f"Replace the entire reference background with a realistic photograph of {scene}. "
-        f"Use {view} and {light}. "
-    )
+    setting = f"Replace the entire reference background with a realistic photograph of {scene}. "
     if condition == "no-duck":
         instruction = (
             "Remove the reference duck completely. Show no ducks: no rubber duck toys, "
@@ -103,28 +106,44 @@ def _prompt(condition: str, seed: int) -> str:
         )
         if condition == "partial":
             instruction = (
-                f"Place exactly one duck partly behind {occluder}, covering roughly one third "
-                "of the duck. Keep its head and much of its body visible and identifiable. "
+                f"Put {occluder} in the foreground BETWEEN the camera and exactly one duck. "
+                "The duck rests on the horizontal surface directly behind this opaque object. "
+                "The object's front face must visibly block part of the duck's body. "
+                "Its edge must cross the duck's silhouette, leaving the head, orange bill "
+                "and at least half of the duck visible. Do not put the duck on top of "
+                "the object or beside it with an unobstructed outline. "
             )
         elif condition == "heavy":
             instruction = (
-                f"Place exactly one duck behind {occluder}, covering roughly two thirds of it. "
-                "Keep the head, bill and a small part of the body visible so a reviewer can "
-                "still identify the physical rubber duck. "
+                f"Put {occluder} in the foreground BETWEEN the camera and exactly one duck. "
+                "The duck rests on the horizontal surface directly behind this opaque object. "
+                "Hide the duck's body, wings and tail behind its front face. Show only the "
+                "recognisable yellow head and orange bill above or around the object's edge. "
+                "The edge must interrupt the duck's silhouette; do not put the duck on top "
+                "of the object or beside it with an exposed body. "
             )
         elif condition == "multiple":
-            count = 2 + seed % 2
             instruction = (
-                f"Place exactly {count} separate physical rubber ducks in distinct positions "
-                f"and orientations. Partly hide one behind {occluder}; keep another unobscured. "
-                "Keep the ducks' visible parts separate, with identifiable heads and bills; "
-                "do not fuse bodies or duplicate a reflection. "
+                "Place exactly 2 separate physical rubber ducks on the horizontal surface. "
+                f"Put {occluder} in the foreground BETWEEN the camera and one duck, with "
+                "its opaque front face visibly blocking that duck's lower body. Its edge "
+                "must interrupt that duck's silhouette. Keep the other duck unobscured "
+                "and separate from both objects. Do not put either duck on top of the "
+                "occluder. Keep both heads and orange bills identifiable; do not fuse "
+                "bodies or count a reflection as another duck. "
             )
         else:
             instruction = "Place exactly one unobscured duck, fully inside the image. "
-        instruction = identity + instruction + distance
+        if occluded:
+            # Establish the overlap before scene details, and avoid views that expose the body.
+            instruction = instruction + identity
+            distance = "Use a medium view; each duck occupies about one quarter of the image width."
+        else:
+            instruction = identity + instruction
+        instruction += distance
     return (
-        setting + instruction + " Use plausible geometry and shadows, with no text or watermarks."
+        instruction + f" Use {view} and {light}. " + setting
+        + "Use plausible geometry and shadows, with no added text or watermarks."
     )
 
 
@@ -221,7 +240,7 @@ def build_plan(dataset: Path, stage: str = "pilot", output_dir: Path | None = No
             if case_stage == stage:
                 cases.append(
                     {
-                        "id": f"{condition}-{index + 1:03d}",
+                        "id": f"v2-{condition}-{index + 1:03d}",
                         "seed": seed,
                         "condition": condition,
                         "reference_index": stage_indices[case_stage] % REFERENCE_COUNT,
@@ -243,7 +262,8 @@ def build_plan(dataset: Path, stage: str = "pilot", output_dir: Path | None = No
         raise ValueError(f"Output directory already exists; choose a new one: {output}")
     return {
         "format": "hide-the-duck-occlusion-generation-plan",
-        "version": 1,
+        "version": 2,
+        "prompt_revision": PROMPT_REVISION,
         "status": "planned",
         "review_status": "unreviewed",
         "stage": stage,
@@ -330,6 +350,7 @@ def run_batch(record: dict) -> None:
             planned["reference"]["capture_group"] = reference["capture_group"]
             planned["batch"] = {
                 "stage": record["stage"],
+                "prompt_revision": record["prompt_revision"],
                 "batch_plan": str(output / "batch-plan.json"),
                 "dataset_manifest_sha256": record["dataset_manifest_sha256"],
             }

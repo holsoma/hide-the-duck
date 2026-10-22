@@ -77,109 +77,155 @@ There is no negative prompt or SDXL-style adapter-strength setting.
 
 ## Generate the occlusion experiment collection
 
-The first collection targets **55 reviewed, annotated synthetic images**.
-Its candidate budget is **83**, calculated as `ceil(1.5 * 55)`:
-30 pilot candidates, then 53 main candidates. This review buffer does not
-guarantee 55 approvals. Do not lower acceptance rules to fill a target.
+**Stop before the main batch.** The first 30-image pilot generated files, but
+did not reliably produce the requested occlusion. All candidates remain
+unreviewed. See [the pilot review](../experiments/flux2-occlusion-pilot-20261022-review/results.md)
+for the verified source records and visible failures. No approved synthetic
+collection or detector result has been produced from that pilot.
 
-The comparison is the saved real-trained baseline **B0** against **SF55**,
-fine-tuned on those 55 images. A later **67-candidate extension** brings the
-total candidate budget to **150**, targeting **100 approved images** for
-**SF100**. Both fine-tuning runs start independently from
-`checkpoints/baseline-20261006.pt`. SF100 does not continue from SF55. Keep the
-55-image collection fixed as a subset of the 100-image collection. Neither run
-adds real training images; new real photographs supply validation and sealed
-test only.
+The next step is the small controlled probe below. This is a manual review
+gate; the batch script does not enforce it. Do not launch `--stage main`
+merely because the first generation command finished.
 
-| Main condition | First candidate budget | SF55 approval target | Extended candidate budget | SF100 approval target |
-| --- | ---: | ---: | ---: | ---: |
-| Partial occlusion | 24 | 16 | 45 | 30 |
-| Heavy occlusion | 24 | 16 | 45 | 30 |
-| Multiple ducks | 17 | 11 | 30 | 20 |
-| No duck | 9 | 6 | 15 | 10 |
-| Ordinary views | 9 | 6 | 15 | 10 |
-| Total | 83 | 55 | 150 | 100 |
+### Controlled occlusion probe
 
-From the repository root on the Mac, first inspect the pilot plan:
+Activate `.venv-flux` on the Mac. First inspect the six-image plan:
+
+```bash
+python scripts/generate_occlusion_probe.py
+```
+
+Without `--run`, this prints the plan without writing outputs, downloading
+weights or generating images. Generation requires an Apple Silicon Mac:
+
+```bash
+python scripts/generate_occlusion_probe.py --run
+```
+
+The probe contains three partial and three heavy cases, with fresh seeds
+660001 to 660006. It fixes a straight-on camera, plain wooden table, medium
+duck size and an opaque upright card between the camera and duck. The card's
+boundary must visibly interrupt the duck's outline. Partial cases aim to hide
+the lower body; heavy cases aim to leave an identifiable head and bill while
+hiding the body. This is a prompt test, not proof that the model obeys it.
+
+The default dataset is `data/real-pilot-55`. The script validates the original
+training references and their checksums, selecting the largest single-duck
+box in pixels from the ten eligible references by default. It creates a reference
+crop around the visible duck box with 15% padding, reducing background context.
+It records the original image hash, source group, box and crop metadata. The
+cropped PNG is a new file inside the new run; the source photograph is unchanged.
+This is reference preparation, not masking or inpainting the generated image.
+
+Choose another of the ten validated references by its full image SHA-256:
+
+```bash
+python scripts/generate_occlusion_probe.py \
+  --reference-id FULL_TRAINING_REFERENCE_SHA256
+```
+
+Replace the placeholder with a full ID from the bulk wrapper's dry-run
+`references` list, available with
+`python scripts/generate_occlusion_batch.py --stage pilot`, then add `--run`
+to generate. The override must identify a single-duck member of that list.
+Repeat with a second reference before bulk generation.
+For a diagnostic comparison using the same full photograph instead of the
+default crop, inspect and run a separate plan:
+
+```bash
+python scripts/generate_occlusion_probe.py --full-reference
+python scripts/generate_occlusion_probe.py --full-reference --run
+```
+
+Keep the reference ID and other settings fixed when comparing crop and full
+reference. If using a custom `--reference-id`, pass it to both commands too.
+Outputs go into fresh `flux2-occlusion-probe-v2-...` directories
+under `outputs/generator/`, with `probe-plan.json`, generated images and the
+generator manifest. No new probe result is available until these commands
+are actually run and the images inspected.
+
+### Review before generating more
+
+Review without detector scores. A usable occlusion example must contain an
+identifiable physical rubber duck and an opaque foreground object that hides
+part of it from the stated camera. Being beside an object, on top of a box or
+small in the picture is not occlusion. A duck inside a cup can be occluded if
+the cup genuinely hides its body; assess the visible image rather than its
+prompt. Exclude malformed or unresolved targets instead of assigning an
+assumed positive box.
+
+Use the [existing annotation rules](occlusion-experiment.md#2-define-the-target-conditions-before-scoring):
+one visible-extent box and one visibility condition per identifiable duck.
+Partial means at least half its apparent area remains visible; heavy means
+less than half remains visible but identity is clear. These are calibrated
+human estimates, not percentages measured from a box. A fully hidden or
+unrecognisable fragment is not automatically a heavy positive or a confirmed
+negative. Count actual ducks, not the number requested in the prompt.
+
+As a practical gate, require at least two of three usable partial examples
+and two of three usable heavy examples. Then repeat with a second reference
+and require the same result before a fresh full pilot. This small gate does
+not establish a dependable acceptance rate. If it fails, revise the control
+method before spending on another large pool.
+
+The crop is diagnostic only. The bulk batch script still uses full references.
+A successful cropped probe does not validate that different conditioning path.
+Resolve the full-reference comparison or explicitly integrate and record a
+cropping choice before using a probe result to justify bulk generation.
+
+### Revised full pilot and collection targets
+
+The bulk wrapper now records prompt revision `occlusion-v2`, `v2-` case IDs and
+fresh seeds starting at 650001. Occlusion cases use low horizontal views,
+targets about one quarter of the picture width, and an explicit foreground
+occluder with a visible boundary. They do not request overhead views. These
+changes are unverified until generated and reviewed.
+
+After the controlled gate and conditioning choice are resolved, inspect the
+revised full pilot plan, then generate it on the Mac:
 
 ```bash
 python scripts/generate_occlusion_batch.py --stage pilot
-```
-
-`pilot` is the default stage, so omitting `--stage pilot` gives the same plan.
-Without `--run`, no stage writes generation outputs, downloads weights or
-generates images. Planning can run on other systems; generation with `--run`
-requires an Apple Silicon Mac.
-The wrapper selects ten unobscured, labelled reference images from the original
-real training manifest, checks their SHA-256 values and spreads the selection
-across the available capture groups. Ten reference images do not establish ten
-independent groups; the current pilot records only three training groups.
-Inspect the selected references before generation.
-
-Generate the 30-image pilot, six candidates per condition:
-
-```bash
 python scripts/generate_occlusion_batch.py --stage pilot --run
 ```
 
-Review image identity, actual duck counts, visible boundaries, occlusion and
-scene variety before proceeding. If prompts need revision, record the changes
-and repeat the pilot with a new output directory. Freeze the revised prompts
-and selection rules before the main batch.
+Review that new 30-image pilot before considering the main stage. Preserve the
+old pilot as revision 1 evidence. Do not combine its 30 images with revision 2's
+53-image main stage and describe the result as one consistent 83-image plan.
+Keep prompt revisions, plans, seeds, original images and review decisions.
 
-The batch's scene, viewpoint, lighting and occluder choices and its condition
-instructions are in `scripts/generate_occlusion_batch.py`. Preserve the script
-version and each saved batch plan when changing these instructions.
+The approved targets remain:
 
-After reviewing the pilot, generate the remaining 53 candidates for the first
-83-candidate budget:
+| Main condition | SF55 | SF100 |
+| --- | ---: | ---: |
+| Partial occlusion | 16 | 30 |
+| Heavy occlusion | 16 | 30 |
+| Multiple ducks | 11 | 20 |
+| No duck | 6 | 10 |
+| Ordinary views | 6 | 10 |
+| Total | 55 | 100 |
 
-```bash
-python scripts/generate_occlusion_batch.py --stage main --run
-```
+The older allowances of 83 candidates for 55 approvals and 150 for 100 assumed
+roughly two-thirds usable yield. The current occlusion failures do not support
+that assumption. After the revised gate, record actual usable yield per
+condition and revise generation counts, with a contingency for further
+rejections. Zero usable examples requires a method change, not blind scaling.
+Never weaken review rules to fill the table. The script still offers stages
+of 30, 53 and 67 candidates; these counts are scheduling units, not promises
+of enough valid images.
 
-For the planned 100-image comparison, generate 67 additional candidates after
-reviewing and freezing the original 55 approved images:
+Use baseline-assisted annotation only after image selection. Preserve all
+55 approved members when later adding 45 to reach 100. Neither approved set
+exists yet. Both SF55 and SF100 independently start from B0, with no additional
+real images in training; new real photographs supply validation and sealed
+test only. Follow [the fine-tuning guide](synthetic-finetuning.md) only after
+dataset preparation and independent review.
 
-```bash
-python scripts/generate_occlusion_batch.py --stage extension --run
-```
-
-The three stages generate 30, 53 and 67 candidates respectively. The extension
-brings the cumulative candidate total to 150; it is not another 150-image run.
-Select and annotate 45 additional approved images to extend the fixed 55 to
-100. Declare this extension and its review rules before final test access.
-
-The stages use different case IDs and seeds. Each batch writes a fresh directory
-with a batch plan, per-reference prompt files and the existing generator's image
-manifests. The old five-case feasibility file is separate. Generation still uses
-the same pinned FLUX.2/MLX runner, 768 x 768 images and one image at a time.
-
-Treat the table as candidate allocation and review targets, not automatic labels.
-A candidate that misses its requested condition must be reclassified or rejected.
-Select images using the predeclared condition quotas, validity criteria and
-fixed selection order, without viewing detector scores. Use baseline-assisted
-annotation only after selection.
-Record any shortfall and decide additional generation before evaluating the
-detectors, without lowering acceptance rules. Review before
-annotation, then load approved images into the annotator in batches of 50 to 100;
-the workspace is limited to 200 images and 250 MB. Keep originals, project JSON
-backups, YOLO exports and generation manifests together.
-
-The previous Mac measured about 108 seconds for one image. A simple image-call
-extrapolation gives about **54 minutes for 30**, **2 hours 29 minutes for 83**,
-or **4 hours 30 minutes for 150**. These estimates exclude setup, weight
-downloads, review, annotation and detector training. They are not a batch
-benchmark for the current Mac; time the pilot to estimate its actual duration.
-
-The wrapper prepares candidate images and provenance; it does not train the
-detector. After selection, annotation and independent review, use
-[the synthetic fine-tuning guide](synthetic-finetuning.md) to prepare the
-55- and 100-image training collections, audit the plans and run SF55 and SF100
-independently from B0. Use the detector environment, rather than `.venv-flux`,
-for these training commands. The collection sizes are practical review budgets,
-not measured optima or guarantees of improvement. See
-[the experiment protocol](occlusion-experiment.md).
+The recorded 30 image calls in the first pilot total 829.1 seconds, with median
+29.11 seconds and range 21.0 to 29.8 seconds. These are generation-call timings,
+not end-to-end batch or review time. Six calls at that median would take roughly
+three minutes, but the new probe's duration has not been measured. The earlier
+single-case 108-second result above describes a different historical setup.
 
 ## Run the five feasibility cases
 

@@ -37,11 +37,15 @@ See the [site README](app/README.md) to run it locally or preview the export. Fo
 [current occluded-duck experiment protocol](docs/occlusion-experiment.md) for the
 B0, SF55 and SF100 comparison. The earlier completion plan records the previous schedule.
 
-The first generation budget is 83 candidates for 55 approved synthetic images:
-30 pilot candidates followed by 53 main candidates. A later 67-candidate
-extension brings the total to 150 candidates for 100 approvals. These are review
-targets, not guaranteed acceptance counts. No additional real images enter either
-fine-tuning run. The [synthetic fine-tuning guide](docs/synthetic-finetuning.md)
+The first 30-image pilot generated files but did not reliably produce the
+requested occlusion. All candidates remain unreviewed, and no approved
+synthetic collection exists yet. **Stop before the main batch.** Use the
+[six-image controlled probe](docs/flux2-klein-mac.md#controlled-occlusion-probe)
+and its manual review gate before another full pilot. The targets remain
+55 and 100 approved synthetic images, but current results do not support the
+earlier 83/150-candidate allowances. See
+[the pilot review](experiments/flux2-occlusion-pilot-20261022-review/results.md).
+No additional real images enter either fine-tuning run. The [synthetic fine-tuning guide](docs/synthetic-finetuning.md)
 provides preparation, independent-review audits, a plan command and the
 SF55/SF100 training commands. Both runs must start from the saved baseline;
 no synthetic fine-tuning result is claimed yet.
@@ -106,5 +110,5 @@ The [generator evidence guide](docs/generator-evidence.md) inventories the uploa
 ## Immediate decisions
 
 1. Reserve new real capture groups for validation and sealed test, then calibrate visible-extent annotations and object-level occlusion labels.
-2. Review the 30-candidate pilot before generating the remaining 53 candidates for the 55-image synthetic collection.
+2. Inspect the controlled probe plan, run it on the Mac and review actual occlusion. Pass the practical gate with two training references before a fresh revised full pilot; do not start the main batch from the old pilot.
 3. Prepare and independently review the collections, then use the synthetic fine-tuning plan and training commands. Keep the 55 images fixed within the 100-image collection and start both SF55 and SF100 independently from B0.

@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import importlib.util
 import json
+import re
 from collections import Counter
 from pathlib import Path
 
@@ -79,8 +80,13 @@ def test_stages_have_fixed_counts_and_globally_unique_cases_and_seeds(dataset):
     assert Counter(case["condition"] for case in initial_cases) == batch.INITIAL_CANDIDATE_COUNTS
     assert Counter(case["condition"] for case in all_cases) == batch.EXTENDED_CANDIDATE_COUNTS
     assert len({case["id"] for case in all_cases}) == 150
-    assert {case["seed"] for case in all_cases} == set(range(640001, 640151))
+    assert {case["seed"] for case in all_cases} == set(range(650001, 650151))
+    assert not {case["seed"] for case in all_cases} & set(range(640001, 640151))
+    assert all(re.fullmatch(rf"v2-{case['condition']}-\d{{3}}", case["id"])
+               for case in all_cases)
     for record in (pilot, main, extension):
+        assert record["version"] == 2
+        assert record["prompt_revision"] == batch.PROMPT_REVISION == "occlusion-v2"
         assert [reference["image_id"] for reference in record["references"]] == [
             reference["image_id"] for reference in pilot["references"]
         ]
@@ -231,14 +237,51 @@ def test_prompts_vary_scenes_and_preserve_intended_counts(dataset):
     cases = [case for stage in batch.STAGES for case in batch.build_plan(dataset, stage)["cases"]]
     for condition in batch.EXTENDED_CANDIDATE_COUNTS:
         prompts = [case["prompt"] for case in cases if case["condition"] == condition]
-        assert len({prompt.split("Use ")[0] for prompt in prompts}) > 3
+        scenes = {scene for scene in batch.SCENES if any(scene in prompt for prompt in prompts)}
+        assert len(scenes) > 3
     negative = next(case["prompt"] for case in cases if case["condition"] == "no-duck")
     assert "Remove the reference duck completely" in negative
     assert all(term in negative for term in ("duck sculptures", "duck toys", "duck drawings"))
     multiple = [case["prompt"] for case in cases if case["condition"] == "multiple"]
-    assert any("exactly 2 separate physical rubber ducks" in prompt for prompt in multiple)
-    assert any("exactly 3 separate physical rubber ducks" in prompt for prompt in multiple)
-    assert all("Partly hide one" in prompt for prompt in multiple)
+    assert all(re.search(r"exactly (?:2|two) separate physical rubber ducks", prompt, re.IGNORECASE)
+               for prompt in multiple)
+    assert all(not re.search(r"exactly (?:3|three)\b", prompt, re.IGNORECASE) for prompt in multiple)
+    assert all(any(term in prompt.lower() for term in ("unobscured", "fully visible"))
+               for prompt in multiple)
+
+
+def test_occlusion_prompts_require_foreground_overlap_and_do_not_conflict_with_it(dataset):
+    cases = [case for stage in batch.STAGES for case in batch.build_plan(dataset, stage)["cases"]]
+    for case in cases:
+        if case["condition"] not in {"partial", "heavy", "multiple"}:
+            continue
+        prompt = case["prompt"].lower()
+        assert all(term in prompt for term in ("opaque", "foreground", "between", "camera")), case["id"]
+        assert "edge" in prompt and any(term in prompt for term in ("cross", "overlap", "interrupt")), case["id"]
+        assert any(term in prompt for term in ("body", "neck")), case["id"]
+        assert any(term in prompt for term in ("tabletop", "horizontal surface")), case["id"]
+        if case["condition"] != "multiple":
+            assert "behind" in prompt, case["id"]
+        assert re.search(r"do not put (?:the|either) duck on top", prompt), case["id"]
+        assert "head height" in prompt and "quarter" in prompt, case["id"]
+        assert not any(term in prompt for term in (
+            "overhead", "rear", "high diagonal", "wide view", "one tenth", "one fifth",
+            "one-tenth", "one-fifth",
+        )), case["id"]
+
+
+@pytest.mark.parametrize("condition", ["ordinary", "no-duck"])
+@pytest.mark.parametrize("view", ["overhead", "rear"])
+def test_non_occluded_conditions_keep_viewpoint_variety(monkeypatch, condition, view):
+    original = batch._variation
+
+    def choose_view(seed, field, choices):
+        if field == "view":
+            return next(choice for choice in choices if view in choice)
+        return original(seed, field, choices)
+
+    monkeypatch.setattr(batch, "_variation", choose_view)
+    assert view in batch._prompt(condition, batch.SEED_START)
 
 
 @pytest.mark.parametrize("stage,expected_count", [(None, 30), ("main", 53), ("extension", 67)])
@@ -261,6 +304,7 @@ def test_dry_run_prints_plan_without_writes_or_runner_calls(
     assert record["stage"] == (stage or "pilot")
     assert record["planned_generation_count"] == expected_count
     assert record["status"] == "planned"
+    assert record["version"] == 2 and record["prompt_revision"] == "occlusion-v2"
     assert not output.exists()
     assert before == {
         str(path): path.read_bytes() for path in tmp_path.rglob("*") if path.is_file()
@@ -294,6 +338,7 @@ def test_run_saves_plan_prompts_and_calls_existing_runner_for_each_reference(
     saved = json.loads((output / "batch-plan.json").read_text())
     assert saved["status"] == "generated_unreviewed"
     assert saved["review_status"] == "unreviewed"
+    assert saved["version"] == 2 and saved["prompt_revision"] == "occlusion-v2"
     assert len(calls) == 10
     assert len(list((output / "prompts").glob("*.json"))) == 10
     assert sum(len(item["cases"]) for item in calls) == expected_count
@@ -304,9 +349,13 @@ def test_run_saves_plan_prompts_and_calls_existing_runner_for_each_reference(
         assert item["reference"]["source_id"] == reference["image_id"]
         assert item["reference"]["capture_group"] == reference["capture_group"]
         assert item["batch"]["stage"] == stage
+        assert item["batch"]["prompt_revision"] == saved["prompt_revision"]
         assert item["runtime"]["width"] == item["runtime"]["height"] == 768
         manifest_path = Path(item["output_dir"]) / "manifest.json"
-        assert json.loads(manifest_path.read_text())["status"] == "generated_unreviewed"
+        per_reference = json.loads(manifest_path.read_text())
+        assert per_reference["status"] == "generated_unreviewed"
+        assert per_reference["batch"]["prompt_revision"] == "occlusion-v2"
+        assert all(case["id"].startswith("v2-") for case in per_reference["cases"])
         assert all(image["review_status"] == "unreviewed" for image in item["images"])
 
 

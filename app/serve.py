@@ -56,6 +56,7 @@ DOCUMENTS.update(
         f"experiments/{name}": f"experiments/{name}"
         for name in (
             "flux2-klein-feasibility/report.md",
+            "flux2-occlusion-pilot-20261022-review/results.md",
             "README.md",
             "week1-llamagen-feasibility/results.md",
             "llamagen-512-feasibility/results.md",

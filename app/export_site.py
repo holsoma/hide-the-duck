@@ -33,6 +33,7 @@ PUBLIC_DOCUMENTS = (
     "related-work.md",
     "experiments/week1-llamagen-feasibility/results.md",
     "experiments/flux2-klein-feasibility/report.md",
+    "experiments/flux2-occlusion-pilot-20261022-review/results.md",
     "experiments/llamagen-512-feasibility/results.md",
     "experiments/sdxl-image-conditioned-feasibility/results.md",
 )
