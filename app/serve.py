@@ -8,13 +8,14 @@ import hashlib
 import importlib.util
 import json
 import logging
+import math
 import mimetypes
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path, PureWindowsPath
 from typing import Any
-from urllib.parse import unquote, urlsplit
+from urllib.parse import parse_qsl, unquote, urlsplit
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
 EXPERIMENT_SPEC = importlib.util.spec_from_file_location(
@@ -35,6 +36,8 @@ DOCUMENTS = {
         "week1-feasibility.md",
         "data-guide.md",
         "baseline.md",
+        "occlusion-experiment.md",
+        "flux2-klein-mac.md",
         "evaluation.md",
         "deployment.md",
         "experiments.md",
@@ -51,6 +54,7 @@ DOCUMENTS.update(
     {
         f"experiments/{name}": f"experiments/{name}"
         for name in (
+            "flux2-klein-feasibility/report.md",
             "README.md",
             "week1-llamagen-feasibility/results.md",
             "llamagen-512-feasibility/results.md",
@@ -88,6 +92,28 @@ API_METHODS = {
     "/api/experiments": ("GET", "HEAD"),
     "/api/predict": ("POST",),
 }
+
+
+def prediction_confidence(query: str) -> float | None:
+    """Read the sole supported prediction override without changing server defaults."""
+    if not query:
+        return None
+    try:
+        parameters = parse_qsl(
+            query,
+            keep_blank_values=True,
+            strict_parsing=True,
+            errors="strict",
+            max_num_fields=1,
+        )
+        if len(parameters) != 1 or parameters[0][0] != "confidence":
+            raise ValueError("Unknown prediction setting")
+        confidence = float(parameters[0][1])
+        if not math.isfinite(confidence) or not 0 <= confidence <= 1:
+            raise ValueError("Confidence is outside the finite unit interval")
+    except (ValueError, UnicodeError, OverflowError) as error:
+        raise ValueError("Supply only one confidence value between 0 and 1.") from error
+    return confidence
 
 
 def normalise_origin(value: str) -> str:
@@ -295,12 +321,25 @@ class SiteHandler(BaseHTTPRequestHandler):
         self._response(b"", "application/json", 204, False, extra_headers)
 
     def do_POST(self) -> None:
-        if urlsplit(self.path).path != "/api/predict":
+        target = urlsplit(self.path)
+        if target.path != "/api/predict":
             self._json(
                 {"error": "method_not_allowed", "message": "Unknown upload endpoint."}, 405, True
             )
             return
         if not self._check_api_access(True):
+            return
+        try:
+            confidence_override = prediction_confidence(target.query)
+        except ValueError:
+            self._json(
+                {
+                    "error": "invalid_settings",
+                    "message": "Supply only one confidence value between 0 and 1.",
+                },
+                400,
+                True,
+            )
             return
         if self.server.detector is None:
             self._json(
@@ -347,7 +386,15 @@ class SiteHandler(BaseHTTPRequestHandler):
                 raise ValueError("The image upload was incomplete. Choose the image again.")
             upload_read_ms = (time.perf_counter() - request_started) * 1000
             prediction_started = time.perf_counter()
-            prediction = self.server.detector.predict(image)
+            confidence = (
+                self.server.detector.confidence
+                if confidence_override is None
+                else confidence_override
+            )
+            if confidence_override is None:
+                prediction = self.server.detector.predict(image)
+            else:
+                prediction = self.server.detector.predict(image, confidence=confidence_override)
             prediction_ms = (time.perf_counter() - prediction_started) * 1000
             from hide_duck.detection.predict import render_prediction
 
@@ -361,7 +408,7 @@ class SiteHandler(BaseHTTPRequestHandler):
                 backend="local",
                 device=self.server.detector.device,
                 settings={
-                    "confidence": self.server.detector.confidence,
+                    "confidence": confidence,
                     "iou": self.server.detector.iou,
                     "image_size": self.server.detector.image_size,
                 },

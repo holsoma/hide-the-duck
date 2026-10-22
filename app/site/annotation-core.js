@@ -20,14 +20,111 @@
     return "0 " + [(box[0] + box[2]) / (2 * width), (box[1] + box[3]) / (2 * height),
       (box[2] - box[0]) / width, (box[3] - box[1]) / height].map(value => value.toFixed(6)).join(" ");
   }
+  function unitInterval(value) {
+    return typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= 1;
+  }
+  function validTimestamp(value) {
+    if (typeof value !== "string") return false;
+    const parts = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d{1,3})?(?:Z|([+-])(\d{2}):(\d{2}))$/.exec(value);
+    if (!parts || !Number.isFinite(Date.parse(value))) return false;
+    const [, year, month, day, hour, minute, second, , offsetHour = "0", offsetMinute = "0"] = parts;
+    const monthNumber = Number(month), dayNumber = Number(day), yearNumber = Number(year);
+    const leap = yearNumber % 4 === 0 && (yearNumber % 100 !== 0 || yearNumber % 400 === 0);
+    const days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+    return monthNumber >= 1 && monthNumber <= 12 && dayNumber >= 1 && dayNumber <= days[monthNumber - 1]
+      && Number(hour) <= 23 && Number(minute) <= 59 && Number(second) <= 59
+      && Number(offsetHour) <= 23 && Number(offsetMinute) <= 59;
+  }
+  function validCheckpoint(value) {
+    return typeof value === "string" && value.length > 0 && value.length <= 120 && value.trim() === value
+      && value !== "." && value !== ".." && !/[<>:"/\\|?*\x00-\x1f]/.test(value);
+  }
+  function validImageIdentity(record) {
+    return record && typeof record.id === "string" && /^[a-f0-9]{64}$/.test(record.id)
+      && Number.isInteger(record.width) && Number.isInteger(record.height)
+      && record.width > 0 && record.height > 0 && record.width * record.height <= 24000000;
+  }
+  function validateModelAssistance(record, entry) {
+    const fields = ["checkpoint", "version", "confidence", "iou", "imageSize", "suggestedAt", "proposals", "acceptedIndices", "acceptedAt"];
+    if (!entry || typeof entry !== "object" || Array.isArray(entry)
+      || Object.keys(entry).some(key => !fields.includes(key)) || fields.some(key => !Object.hasOwn(entry, key))
+      || !validCheckpoint(entry.checkpoint) || !/^sha256:[a-f0-9]{64}$/.test(entry.version)
+      || !unitInterval(entry.confidence) || !unitInterval(entry.iou)
+      || !Number.isInteger(entry.imageSize) || entry.imageSize < 32 || entry.imageSize > 4096
+      || !validTimestamp(entry.suggestedAt) || !Array.isArray(entry.proposals) || entry.proposals.length > 100
+      || !Array.from(entry.proposals).every(proposal => proposal && typeof proposal === "object" && !Array.isArray(proposal)
+        && Object.keys(proposal).length === 2 && Object.hasOwn(proposal, "box") && Object.hasOwn(proposal, "confidence")
+        && validBox(proposal.box, record.width, record.height) && unitInterval(proposal.confidence))
+      || !Array.isArray(entry.acceptedIndices) || new Set(entry.acceptedIndices).size !== entry.acceptedIndices.length
+      || !Array.from(entry.acceptedIndices).every(index => Number.isInteger(index) && index >= 0 && index < entry.proposals.length)
+      || !(entry.acceptedAt === null || validTimestamp(entry.acceptedAt))
+      || (entry.acceptedAt === null && entry.acceptedIndices.length)) {
+      throw new Error("The model assistance history is invalid. Nothing was restored or changed.");
+    }
+    return { checkpoint: entry.checkpoint, version: entry.version, confidence: entry.confidence, iou: entry.iou,
+      imageSize: entry.imageSize, suggestedAt: entry.suggestedAt,
+      proposals: entry.proposals.map(proposal => ({box: proposal.box.slice(), confidence: proposal.confidence})),
+      acceptedIndices: entry.acceptedIndices.slice(), acceptedAt: entry.acceptedAt };
+  }
+  function modelAssistanceHistory(record) {
+    if (!Object.hasOwn(record, "modelAssistance")) return undefined;
+    if (!Array.isArray(record.modelAssistance) || record.modelAssistance.length > 100) {
+      throw new Error("The model assistance history is invalid. Nothing was restored or changed.");
+    }
+    return Array.from(record.modelAssistance).map(entry => validateModelAssistance(record, entry));
+  }
+  function createModelAssistance(record, prediction, suggestedAt = new Date().toISOString()) {
+    if (!validImageIdentity(record) || !prediction || prediction.image_width !== record.width
+      || prediction.image_height !== record.height || prediction.input_sha256 !== record.id) {
+      throw new Error("The prediction does not match this photograph's bytes and dimensions. Request suggestions again.");
+    }
+    if (!prediction.settings || !Array.isArray(prediction.boxes) || prediction.boxes.length > 100
+      || !Array.from(prediction.boxes).every(box => box && box.label === "duck"
+        && ["class", "class_id", "class_index"].every(key => !Object.hasOwn(box, key) || box[key] === 0)
+        && ["x_min", "y_min", "x_max", "y_max"].every(key => typeof box[key] === "number" && Number.isFinite(box[key]))
+        && box.x_min >= 0 && box.y_min >= 0 && box.x_max <= record.width && box.y_max <= record.height
+        && box.x_max > box.x_min && box.y_max > box.y_min && unitInterval(box.confidence))) {
+      throw new Error("The local server returned invalid duck suggestions. Check its version and try again.");
+    }
+    return validateModelAssistance(record, { checkpoint: prediction.checkpoint, version: prediction.version,
+      confidence: prediction.settings.confidence, iou: prediction.settings.iou, imageSize: prediction.settings.image_size,
+      suggestedAt, proposals: prediction.boxes.map(box => ({
+        box: [Math.floor(box.x_min), Math.floor(box.y_min), Math.ceil(box.x_max), Math.ceil(box.y_max)], confidence: box.confidence,
+      })), acceptedIndices: [], acceptedAt: null });
+  }
+  function acceptModelSuggestions(record, assistance, indices, acceptedAt = new Date().toISOString()) {
+    if (!validImageIdentity(record) || !Array.isArray(record.boxes) || record.boxes.length > 100
+      || !record.boxes.every(box => validBox(box, record.width, record.height))) {
+      throw new Error("The photograph or its existing boxes are invalid. Nothing was changed.");
+    }
+    const entry = validateModelAssistance(record, assistance), history = modelAssistanceHistory(record) || [];
+    entry.acceptedIndices = Array.isArray(indices) ? indices.slice() : indices;
+    entry.acceptedAt = acceptedAt;
+    validateModelAssistance(record, entry);
+    const boxes = record.boxes.map(box => box.slice()), known = new Set(boxes.map(box => box.join(",")));
+    entry.acceptedIndices.forEach(index => {
+      const box = entry.proposals[index].box, key = box.join(",");
+      if (!known.has(key)) { boxes.push(box.slice()); known.add(key); }
+    });
+    if (boxes.length > 100) throw new Error("Accepting these suggestions would exceed 100 boxes. Nothing was changed.");
+    record.boxes = boxes;
+    record.annotationStatus = "unlabelled";
+    record.reviewStatus = "pending";
+    if (entry.acceptedIndices.length && record.condition === "no-duck") record.condition = "unassigned";
+    record.modelAssistance = [...history.slice(-99), entry];
+    return entry;
+  }
   function imageMetadata(record) {
-    return {
+    const metadata = {
       id: record.id, originalName: record.originalName, mime: record.mime,
       width: record.width, height: record.height, boxes: record.boxes.map(box => box.slice()),
       annotationStatus: record.annotationStatus, reviewStatus: "pending",
       captureGroup: record.captureGroup, split: record.split, condition: record.condition,
       tags: record.tags.slice(), annotator: record.annotator || "", notes: record.notes || "",
     };
+    const assistance = modelAssistanceHistory(record);
+    if (assistance !== undefined) metadata.modelAssistance = assistance;
+    return metadata;
   }
   function project(records) {
     return { format: "hide-the-duck-annotations", version: 1, exportedAt: new Date().toISOString(),
@@ -212,7 +309,7 @@
     view.setUint32(12, centralSize, true); view.setUint32(16, offset, true);
     return [...local, ...central, end];
   }
-  return { validBox, yoloLine, imageMetadata, project, validateProject, checkGroups, makeCaptureGroupId,
+  return { validBox, yoloLine, createModelAssistance, acceptModelSuggestions, imageMetadata, project, validateProject, checkGroups, makeCaptureGroupId,
     assignMissingCaptureGroup, ensureCaptureGroups, assignCaptureGroup, setCaptureGroup, setGroupSplit,
     setAnnotator, prepareExport, zipParts, crc32 };
 });

@@ -1,4 +1,4 @@
-/* A local batch workspace. Photographs and labels are never sent to a server. */
+/* A browser batch workspace with optional, reviewed local-model suggestions. */
 (function () {
   "use strict";
   const $ = id => document.getElementById(id);
@@ -9,10 +9,150 @@
   let database = null, activeId = null, selectedBox = -1, photoUrl = null;
   let drawing = false, pointer = null, coordinateDraft = false, importing = false, saving = Promise.resolve(), saveCount = 0, storageFailed = false;
   let sharedAnnotator = "";
+  let modelConnection = null, modelRequest = null, modelSequence = 0, modelPreview = null;
+  const chosenProposals = new Set();
+  let modelNotice = "Check the local model, then request suggestions for one image. Review every duck, including ones the model misses.";
   try { sharedAnnotator = localStorage.getItem("hide-duck-annotator") || ""; } catch { /* Optional name memory. */ }
   $("batch-annotator").value = sharedAnnotator;
   function current() { return records.find(record => record.id === activeId); }
   function message(text) { $("batch-message").textContent = text; }
+  function refreshAssistance() {
+    const record = current(), busy = Boolean(modelRequest);
+    if (record?.split === "test" && (modelPreview || modelRequest?.kind === "predict")) { cancelModelWork(null); return; }
+    $("batch-model-check").disabled = busy || importing;
+    $("batch-model-suggest").disabled = busy || importing || !record || !modelConnection || record.split === "test";
+    $("batch-model-cancel").hidden = !busy;
+    $("batch-proposals-accept").disabled = busy || importing || !chosenProposals.size || !record || record.split === "test";
+    $("batch-model-message").textContent = record?.split === "test"
+      ? "Model assistance is disabled for held-out test images. Label these independently and keep their results sealed."
+      : modelNotice;
+  }
+  function modelMessage(text) { modelNotice = text; refreshAssistance(); }
+  function clearProposals() {
+    modelPreview = null; chosenProposals.clear();
+    $("batch-model-proposals").hidden = true; $("batch-proposals-list").replaceChildren();
+  }
+  function cancelModelWork(text, disconnect = false) {
+    modelSequence++; modelRequest?.controller.abort(); modelRequest = null;
+    if (disconnect) modelConnection = null;
+    clearProposals(); renderBoxes(false);
+    if (text) modelNotice = text;
+    refreshAssistance();
+  }
+  function modelEndpoint() { return window.DuckDetectorCore.localEndpoint($("batch-model-endpoint").value.trim()); }
+  async function checkModel() {
+    cancelModelWork(null, true);
+    let endpoint;
+    try { endpoint = modelEndpoint(); } catch (error) { modelMessage(error.message); return; }
+    const sequence = ++modelSequence, controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 5000);
+    modelRequest = {controller, kind: "check"}; modelMessage("Checking the local duck checkpoint…");
+    try {
+      const response = await fetch(`${endpoint}/api/detector`, {signal: controller.signal, cache: "no-store", credentials: "omit", redirect: "error"});
+      if (!response.ok) throw new Error("The local model check failed. Check the server and try again.");
+      const status = await response.json();
+      if (sequence !== modelSequence) return;
+      if (!status.checkpoint_loaded) throw new Error("The server is running without a duck checkpoint. Start it with checkpoints/baseline-20261006.pt.");
+      if (typeof status.model !== "string" || !status.model || !/^sha256:[a-f0-9]{64}$/.test(status.version)) {
+        throw new Error("The local server did not return a valid checkpoint identity. Update and restart it.");
+      }
+      modelConnection = {endpoint, checkpoint: status.model, version: status.version};
+      $("batch-model-local-page").href = `${endpoint}/annotator.html`;
+      modelMessage(`Connected: ${status.model} (${status.version.slice(0, 19)}…). Select an image and request suggestions.`);
+    } catch (error) {
+      if (sequence !== modelSequence) return;
+      modelMessage(error.name === "TypeError" || error.name === "AbortError"
+        ? "Cannot reach the local model. Start the server below, allow local access if asked, or open the local annotator. Manual annotation still works."
+        : error.message);
+    } finally {
+      clearTimeout(timeout);
+      if (sequence === modelSequence) { modelRequest = null; refreshAssistance(); }
+    }
+  }
+  function renderProposals() {
+    const list = $("batch-proposals-list"); list.replaceChildren();
+    if (!modelPreview) return;
+    $("batch-model-proposals").hidden = false;
+    const {assistance} = modelPreview;
+    $("batch-proposals-summary").textContent = `${assistance.checkpoint} / minimum confidence ${assistance.confidence}. `
+      + (assistance.proposals.length ? `${assistance.proposals.length} ${assistance.proposals.length === 1 ? "suggestion" : "suggestions"}. Tick each correct box before adding it.`
+        : "No boxes found. This does not establish that the image has no duck. Inspect it and draw any missed ducks.");
+    assistance.proposals.forEach((proposal, index) => {
+      const label = document.createElement("label"), input = document.createElement("input"), text = document.createElement("span");
+      input.type = "checkbox"; input.checked = chosenProposals.has(index);
+      input.setAttribute("aria-label", `Use suggestion ${index + 1}, confidence ${(proposal.confidence * 100).toFixed(1)}%`);
+      text.textContent = `Suggestion ${index + 1} · ${(proposal.confidence * 100).toFixed(1)}%`;
+      input.addEventListener("change", () => {
+        if (input.checked) chosenProposals.add(index); else chosenProposals.delete(index);
+        renderBoxes(false); refreshAssistance();
+      });
+      label.append(input, text); list.append(label);
+    });
+    renderBoxes(false); refreshAssistance();
+  }
+  async function suggestBoxes() {
+    const record = current();
+    if (!record || importing || modelRequest || !modelConnection || record.split === "test") return;
+    if (coordinateDraft && !applyCoordinates()) return;
+    const value = $("batch-model-confidence").value.trim(), confidence = Number(value);
+    if (!value || !Number.isFinite(confidence) || confidence < 0.01 || confidence > 1) {
+      modelMessage("Enter a minimum confidence from 0.01 to 1. Lower values give more suggestions to check."); return;
+    }
+    stopDrawing(); clearProposals(); renderBoxes();
+    const connection = modelConnection, sequence = ++modelSequence, controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 120000);
+    modelRequest = {controller, kind: "predict"}; modelMessage(`Requesting suggestions for ${record.originalName}. Existing labels are kept…`);
+    try {
+      const response = await fetch(`${connection.endpoint}/api/predict?confidence=${confidence}`, {
+        method: "POST", body: record.blob, headers: {"Content-Type": record.mime},
+        signal: controller.signal, cache: "no-store", credentials: "omit", redirect: "error",
+      });
+      if (!response.ok) throw new Error(response.status === 429
+        ? "The local detector is busy. Wait for its current prediction, then try again."
+        : response.status === 400 ? "The server rejected the confidence setting. Update and restart the local server."
+          : "The local prediction failed. Check the server before trying again. Existing labels are kept.");
+      const payload = await response.json();
+      if (sequence !== modelSequence || current() !== record || record.split === "test") return;
+      const prediction = payload.prediction;
+      if (prediction?.version !== connection.version || prediction?.checkpoint !== connection.checkpoint) {
+        throw new Error("The loaded checkpoint changed. Check model again before requesting suggestions.");
+      }
+      const assistance = core.createModelAssistance(record, prediction);
+      if (Math.abs(assistance.confidence - confidence) > 0.000001) throw new Error("The server did not apply the requested confidence. Update and restart it.");
+      modelPreview = {recordId: record.id, assistance}; renderProposals();
+      modelMessage(assistance.proposals.length
+        ? "Suggestions are ready. Inspect the dashed boxes, select correct suggestions and add them to your draft. Draw any missed ducks."
+        : "No boxes found. Check for missed or heavily occluded ducks yourself. No labels or negative status were applied.");
+    } catch (error) {
+      if (sequence !== modelSequence) return;
+      modelMessage(error.name === "AbortError" ? "The suggestion request timed out. Check the local server and retry. Existing labels are kept."
+        : error.name === "TypeError" ? "The local model connection failed. Check the server or open the local annotator. Existing labels are kept." : error.message);
+    } finally {
+      clearTimeout(timeout);
+      if (sequence === modelSequence) { modelRequest = null; refreshAssistance(); }
+    }
+  }
+  $("batch-model-check").addEventListener("click", checkModel);
+  $("batch-model-suggest").addEventListener("click", suggestBoxes);
+  $("batch-model-cancel").addEventListener("click", () => cancelModelWork("Request cancelled. Existing labels are kept."));
+  $("batch-model-endpoint").addEventListener("input", () => cancelModelWork("Local address changed. Check model again before requesting suggestions.", true));
+  $("batch-model-confidence").addEventListener("input", () => cancelModelWork("Confidence changed. Request new suggestions at this threshold."));
+  $("batch-proposals-discard").addEventListener("click", () => cancelModelWork("Suggestions discarded. Existing labels are kept."));
+  $("batch-proposals-accept").addEventListener("click", () => {
+    const record = current();
+    if (!record || importing || modelRequest || record.split === "test" || modelPreview?.recordId !== record.id || !chosenProposals.size) return;
+    if (coordinateDraft && !applyCoordinates()) return;
+    stopDrawing();
+    try {
+      const count = record.boxes.length;
+      core.acceptModelSuggestions(record, modelPreview.assistance, [...chosenProposals].sort((a, b) => a - b));
+      const added = record.boxes.length - count;
+      clearProposals(); selectedBox = added ? count : selectedBox;
+      $("batch-condition").value = record.condition;
+      persist([record]); renderBoxes(); updateStatus();
+      modelMessage(`${added} suggested ${added === 1 ? "box" : "boxes"} added to the draft. Check their visible extent, draw missed ducks, then mark labelled. Independent review stays pending.`);
+    } catch (error) { modelMessage(error.message); }
+  });
   function rememberAnnotator() {
     try { localStorage.setItem("hide-duck-annotator", sharedAnnotator); } catch { /* Optional name memory. */ }
   }
@@ -50,6 +190,11 @@
   }
   function requestValue(request) {
     return new Promise((resolve, reject) => { request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });
+  }
+  function workspaceBusy(busy) {
+    importing = busy;
+    $("batch-upload").disabled = busy; $("batch-restore").disabled = busy;
+    refreshQueue();
   }
   function transactionDone(transaction) {
     return new Promise((resolve, reject) => {
@@ -106,6 +251,7 @@
     if (!records.length) { const option = document.createElement("option"); option.textContent = "No images"; select.append(option); }
     else select.value = activeId;
     refreshGroups(); refreshSelection();
+    refreshAssistance();
   }
   function fitImage() {
     const record = current(); if (!record) return;
@@ -128,6 +274,15 @@
       element.addEventListener("click", event => { if (drawing || pointer) return; event.stopPropagation(); if (coordinateDraft && !applyCoordinates()) return; selectedBox = index; renderBoxes(); });
       layer.append(element);
       const option = document.createElement("option"); option.value = String(index); option.textContent = `Duck ${index + 1}`; select.append(option);
+    });
+    if (modelPreview?.recordId === record.id) modelPreview.assistance.proposals.forEach((proposal, index) => {
+      const element = document.createElement("div"), box = proposal.box;
+      element.className = "batch-suggested-box"; element.dataset.selected = String(chosenProposals.has(index));
+      element.setAttribute("aria-hidden", "true");
+      Object.assign(element.style, {left: `${box[0] / record.width * 100}%`, top: `${box[1] / record.height * 100}%`,
+        width: `${(box[2] - box[0]) / record.width * 100}%`, height: `${(box[3] - box[1]) / record.height * 100}%`});
+      const label = document.createElement("span"); label.textContent = `Suggestion ${index + 1}`;
+      element.append(label); layer.append(element);
     });
     if (!record.boxes.length) { const option = document.createElement("option"); option.textContent = "No boxes"; select.append(option); }
     select.disabled = !record.boxes.length; select.value = String(selectedBox);
@@ -160,6 +315,7 @@
   }
   function selectImage(id) {
     if (coordinateDraft && !applyCoordinates()) { $("batch-select").value = activeId; return; }
+    if (activeId !== id) cancelModelWork(null);
     stopDrawing(); activeId = id; selectedBox = current()?.boxes.length ? 0 : -1;
     const record = current();
     if (photoUrl) URL.revokeObjectURL(photoUrl);
@@ -201,7 +357,7 @@
     const files = [...event.target.files]; event.target.value = "";
     if (!files.length || importing) return;
     const importGroup = $("batch-import-group").value || core.makeCaptureGroupId(records);
-    importing = true; $("batch-upload").disabled = true; $("batch-restore").disabled = true; refreshQueue();
+    workspaceBusy(true);
     let added = 0, duplicates = 0, totalBytes = records.reduce((total, record) => total + record.blob.size, 0);
     const skipped = [];
     try {
@@ -226,7 +382,7 @@
       if (!activeId && records.length) selectImage(records[0].id);
       message(`Added ${added} photographs${added ? ` to ${groupName(importGroup)}` : ""}. ${duplicates} exact duplicates skipped.${skipped.length ? ` ${skipped.length} files skipped: ${skipped.slice(0, 3).join("; ")}.` : ""}${storageFailed ? " Saving failed: download a backup before closing this tab." : ""}`);
     } catch (error) { message(error.message); }
-    finally { importing = false; $("batch-upload").disabled = false; $("batch-restore").disabled = false; refreshQueue(); }
+    finally { workspaceBusy(false); }
   });
   $("batch-select").addEventListener("change", event => selectImage(event.target.value));
   $("batch-previous").addEventListener("click", () => { const index = records.findIndex(record => record.id === activeId); if (index > 0) selectImage(records[index - 1].id); });
@@ -305,6 +461,7 @@
     const record = current(); if (!record) return;
     try {
       persist(core.setGroupSplit(records, record, $("batch-split").value)); refreshQueue();
+      if (current()?.split === "test") cancelModelWork(null);
       const count = records.filter(other => other.captureGroup.trim() === record.captureGroup.trim()).length;
       message(`Split applied to ${count} photographs in ${groupName(record.captureGroup)}. Related photographs stay together.`);
     } catch (error) { $("batch-split").value = record.split; message(error.message); }
@@ -369,12 +526,13 @@
   }
   $("batch-backup").addEventListener("click", () => {
     if (coordinateDraft && !applyCoordinates()) return;
-    download(new Blob([JSON.stringify(core.project(records), null, 2) + "\n"], { type: "application/json" }), "hide-the-duck-project.json");
+    download(new Blob([JSON.stringify(core.project(records)) + "\n"], { type: "application/json" }), "hide-the-duck-project.json");
     message("Project JSON saved. It includes every annotation and exclusion, but no image bytes. Keep the original photographs for restoration.");
   });
   $("batch-clear").addEventListener("click", async () => {
     if (!records.length || importing) return;
     if (!window.confirm("Start a new batch? This clears the photographs and annotations saved in this browser. Download your project JSON and retain the original photographs first. This action cannot be undone without that backup.")) return;
+    workspaceBusy(true); cancelModelWork(null); stopDrawing();
     try {
       await saving;
       if (database) {
@@ -385,11 +543,14 @@
       try { localStorage.removeItem("hide-duck-active-image"); } catch { /* Optional. */ }
       message("Workspace cleared. Add photographs to start a new batch.");
     } catch { message("The stored workspace could not be cleared. Your current photographs and labels remain available."); }
+    finally { workspaceBusy(false); }
   });
   $("batch-restore").addEventListener("change", async event => {
     const file = event.target.files[0]; event.target.value = ""; if (!file || importing) return;
+    if (coordinateDraft && !applyCoordinates()) return;
+    workspaceBusy(true); cancelModelWork(null); stopDrawing();
     try {
-      if (file.size > 5 * 1024 * 1024) throw new Error("Project JSON must be smaller than 5 MB.");
+      if (file.size > 250 * 1024 * 1024) throw new Error("Project JSON must be no larger than 250 MB.");
       const restored = core.validateProject(JSON.parse(await file.text()));
       if (restored.some(record => !records.some(existing => existing.id === record.id))) throw new Error("Add all original photographs from this project first, then restore the JSON. Nothing was changed.");
       restored.forEach(record => {
@@ -397,12 +558,18 @@
         if (existing.width !== record.width || existing.height !== record.height || existing.mime !== record.mime) throw new Error("A restored image has different dimensions or type. Nothing was changed.");
       });
       const combined = records.map(record => restored.find(image => image.id === record.id) || record); core.checkGroups(combined);
+      cancelModelWork(null);
       stopDrawing(); coordinateDraft = false;
-      const changed = restored.map(record => { const existing = records.find(image => image.id === record.id); Object.assign(existing, record); return existing; });
+      const changed = restored.map(record => {
+        const existing = records.find(image => image.id === record.id);
+        if (record.modelAssistance === undefined) delete existing.modelAssistance;
+        Object.assign(existing, record); return existing;
+      });
       const migrated = core.ensureCaptureGroups(records);
       syncSharedAnnotator();
       await persist([...new Set([...changed, ...migrated])]); selectImage(activeId || records[0]?.id); message(`Restored ${changed.length} annotations by matching image checksums. Independent review remains pending.`);
     } catch (error) { message(`Could not restore: ${error.message}`); }
+    finally { workspaceBusy(false); }
   });
   $("batch-export").addEventListener("click", async () => {
     $("batch-export").disabled = true;

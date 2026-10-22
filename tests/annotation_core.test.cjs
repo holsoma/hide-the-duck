@@ -11,6 +11,158 @@ function image(id = "1", changes = {}) {
     boxes: [[250, 150, 750, 350]], annotationStatus: "labelled", captureGroup: "kitchen-1", split: "train",
     condition: "unobscured", tags: [], annotator: "AL", notes: "", ...changes };
 }
+const suggestedAt = "2026-10-22T08:00:00.000Z", acceptedAt = "2026-10-22T08:01:00.000Z";
+function prediction(changes = {}) {
+  return {checkpoint: "baseline-20261006.pt", version: `sha256:${"a".repeat(64)}`,
+    settings: {confidence: 0.1, iou: 0.7, image_size: 640}, input_sha256: "1".repeat(64),
+    image_width: 1000, image_height: 500,
+    boxes: [{label: "duck", confidence: 0.15, x_min: 10.5, y_min: 20.9, x_max: 30.1, y_max: 40.2},
+      {label: "duck", confidence: 0.92, x_min: 500, y_min: 100, x_max: 700, y_max: 200}], ...changes};
+}
+
+test("model suggestions retain multiple ducks, low confidence and provenance without changing labels", () => {
+  const record = image(), before = JSON.stringify(record);
+  const assistance = core.createModelAssistance(record, prediction(), suggestedAt);
+  assert.equal(JSON.stringify(record), before);
+  assert.deepEqual(assistance, {checkpoint: "baseline-20261006.pt", version: `sha256:${"a".repeat(64)}`,
+    confidence: 0.1, iou: 0.7, imageSize: 640, suggestedAt,
+    proposals: [{box: [10, 20, 31, 41], confidence: 0.15}, {box: [500, 100, 700, 200], confidence: 0.92}],
+    acceptedIndices: [], acceptedAt: null});
+  assert.equal(Object.hasOwn(core.imageMetadata(record), "modelAssistance"), false);
+});
+
+test("suggestions must match the photograph bytes and oriented dimensions", () => {
+  for (const change of [{input_sha256: "2".repeat(64)}, {input_sha256: undefined},
+    {image_width: 999}, {image_height: 1000}, {image_width: "1000"}]) {
+    assert.throws(() => core.createModelAssistance(image(), prediction(change), suggestedAt), /bytes and dimensions/);
+  }
+  assert.throws(() => core.createModelAssistance(image("x"), prediction(), suggestedAt), /bytes and dimensions/);
+});
+
+test("malformed model metadata, classes and coordinates cannot become annotation suggestions", () => {
+  const base = prediction(), box = base.boxes[0];
+  const invalid = [{checkpoint: "outputs/best.pt"}, {checkpoint: "C:\\models\\best.pt"},
+    {checkpoint: "x".repeat(121)}, {checkpoint: ""}, {version: "a".repeat(64)},
+    {settings: {...base.settings, confidence: NaN}}, {settings: {...base.settings, iou: 1.1}},
+    {settings: {...base.settings, image_size: 31}}, {settings: {...base.settings, image_size: 4097}},
+    {settings: {...base.settings, image_size: 640.5}}, {boxes: new Array(1)},
+    {boxes: Array.from({length: 101}, () => box)},
+    ...[{label: "bird"}, {label: undefined}, {class_id: 1}, {class: "duck"}, {class_index: 0.5},
+      {x_min: -1}, {x_max: 1001}, {y_max: Infinity}, {x_max: box.x_min}, {confidence: -0.1},
+      {confidence: "0.5"}].map(change => ({boxes: [{...box, ...change}]}))];
+  invalid.forEach(change => assert.throws(() => core.createModelAssistance(image(), prediction(change), suggestedAt)));
+  for (const date of ["yesterday", "2026-02-30T12:00:00Z", "2026-10-22T24:00:00Z", null]) {
+    assert.throws(() => core.createModelAssistance(image(), base, date));
+  }
+  assert.doesNotThrow(() => core.createModelAssistance(image(), prediction({boxes: [{...box, class_id: 0}]}), "2026-10-22T16:00:00+08:00"));
+});
+
+test("accepting selected suggestions preserves manual boxes and requires completion and review again", () => {
+  const record = image("1", {reviewStatus: "approved"}), manual = record.boxes[0].slice();
+  const assistance = core.createModelAssistance(record, prediction(), suggestedAt);
+  const saved = core.acceptModelSuggestions(record, assistance, [1], acceptedAt);
+  assert.deepEqual(record.boxes, [manual, [500, 100, 700, 200]]);
+  assert.equal(record.annotationStatus, "unlabelled");
+  assert.equal(record.reviewStatus, "pending");
+  assert.deepEqual(saved.acceptedIndices, [1]);
+  assert.equal(saved.acceptedAt, acceptedAt);
+  assert.equal(record.modelAssistance[0], saved);
+  assert.deepEqual(assistance.acceptedIndices, []);
+  assert.equal(assistance.acceptedAt, null);
+  assert.throws(() => core.prepareExport([record]), /Finish at least one image/);
+});
+
+test("accepting duck suggestions clears a previous no-duck decision and skips exact duplicates", () => {
+  const negative = image("1", {boxes: [], condition: "no-duck", annotationStatus: "negative"});
+  const base = prediction(), duplicate = {...base.boxes[0]};
+  const assistance = core.createModelAssistance(negative, {...base, boxes: [duplicate, duplicate]}, suggestedAt);
+  core.acceptModelSuggestions(negative, assistance, [0, 1], acceptedAt);
+  assert.deepEqual(negative.boxes, [[10, 20, 31, 41]]);
+  assert.equal(negative.condition, "unassigned");
+  assert.equal(negative.annotationStatus, "unlabelled");
+  core.acceptModelSuggestions(negative, assistance, [0], acceptedAt);
+  assert.deepEqual(negative.boxes, [[10, 20, 31, 41]]);
+  assert.equal(negative.modelAssistance.length, 2);
+});
+
+test("zero detections and declined boxes never mark a photograph as a completed negative", () => {
+  const record = image("1", {boxes: [], annotationStatus: "unlabelled", condition: "unassigned"});
+  const empty = core.createModelAssistance(record, prediction({boxes: []}), suggestedAt);
+  assert.deepEqual(empty.proposals, []);
+  assert.equal(Object.hasOwn(record, "modelAssistance"), false);
+  core.acceptModelSuggestions(record, empty, [], acceptedAt);
+  assert.deepEqual(record.boxes, []);
+  assert.equal(record.annotationStatus, "unlabelled");
+  assert.equal(record.condition, "unassigned");
+  assert.equal(record.modelAssistance[0].acceptedAt, acceptedAt);
+  const declined = core.createModelAssistance(record, prediction(), suggestedAt);
+  core.acceptModelSuggestions(record, declined, [], acceptedAt);
+  assert.deepEqual(record.boxes, []);
+  assert.equal(record.annotationStatus, "unlabelled");
+  assert.throws(() => core.prepareExport([record]), /Finish at least one image/);
+});
+
+test("invalid selections and box limits fail before changing any annotation or history", () => {
+  const record = image(), assistance = core.createModelAssistance(record, prediction(), suggestedAt);
+  const before = JSON.stringify(record);
+  for (const indices of [[0, 0], [-1], [2], [0.5], ["0"], new Array(1), null]) {
+    assert.throws(() => core.acceptModelSuggestions(record, assistance, indices, acceptedAt));
+    assert.equal(JSON.stringify(record), before);
+  }
+  assert.throws(() => core.acceptModelSuggestions(record, assistance, [0], "invalid"));
+  const full = image("1", {boxes: Array.from({length: 100}, (_, index) => [index, 0, index + 1, 1])});
+  const fullBefore = JSON.stringify(full);
+  assert.throws(() => core.acceptModelSuggestions(full, assistance, [0], acceptedAt), /exceed 100 boxes/);
+  assert.equal(JSON.stringify(full), fullBefore);
+});
+
+test("optional model history survives project restoration and YOLO export without sharing mutable arrays", () => {
+  const legacy = image("2", {captureGroup: "validation", split: "val"}), assisted = image();
+  const assistance = core.createModelAssistance(assisted, prediction(), suggestedAt);
+  core.acceptModelSuggestions(assisted, assistance, [0, 1], acceptedAt);
+  assisted.annotationStatus = "labelled";
+  const saved = core.project([assisted, legacy]);
+  assert.equal(Object.hasOwn(saved.records[1], "modelAssistance"), false);
+  assert.deepEqual(saved.records[0].modelAssistance, assisted.modelAssistance);
+  const restored = core.validateProject(saved);
+  assert.deepEqual(restored[0].modelAssistance, assisted.modelAssistance);
+  assert.equal(Object.hasOwn(restored[1], "modelAssistance"), false);
+  const exported = JSON.parse(core.prepareExport(restored).files.find(file => file.name === "annotations.json").text);
+  assert.deepEqual(exported.records[0].modelAssistance, assisted.modelAssistance);
+  assert.equal(Object.hasOwn(exported.records[1], "modelAssistance"), false);
+  restored[0].modelAssistance[0].proposals[0].box[0] = 99;
+  restored[0].modelAssistance[0].acceptedIndices.push(0);
+  assert.equal(assisted.modelAssistance[0].proposals[0].box[0], 10);
+  assert.deepEqual(assisted.modelAssistance[0].acceptedIndices, [0, 1]);
+});
+
+test("restoration rejects malformed assistance histories instead of dropping provenance", () => {
+  const record = image(), entry = core.createModelAssistance(record, prediction(), suggestedAt);
+  const saved = core.project([record]);
+  const invalidEntries = [{...entry, checkpoint: "../secret.pt"}, {...entry, version: "sha256:invalid"},
+    {...entry, acceptedIndices: [0], acceptedAt: null}, {...entry, acceptedIndices: [0, 0], acceptedAt},
+    {...entry, acceptedIndices: [2], acceptedAt}, {...entry, suggestedAt: "2026-02-30T00:00:00Z"},
+    {...entry, proposals: [{box: [0, 0, 1001, 1], confidence: 0.9}]},
+    {...entry, proposals: [{box: [0, 0, 1, 1], confidence: null}]}, {...entry, unexpected: "data"}];
+  const invalidHistories = [null, {}, new Array(1), Array.from({length: 101}, () => entry), ...invalidEntries.map(value => [value])];
+  invalidHistories.forEach(modelAssistance => {
+    const corrupt = {...saved, records: [{...saved.records[0], modelAssistance}]};
+    assert.throws(() => core.validateProject(corrupt), /model assistance history is invalid/);
+  });
+  assert.deepEqual(core.validateProject({...saved, records: [{...saved.records[0], modelAssistance: []}]})[0].modelAssistance, []);
+});
+
+test("model audit history retains its latest 100 entries", () => {
+  const record = image(), assistance = core.createModelAssistance(record, prediction({boxes: []}), suggestedAt);
+  record.modelAssistance = Array.from({length: 100}, (_, index) => ({...assistance,
+    suggestedAt: `2026-10-22T06:${String(Math.floor(index / 60)).padStart(2, "0")}:${String(index % 60).padStart(2, "0")}.000Z`}));
+  const previousSecond = record.modelAssistance[1].suggestedAt;
+  core.acceptModelSuggestions(record, assistance, [], acceptedAt);
+  assert.equal(record.modelAssistance.length, 100);
+  assert.equal(record.modelAssistance[0].suggestedAt, previousSecond);
+  assert.equal(record.modelAssistance[99].suggestedAt, suggestedAt);
+});
+
 test("YOLO uses normalised centres and sizes, including image-edge boxes", () => {
   assert.equal(core.yoloLine([250, 150, 750, 350], 1000, 500), "0 0.500000 0.500000 0.500000 0.400000");
   assert.equal(core.yoloLine([0, 0, 1000, 500], 1000, 500), "0 0.500000 0.500000 1.000000 1.000000");

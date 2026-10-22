@@ -1,6 +1,6 @@
 # Hide the Duck
 
-Hide the Duck is a university Computer Vision and Deep Learning group project. It tests whether manually validated synthetic hard examples can improve a rubber-duck object detector on unseen real photographs. The assessed result is a controlled comparison between a real-only baseline and a fine-tuned detector, plus usable local and cloud inference deployments.
+Hide the Duck is a university Computer Vision and Deep Learning group project. It compares the saved real-trained baseline (B0), that baseline fine-tuned on reviewed synthetic images only (SF), and the same YOLO11n architecture trained from random weights on the identical synthetic collection (S0). All three are evaluated on newly collected real photographs, with occluded ducks as the target condition. Local and cloud inference deployments are separate deliverables.
 
 The project covers bounding-box detection only. Segmentation, online generation and claims of guaranteed improvement are out of scope.
 
@@ -34,7 +34,8 @@ Website source in `app/site/` and the public evidence files are kept on `main`. 
 [Pages workflow](.github/workflows/pages.yml) exports and deploys website changes
 after they reach `main`; pull requests check the export without deploying.
 See the [site README](app/README.md) to run it locally or preview the export. Follow the
-[current two-week completion plan](docs/completion-plan.md) for the three-day check-in and submission.
+[current occluded-duck experiment protocol](docs/occlusion-experiment.md) for the
+B0, SF and S0 comparison. The earlier completion plan records the previous schedule.
 
 ## Quick start
 
@@ -76,7 +77,9 @@ The [generator evidence guide](docs/generator-evidence.md) inventories the uploa
 ## Documentation
 
 - [Start by task](docs/index.md)
-- [Current two-week completion plan](docs/completion-plan.md)
+- [Current occluded-duck experiment protocol](docs/occlusion-experiment.md)
+- [Generate the synthetic collection on the Mac](docs/flux2-klein-mac.md#generate-the-occlusion-experiment-collection)
+- [Earlier two-week completion plan](docs/completion-plan.md)
 - [Local documentation and evidence site](app/README.md)
 - [Uploaded generator evidence and review status](docs/generator-evidence.md)
 - [Project plan and acceptance criteria](docs/project-plan.md)

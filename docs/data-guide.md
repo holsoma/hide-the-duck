@@ -57,8 +57,10 @@ cleared by the browser.
    group** joins selected photographs to a group already in the workspace.
    The current image's **Capture group** dropdown can also move that image to
    an existing group. Group IDs are generated for you; no ID typing is required.
-4. Draw one visible-extent box per physical duck. Select a box to edit or delete it.
-   After editing pixel coordinates, choose **Apply coordinates** and check the box.
+4. Draw one visible-extent box per physical duck, or start with the saved
+   baseline's [box suggestions](#baseline-box-suggestions). Select a box to edit
+   or delete it. After editing pixel coordinates, choose **Apply coordinates**
+   and check the box.
 5. Record the condition, optional extra tags and notes. Choose **Mark labelled**
    only after checking all ducks. For a genuine negative,
    choose **Mark no duck** with no boxes. Exclude unresolved or unsuitable images.
@@ -79,12 +81,48 @@ their previous split choices are preserved. Check these groups before training.
 
 Localhost and GitHub Pages have separate browser storage. Transfer work using the
 project JSON and original images. The tool does not implement shared queues,
-reviewer sign-off, polygon segmentation or model-assisted labelling.
+reviewer sign-off or polygon segmentation.
 
 The [baseline importer](baseline.md#import-the-export) combines one or more YOLO
 exports, checks files and grouped splits, and creates a pending `reviews.csv`.
 A second reviewer signs off there before the training command accepts the data.
 Complete the annotator and visibility fields before exporting a baseline batch.
+
+### Baseline box suggestions
+
+Install the [baseline dependencies](baseline.md#install-on-the-mac), then start
+the local detector from the repository root:
+
+```bash
+python app/serve.py --checkpoint checkpoints/baseline-20261006.pt --device auto
+```
+
+1. Open the annotation workspace and choose **Check model** under **Baseline
+   box suggestions**. **Connect to the saved baseline** contains the local
+   server address and command. If Pages cannot connect, open
+   [the local annotator](http://127.0.0.1:8000/annotator.html).
+2. Open an image and choose **Suggest boxes for current image**. The browser
+   sends that image to the local server for processing in memory. The default
+   minimum confidence is 0.10, intended for review proposals. Lowering it can
+   reveal more candidates and more false detections. It does not change the
+   evaluation threshold.
+3. Inspect the dashed proposals. Select the correct ones and choose **Add
+   selected suggestions**, or choose **Discard suggestions**. Adding suggestions
+   keeps existing boxes, so check for overlapping or duplicate labels. Edit
+   added boxes and draw every duck the detector missed.
+4. Check the entire image, condition and duck count, then choose **Mark labelled**.
+   No proposals does not mean no duck. Choose **Mark no duck** only after manual
+   inspection confirms a genuine negative.
+
+Suggestions remain separate from labels until you add them. They do not mark an
+image complete or approve independent review. The project JSON and YOLO ZIP
+metadata preserve accepted suggestion history, including the checkpoint hash,
+proposal settings and original boxes. Keep this metadata with the final labels.
+
+The baseline's errors are most likely on the conditions this experiment targets.
+Review images with predictions hidden as well, and have a second person check
+missed ducks and visible box extent. For the controlled comparison and
+per-object occlusion labels, follow [the occlusion experiment](occlusion-experiment.md).
 
 ### YOLO output format
 
@@ -196,7 +234,7 @@ For every candidate, record generator name and exact checkpoint, licence, seed, 
 
 Review in this order:
 
-1. **Target validity:** a physical-looking target under the current class definition is present.
+1. **Target validity:** a positive contains an identifiable physical-looking target under the current class definition. For an intended negative, confirm that no approved target is present.
 2. **Annotation feasibility:** visible extent and object count are unambiguous.
 3. **Plausibility:** geometry, shadows, surfaces and occlusion do not contain defects likely to teach shortcuts.
 4. **Hard-example relevance:** difficulty matches a named baseline weakness or planned factor.
@@ -204,13 +242,13 @@ Review in this order:
 
 Reject candidates with missing or fused objects, impossible geometry, misleading text or watermarks, annotation ambiguity, obvious generator defects, or only superficial difficulty. Record one primary rejection reason. Annotate and second-review accepted candidates using the same box rules as real images.
 
-Keep separate artefacts for raw candidates and the approved hard-example collection. Group selected synthetic examples with their reviewed annotations, source records and difficulty tags. Version this collection and combine it with the real training split for detector fine-tuning.
+Keep separate artefacts for raw candidates and the approved hard-example collection. Group selected synthetic examples with their reviewed annotations, source records and difficulty tags. In the [current experiment](occlusion-experiment.md), this versioned synthetic collection is the sole training-image source for both fine-tuning the saved baseline (SF) and training YOLO11n from random weights (S0). Neither run includes real photographs in training batches, replay or augmentation sources. New real photographs supply validation and sealed test only, and cannot be generator references.
 
 ## Review queue for the envisioned retraining pipeline
 
 Queue images with low-confidence duck predictions and known duck images with missed detections. A missed duck can be identified from a person's report or an existing reviewed annotation. Record the flag reason and the detector version used to score the image.
 
-A person reviews the image, confirms the duck class and draws or corrects the bounding boxes. Only approved examples enter a new version of the hard-example collection. Keep real feedback images and selected synthetic images identifiable by their source.
+A person reviews the image, confirms the duck class and draws or corrects the bounding boxes. Only approved examples enter a new version of the hard-example collection. Keep real feedback images and selected synthetic images identifiable by their source. For the current synthetic-only experiment, real evaluation images remain outside the training collection.
 
 Use approved collection updates to trigger fine-tuning and validation in the envisioned CI/CD pipeline. Keep validation and held-out test images outside the training collection, and retain the existing capture-group and duplicate checks.
 

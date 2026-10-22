@@ -41,6 +41,16 @@ Drafts and excluded images never become empty negative labels. Every exported
 record has pending independent review. No shared or cloud annotation service is
 implemented. See the [data guide](../docs/data-guide.md#browser-batch-annotation).
 
+The batch workspace also provides **Baseline box suggestions** when the local
+server is running with `checkpoints/baseline-20261006.pt`. Choose **Check model**,
+then **Suggest boxes for current image**. Review the proposals and choose **Add
+selected suggestions** before editing boxes and drawing missed ducks. Existing
+labels remain. A zero-detection result never confirms a negative, and adding
+proposals does not mark an image labelled. Only the current image is sent to
+the local server. Accepted suggestion history is retained in project and YOLO
+export metadata. See [the assisted annotation instructions](../docs/data-guide.md#baseline-box-suggestions)
+and [the occluded-duck experiment protocol](../docs/occlusion-experiment.md).
+
 Each import of one or more files receives one unique, stable capture-group ID by
 default. Choose an existing **Import capture group** for later photographs from
 the same scene. Queue checkboxes, **Select all**, **Clear selection**,
@@ -238,9 +248,15 @@ into the form. That preview changes only the current tab. The form and exporter
 accept HTTPS W&B reports and CoreWeave reports under this project's entity and
 project path.
 
-Generation stays offline. The local documentation server does not automatically load
-checkpoints or invoke generator scripts. Cloud deployment and model export are later
-deliverables, separate from serving this page.
+Generation stays offline on the Mac using the restored
+[FLUX.2 Klein 4B runner](../docs/flux2-klein-mac.md). It retains the previous
+feasibility branch's pinned MFLUX/MLX workflow and separate `.venv-flux`
+environment. Import selected generated PNGs into the annotation workspace for
+baseline-assisted labels. Follow [the occlusion experiment](../docs/occlusion-experiment.md)
+for the new generation conditions and controlled comparison. The documentation
+server does not invoke generator scripts or load checkpoints unless one is
+supplied on startup. Cloud deployment and model export remain separate from
+serving this page.
 
 ## Verification
 

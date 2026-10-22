@@ -234,6 +234,56 @@ def test_box_contract_clips_to_pixels_and_keeps_multiple_ducks(factory):
     assert prediction.as_dict()["boxes"][0]["label"] == "duck"
 
 
+def test_request_confidence_controls_model_and_box_filter_without_changing_default(factory):
+    model = FakeModel([[1, 1, 20, 20], [30, 30, 50, 50]], [0.15, 0.8], [0, 0])
+    detector, _ = factory(model)
+    data = image_bytes()
+    assisted = detector.predict(data, confidence=0.1)
+    assert [box.confidence for box in assisted.boxes] == [0.15, 0.8]
+    assert model.calls[-1]["conf"] == 0.1
+    assert detector.confidence == 0.25
+    ordinary = detector.predict(data)
+    assert [box.confidence for box in ordinary.boxes] == [0.8]
+    assert model.calls[-1]["conf"] == 0.25
+    assert detector.confidence == 0.25
+
+
+@pytest.mark.parametrize("confidence", [0, 1])
+def test_request_confidence_accepts_unit_interval_boundaries(factory, confidence):
+    detector, model = factory()
+    detector.predict(image_bytes(), confidence=confidence)
+    assert model.calls[-1]["conf"] == confidence
+
+
+@pytest.mark.parametrize(
+    "confidence",
+    [float("nan"), float("inf"), float("-inf"), -0.1, 1.1, True, "", "invalid", 10**400],
+)
+def test_request_confidence_rejected_before_image_decode_or_model_call(factory, confidence):
+    detector, model = factory()
+    with pytest.raises(ValueError, match="Confidence must be a finite number between 0 and 1"):
+        detector.predict(b"not an image", confidence=confidence)
+    assert model.calls == []
+    assert detector.confidence == 0.25
+
+
+def test_concurrent_confidence_overrides_keep_their_own_box_filters(factory):
+    model = FakeModel([[1, 1, 20, 20], [30, 30, 50, 50]], [0.15, 0.8], [0, 0])
+    detector, _ = factory(model)
+    data = image_bytes()
+    thresholds = [0.1, 0.4, 0.9, None] * 2
+
+    def predict_at_threshold(confidence):
+        return detector.predict(data, confidence=confidence)
+
+    with ThreadPoolExecutor(max_workers=4) as executor:
+        predictions = list(executor.map(predict_at_threshold, thresholds))
+    assert [len(prediction.boxes) for prediction in predictions] == [2, 1, 0, 1] * 2
+    assert sorted(call["conf"] for call in model.calls) == sorted([0.1, 0.4, 0.9, 0.25] * 2)
+    assert model.maximum_active == 1
+    assert detector.confidence == 0.25
+
+
 @pytest.mark.parametrize(
     "coordinates,confidence,cls",
     [

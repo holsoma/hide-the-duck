@@ -252,12 +252,14 @@ def test_clean_checkout_serves_tracked_public_evidence(running_server, repositor
     assert next(item for item in registry["batches"] if item["id"] == batch_id) == summary
 
 
-def post_image(server, body=b"photo", content_type="image/png", extra_headers=None):
+def post_image(
+    server, body=b"photo", content_type="image/png", extra_headers=None, *, path="/api/predict"
+):
     connection = HTTPConnection("127.0.0.1", server.server_address[1], timeout=5)
     try:
         connection.request(
             "POST",
-            "/api/predict",
+            path,
             body=body,
             headers={"Content-Type": content_type, **(extra_headers or {})},
         )
@@ -344,6 +346,74 @@ def test_live_prediction_returns_png_identity_settings_and_no_stored_upload(
     assert b"private" not in request(live_server, "/api/detector")[2]
     assert json.loads(request(live_server, "/api/detector")[2])["checkpoint_loaded"] is True
     assert json.loads(request(live_server, "/api/status")[2])["baseline"]["live_inference"]
+
+
+def test_annotation_confidence_is_passed_per_request_and_reported(live_server):
+    from PIL import Image
+
+    buffer = io.BytesIO()
+    Image.new("RGB", (32, 24), "grey").save(buffer, format="PNG")
+    original_predict = live_server.detector.predict
+    supplied_confidences = []
+
+    def predict(image, *, confidence=None):
+        supplied_confidences.append(confidence)
+        return original_predict(image)
+
+    live_server.detector.predict = predict
+    status, payload = post_image(
+        live_server, buffer.getvalue(), path="/api/predict?confidence=0.10"
+    )
+    assert status == 200
+    assert supplied_confidences == [0.1]
+    assert payload["prediction"]["settings"]["confidence"] == 0.1
+    assert live_server.detector.confidence == 0.25
+    assert json.loads(request(live_server, "/api/detector")[2])["confidence"] == 0.25
+    status, payload = post_image(live_server, buffer.getvalue())
+    assert status == 200
+    assert supplied_confidences == [0.1, None]
+    assert payload["prediction"]["settings"]["confidence"] == 0.25
+
+
+@pytest.mark.parametrize(
+    "query",
+    [
+        "confidence=nan",
+        "confidence=inf",
+        "confidence=-inf",
+        "confidence=-0.01",
+        "confidence=1.01",
+        "confidence=",
+        "confidence=invalid",
+        "confidence",
+        "confidence=%FF",
+        "confidence=%",
+        "confidence=0.1&confidence=0.2",
+        "confidence=0.1&unknown=private-value",
+        "unknown=private-value",
+        "confidence=0.1&",
+    ],
+)
+def test_prediction_rejects_invalid_duplicate_or_unknown_settings(live_server, query):
+    def forbidden(_):
+        pytest.fail("Invalid prediction settings must not reach the detector")
+
+    live_server.detector.predict = forbidden
+    status, payload = post_image(live_server, path=f"/api/predict?{query}")
+    assert status == 400
+    assert payload == {
+        "error": "invalid_settings",
+        "message": "Supply only one confidence value between 0 and 1.",
+    }
+    assert "private-value" not in json.dumps(payload)
+    assert live_server.detector.confidence == 0.25
+    assert live_server.prediction_slot.acquire(blocking=False)
+    live_server.prediction_slot.release()
+
+
+@pytest.mark.parametrize("confidence", ["0", "1"])
+def test_prediction_confidence_parser_accepts_unit_interval_boundaries(confidence):
+    assert site_server.prediction_confidence(f"confidence={confidence}") == float(confidence)
 
 
 def test_live_upload_rejects_wrong_type_oversize_and_external_origin(live_server):

@@ -6,6 +6,7 @@ const path = require("node:path");
 const vm = require("node:vm");
 const { webcrypto } = require("node:crypto");
 const core = require("../app/site/annotation-core.js");
+const detectorCore = require("../app/site/detector-core.js");
 const site = path.resolve(__dirname, "../app/site");
 const html = fs.readFileSync(path.join(site, "annotator.html"), "utf8");
 const script = fs.readFileSync(path.join(site, "annotation.js"), "utf8");
@@ -58,6 +59,8 @@ function photo(name, bytes) { return Object.assign(new Blob([bytes], {type: "ima
 async function workspace(stored = [], localValues = {}, options = {}) {
   const elements = new Map();
   for (const match of html.matchAll(/<([a-z][\w-]*)\b[^>]*\bid="([^"]+)"[^>]*>/g)) elements.set(match[2], new Element(match[1]));
+  elements.get("batch-model-confidence").value = "0.10";
+  elements.get("batch-model-endpoint").value = "http://127.0.0.1:8000";
   for (const match of html.matchAll(/<select\b[^>]*\bid="([^"]+)"[^>]*>([\s\S]*?)<\/select>/g)) {
     const element = elements.get(match[1]);
     for (const option of match[2].matchAll(/<option([^>]*)>([^<]*)<\/option>/g)) {
@@ -98,12 +101,13 @@ async function workspace(stored = [], localValues = {}, options = {}) {
     }
   }
   const sandbox = {
-    window: {DuckAnnotation: core, addEventListener() {}, confirm: () => true}, document,
+    window: {DuckAnnotation: core, DuckDetectorCore: detectorCore, addEventListener() {}, confirm: () => true}, document,
     localStorage: {getItem: key => local.get(key) || null, setItem: (key, value) => local.set(key, value), removeItem: key => local.delete(key)},
     indexedDB: {open: () => request(database)}, Blob, Image, Option, TextEncoder, Uint8Array, crypto: webcrypto,
     ResizeObserver: class {observe() {}},
     URL: {createObjectURL: blob => {const url = `blob:${++urlCount}`; urls.set(url, blob); return url;}, revokeObjectURL() {}},
-    setTimeout() {},
+    setTimeout() {}, clearTimeout() {}, AbortController,
+    fetch: options.fetch || (async () => { throw new TypeError("Not connected"); }),
   };
   vm.runInNewContext(script, sandbox, {filename: "annotation.js"});
   await settle();
@@ -212,4 +216,177 @@ test("changing a group split while an import decodes cannot leave the imported i
   assert.equal(saved[0].captureGroup, saved[1].captureGroup);
   assert.equal(saved[0].split, saved[1].split);
   assert.doesNotThrow(() => core.validateProject(core.project(saved)));
+});
+
+const modelVersion = `sha256:${"b".repeat(64)}`;
+const connectedModel = {checkpoint_loaded: true, model: "baseline-20261006.pt", version: modelVersion};
+function modelPrediction(record, boxes = [[40, 20, 180, 200], [300, 200, 600, 450]]) {
+  return {prediction: {checkpoint: connectedModel.model, version: modelVersion, input_sha256: record.id,
+    image_width: record.width, image_height: record.height,
+    settings: {confidence: 0.1, iou: 0.7, image_size: 640},
+    boxes: boxes.map((box, index) => ({label: "duck", confidence: index ? 0.12 : 0.83,
+      x_min: box[0], y_min: box[1], x_max: box[2], y_max: box[3]})),
+  }};
+}
+function response(payload, status = 200) { return {ok: status === 200, status, json: async () => payload}; }
+function chooseProposal(app, index, checked = true) {
+  const input = app.get("batch-proposals-list").children[index].children[0];
+  input.checked = checked; return input.emit("change");
+}
+
+test("model suggestions are a separate preview until selected and accepted, then stay unfinished with provenance", async () => {
+  const record = image("1"), calls = [];
+  const app = await workspace([record], {}, {fetch: async (url, options) => {
+    calls.push({url, options}); return response(options.method ? modelPrediction(record) : connectedModel);
+  }});
+  assert.equal(app.get("batch-model-suggest").disabled, true);
+  await app.click("batch-model-check");
+  await app.click("batch-model-suggest");
+  assert.match(calls[1].url, /^http:\/\/127\.0\.0\.1:8000\/api\/predict\?confidence=0.1$/);
+  assert.equal(calls[1].options.body, record.blob);
+  assert.deepEqual((await app.backup()).records[0].boxes, record.boxes);
+  assert.equal(app.get("batch-proposals-accept").disabled, true);
+  assert.equal(app.get("batch-proposals-list").children.length, 2);
+  await chooseProposal(app, 1);
+  await app.click("batch-proposals-accept");
+  const saved = (await app.backup()).records[0];
+  assert.deepEqual(saved.boxes, [...record.boxes, [300, 200, 600, 450]]);
+  assert.equal(saved.annotationStatus, "unlabelled");
+  assert.equal(saved.reviewStatus, "pending");
+  assert.deepEqual(saved.modelAssistance[0].acceptedIndices, [1]);
+  assert.equal(saved.modelAssistance[0].checkpoint, connectedModel.model);
+  assert.equal(app.get("batch-export").disabled, true);
+  const reloaded = await workspace([...app.state.values()]);
+  assert.deepEqual((await reloaded.backup()).records, [saved]);
+});
+
+test("zero model detections do not finish an image or turn it into a negative", async () => {
+  const record = image("1", {boxes: [], annotationStatus: "unlabelled", condition: "heavy-occlusion"});
+  const app = await workspace([record], {}, {fetch: async (_url, options) => response(options.method ? modelPrediction(record, []) : connectedModel)});
+  await app.click("batch-model-check"); await app.click("batch-model-suggest");
+  assert.match(app.get("batch-model-message").textContent, /No labels or negative status/);
+  const saved = (await app.backup()).records[0];
+  assert.equal(saved.annotationStatus, "unlabelled"); assert.equal(saved.condition, "heavy-occlusion");
+  assert.equal(app.get("batch-proposals-accept").disabled, true);
+  assert.equal(app.get("batch-export").disabled, true);
+});
+
+test("a prediction finishing after navigation cannot supply boxes to the next image", async () => {
+  const records = [image("1"), image("2")]; let complete;
+  const app = await workspace(records, {}, {fetch: async (_url, options) => options.method
+    ? new Promise(resolve => {complete = resolve;}) : response(connectedModel)});
+  await app.click("batch-model-check");
+  const pending = app.click("batch-model-suggest"); await settle();
+  await app.click("batch-next");
+  complete(response(modelPrediction(records[0]))); await pending;
+  assert.equal(app.get("batch-model-proposals").hidden, true);
+  assert.deepEqual((await app.backup()).records.map(record => record.boxes), records.map(record => record.boxes));
+});
+
+test("failed, mismatched and cancelled predictions preserve the current labels", async () => {
+  for (const result of [response({}, 429), response(modelPrediction(image("2")))]) {
+    const record = image("1");
+    const app = await workspace([record], {}, {fetch: async (_url, options) => options.method ? result : response(connectedModel)});
+    await app.click("batch-model-check"); await app.click("batch-model-suggest");
+    assert.equal(app.get("batch-model-proposals").hidden, true);
+    assert.deepEqual((await app.backup()).records[0].boxes, record.boxes);
+  }
+  const record = image("1"); let complete;
+  const app = await workspace([record], {}, {fetch: async (_url, options) => options.method
+    ? new Promise(resolve => {complete = resolve;}) : response(connectedModel)});
+  await app.click("batch-model-check"); const pending = app.click("batch-model-suggest"); await settle();
+  await app.click("batch-model-cancel"); complete(response(modelPrediction(record))); await pending;
+  assert.match(app.get("batch-model-message").textContent, /cancelled/);
+  assert.deepEqual((await app.backup()).records[0].boxes, record.boxes);
+});
+
+test("held-out test assignment discards previews and prevents model requests", async () => {
+  const record = image("1"); let predictions = 0;
+  const app = await workspace([record], {}, {fetch: async (_url, options) => {
+    if (options.method) predictions++;
+    return response(options.method ? modelPrediction(record) : connectedModel);
+  }});
+  await app.click("batch-model-check"); await app.click("batch-model-suggest");
+  await chooseProposal(app, 0); await app.change("batch-split", "test");
+  assert.equal(app.get("batch-model-proposals").hidden, true);
+  assert.equal(app.get("batch-model-suggest").disabled, true);
+  await app.click("batch-model-suggest"); assert.equal(predictions, 1);
+  assert.deepEqual((await app.backup()).records[0].boxes, record.boxes);
+});
+
+test("invalid remote endpoints and confidence cannot send photographs", async () => {
+  const record = image("1"); let requests = 0;
+  const app = await workspace([record], {}, {fetch: async () => {requests++; return response(connectedModel);}});
+  app.get("batch-model-endpoint").value = "https://remote.example";
+  await app.click("batch-model-check"); assert.equal(requests, 0);
+  app.get("batch-model-endpoint").value = "http://127.0.0.1:8000";
+  await app.click("batch-model-check");
+  app.get("batch-model-confidence").value = ""; await app.click("batch-model-suggest");
+  assert.equal(requests, 1);
+});
+
+test("proposal previews, selection and discard preserve unapplied coordinate edits", async () => {
+  const record = image("1"); let complete;
+  const app = await workspace([record], {}, {fetch: async (_url, options) => options.method
+    ? new Promise(resolve => {complete = resolve;}) : response(connectedModel)});
+  await app.click("batch-model-check"); const pending = app.click("batch-model-suggest"); await settle();
+  app.get("batch-x1").value = "260"; await app.get("batch-x1").emit("input");
+  complete(response(modelPrediction(record))); await pending;
+  assert.equal(app.get("batch-x1").value, "260");
+  await chooseProposal(app, 0); assert.equal(app.get("batch-x1").value, "260");
+  await app.click("batch-proposals-discard"); assert.equal(app.get("batch-x1").value, "260");
+  await app.click("batch-apply-coordinates");
+  assert.equal((await app.backup()).records[0].boxes[0][0], 260);
+});
+
+test("restoring a legacy project replaces later assistance history instead of retaining it", async () => {
+  const record = image("1");
+  const app = await workspace([record], {}, {fetch: async (_url, options) => response(options.method ? modelPrediction(record) : connectedModel)});
+  await app.click("batch-model-check"); await app.click("batch-model-suggest");
+  await chooseProposal(app, 0); await app.click("batch-proposals-accept");
+  assert.equal((await app.backup()).records[0].modelAssistance.length, 1);
+  await app.restore(core.project([record]));
+  assert.equal((await app.backup()).records[0].modelAssistance, undefined);
+});
+
+test("moving an image into an existing held-out group cancels its pending suggestions", async () => {
+  const records = [image("1"), image("2", {captureGroup: "held-out", split: "test"})]; let complete;
+  const app = await workspace(records, {}, {fetch: async (_url, options) => options.method
+    ? new Promise(resolve => {complete = resolve;}) : response(connectedModel)});
+  await app.click("batch-model-check"); const pending = app.click("batch-model-suggest"); await settle();
+  await app.change("batch-group", "held-out");
+  complete(response(modelPrediction(records[0]))); await pending;
+  assert.equal(app.get("batch-model-proposals").hidden, true);
+  assert.equal(app.get("batch-model-suggest").disabled, true);
+  assert.equal((await app.backup()).records[0].split, "test");
+});
+
+test("a slow restore locks other imports and restores until its changes are saved", async () => {
+  const record = image("1"), app = await workspace([record]); let complete;
+  app.get("batch-restore").files = [{size: 20, text: () => new Promise(resolve => {complete = resolve;})}];
+  const pending = app.get("batch-restore").emit("change"); await settle();
+  assert.equal(app.get("batch-upload").disabled, true);
+  assert.equal(app.get("batch-restore").disabled, true);
+  await app.import(photo("later.jpg", "must not import during restoration"));
+  await app.restore(core.project([{...record, notes: "later project must not interrupt"}]));
+  complete(JSON.stringify(core.project([{...record, notes: "restored first"}]))); await pending;
+  const saved = (await app.backup()).records;
+  assert.equal(saved.length, 1); assert.equal(saved[0].notes, "restored first");
+  assert.equal(app.get("batch-upload").disabled, false); assert.equal(app.get("batch-restore").disabled, false);
+});
+
+test("restoring a partial project first applies valid coordinate edits to other images", async () => {
+  const records = [image("1"), image("2")], app = await workspace(records);
+  app.get("batch-x1").value = "270"; await app.get("batch-x1").emit("input");
+  await app.restore(core.project([{...records[1], notes: "partial restore"}]));
+  const saved = (await app.backup()).records;
+  assert.equal(saved[0].boxes[0][0], 270); assert.equal(saved[0].annotationStatus, "unlabelled");
+  assert.equal(saved[1].notes, "partial restore");
+});
+
+test("restoration accepts larger backups containing model history", async () => {
+  const record = image("1"), app = await workspace([record]);
+  app.get("batch-restore").files = [{size: 6 * 1024 * 1024, text: async () => JSON.stringify(core.project([{...record, notes: "large backup restored"}]))}];
+  await app.get("batch-restore").emit("change");
+  assert.equal((await app.backup()).records[0].notes, "large backup restored");
 });

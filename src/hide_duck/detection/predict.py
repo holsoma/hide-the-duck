@@ -66,7 +66,7 @@ def _unit_interval(value: float, label: str) -> float:
         )
     try:
         result = float(value)
-    except (TypeError, ValueError) as error:
+    except (TypeError, ValueError, OverflowError) as error:
         raise ValueError(f"{label} must be a finite number between 0 and 1") from error
     if not math.isfinite(result) or not 0 <= result <= 1:
         raise ValueError(f"{label} must be a finite number between 0 and 1")
@@ -174,7 +174,11 @@ class UltralyticsDuckDetector:
             )
         self._lock = threading.Lock()
 
-    def predict(self, image_bytes: bytes) -> Prediction:
+    def predict(self, image_bytes: bytes, *, confidence: float | None = None) -> Prediction:
+        """Predict with an optional threshold for this image, preserving the default."""
+        selected_confidence = (
+            self.confidence if confidence is None else _unit_interval(confidence, "Confidence")
+        )
         started = time.perf_counter()
         image = _decode_image(image_bytes)
         decoding_ms = (time.perf_counter() - started) * 1000
@@ -183,7 +187,7 @@ class UltralyticsDuckDetector:
             results = self._model.predict(
                 source=image,
                 device=self.device,
-                conf=self.confidence,
+                conf=selected_confidence,
                 iou=self.iou,
                 imgsz=self.image_size,
                 save=False,
@@ -200,7 +204,7 @@ class UltralyticsDuckDetector:
             if tuple(result.orig_shape) != (height, width):
                 raise RuntimeError("The detector returned dimensions that do not match the image")
             conversion_started = time.perf_counter()
-            boxes = self._convert_boxes(result.boxes, width, height)
+            boxes = self._convert_boxes(result.boxes, width, height, confidence=selected_confidence)
             conversion_ms = (time.perf_counter() - conversion_started) * 1000
             speed = result.speed
             durations = [
@@ -222,7 +226,9 @@ class UltralyticsDuckDetector:
             ),
         )
 
-    def _convert_boxes(self, result_boxes: Any, width: int, height: int) -> list[BoundingBox]:
+    def _convert_boxes(
+        self, result_boxes: Any, width: int, height: int, *, confidence: float
+    ) -> list[BoundingBox]:
         if result_boxes is None:
             raise RuntimeError("The detector did not return a detection-box result")
         coordinates = _tensor_list(result_boxes.xyxy)
@@ -234,8 +240,8 @@ class UltralyticsDuckDetector:
         for row, raw_confidence, raw_class in zip(coordinates, confidences, classes):
             if _finite_number(raw_class, "class identifier") != 0:
                 raise RuntimeError("The duck detector returned a class other than 0: duck")
-            confidence = _finite_number(raw_confidence, "confidence")
-            if not 0 <= confidence <= 1:
+            box_confidence = _finite_number(raw_confidence, "confidence")
+            if not 0 <= box_confidence <= 1:
                 raise RuntimeError("The detector returned a confidence outside 0 to 1")
             if len(row) != 4:
                 raise RuntimeError("The detector returned a box without four coordinates")
@@ -246,8 +252,8 @@ class UltralyticsDuckDetector:
             y1, y2 = max(0.0, min(height, y1)), max(0.0, min(height, y2))
             if x1 >= x2 or y1 >= y2:
                 raise RuntimeError("The detector returned a box outside the image")
-            if confidence >= self.confidence:
-                boxes.append(BoundingBox(x1, y1, x2, y2, "duck", confidence))
+            if box_confidence >= confidence:
+                boxes.append(BoundingBox(x1, y1, x2, y2, "duck", box_confidence))
         return boxes
 
 

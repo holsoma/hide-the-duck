@@ -1,3 +1,6 @@
+# Superseded planning template for the earlier real-only continuation design.
+# Not runnable settings for the current synthetic-only experiment.
+# Follow docs/occlusion-experiment.md for the B0, SF and S0 comparison.
 experiment:
   name: continuation-real-seed42
   stage: real_only_continuation
