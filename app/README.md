@@ -48,7 +48,9 @@ selected suggestions** before editing boxes and drawing missed ducks. Existing
 labels remain. A zero-detection result never confirms a negative, and adding
 proposals does not mark an image labelled. Only the current image is sent to
 the local server. Accepted suggestion history is retained in project and YOLO
-export metadata. See [the assisted annotation instructions](../docs/data-guide.md#baseline-box-suggestions)
+export metadata. For the current experiment, select candidate images without
+detector scores, using the predeclared quotas, validity criteria and fixed order.
+Use model assistance only after selection. See [the assisted annotation instructions](../docs/data-guide.md#baseline-box-suggestions)
 and [the occluded-duck experiment protocol](../docs/occlusion-experiment.md).
 
 Each import of one or more files receives one unique, stable capture-group ID by
@@ -253,7 +255,19 @@ Generation stays offline on the Mac using the restored
 feasibility branch's pinned MFLUX/MLX workflow and separate `.venv-flux`
 environment. Import selected generated PNGs into the annotation workspace for
 baseline-assisted labels. Follow [the occlusion experiment](../docs/occlusion-experiment.md)
-for the new generation conditions and controlled comparison. The documentation
+for B0, SF55 and SF100: both fine-tuning runs start independently from
+the saved baseline, with the fixed 55 approved synthetic images retained within
+the 100-image collection. No additional real images enter training; newly
+collected real photographs supply validation and sealed test only.
+
+The generation wrapper defaults to a dry-run `--stage pilot` plan for 30
+candidates. `--stage main` adds 53 candidates for an 83-candidate budget and 55
+approval target. After reviewing the 55-image collection, `--stage extension`
+adds 67, giving 150 candidates for
+100 approvals. Only `--run` generates images, on an Apple Silicon Mac. The
+current real-only baseline trainer does not yet support synthetic fine-tuning.
+These instructions prepare reviewed data; they do not provide a runnable SF55
+or SF100 training command. The documentation
 server does not invoke generator scripts or load checkpoints unless one is
 supplied on startup. Cloud deployment and model export remain separate from
 serving this page.

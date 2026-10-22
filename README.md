@@ -1,6 +1,6 @@
 # Hide the Duck
 
-Hide the Duck is a university Computer Vision and Deep Learning group project. It compares the saved real-trained baseline (B0), that baseline fine-tuned on reviewed synthetic images only (SF), and the same YOLO11n architecture trained from random weights on the identical synthetic collection (S0). All three are evaluated on newly collected real photographs, with occluded ducks as the target condition. Local and cloud inference deployments are separate deliverables.
+Hide the Duck is a university Computer Vision and Deep Learning group project. It compares the saved real-trained baseline (B0) with that checkpoint fine-tuned on 55 approved synthetic images (SF55) and on 100 approved synthetic images (SF100). Both fine-tuning runs start independently from the saved baseline. The 55-image collection is a fixed subset of the 100-image collection. New real photographs supply validation and sealed test data only, with occluded ducks as the target condition. Local and cloud inference deployments are separate deliverables.
 
 The project covers bounding-box detection only. Segmentation, online generation and claims of guaranteed improvement are out of scope.
 
@@ -35,7 +35,15 @@ Website source in `app/site/` and the public evidence files are kept on `main`. 
 after they reach `main`; pull requests check the export without deploying.
 See the [site README](app/README.md) to run it locally or preview the export. Follow the
 [current occluded-duck experiment protocol](docs/occlusion-experiment.md) for the
-B0, SF and S0 comparison. The earlier completion plan records the previous schedule.
+B0, SF55 and SF100 comparison. The earlier completion plan records the previous schedule.
+
+The first generation budget is 83 candidates for 55 approved synthetic images:
+30 pilot candidates followed by 53 main candidates. A later 67-candidate
+extension brings the total to 150 candidates for 100 approvals. These are review
+targets, not guaranteed acceptance counts. No additional real images enter either
+fine-tuning run. The current real-only baseline trainer does not yet support
+synthetic fine-tuning, so generation and annotation can proceed before the
+training implementation is ready.
 
 ## Quick start
 
@@ -95,6 +103,6 @@ The [generator evidence guide](docs/generator-evidence.md) inventories the uploa
 
 ## Immediate decisions
 
-1. Follow the [two-person completion schedule](docs/completion-plan.md): one lead handles models and the site, and one member handles collection and annotation.
-2. Calibrate visible-extent annotations, assign whole scene groups to splits and run training on the first reviewed pilot batch.
-3. Deliver local inference with a real-trained duck checkpoint for the check-in before resuming bounded synthetic experiments.
+1. Reserve new real capture groups for validation and sealed test, then calibrate visible-extent annotations and object-level occlusion labels.
+2. Review the 30-candidate pilot before generating the remaining 53 candidates for the 55-image synthetic collection.
+3. Complete synthetic fine-tuning support before training SF55. Review the 55-image collection before the extension, keep those images fixed within the planned 100-image collection and start SF100 independently from B0.

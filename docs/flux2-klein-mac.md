@@ -77,20 +77,28 @@ There is no negative prompt or SDXL-style adapter-strength setting.
 
 ## Generate the occlusion experiment collection
 
-The recommended first budget is **30 pilot candidates, then 300 candidates in
-total**, aiming for about **200 reviewed, annotated images**. These are practical
-planning targets, not a measured optimum or a guarantee that random-weight
-training will have enough data. Use the identical approved collection for SF
-and S0.
+The first collection targets **55 reviewed, annotated synthetic images**.
+Its candidate budget is **83**, calculated as `ceil(1.5 * 55)`:
+30 pilot candidates, then 53 main candidates. This review buffer does not
+guarantee 55 approvals. Do not lower acceptance rules to fill a target.
 
-| Main condition | Total candidates | Approved-image target |
-| --- | ---: | ---: |
-| Partial occlusion | 75 | 50 |
-| Heavy occlusion | 75 | 50 |
-| Multiple ducks | 60 | 40 |
-| No duck | 45 | 30 |
-| Ordinary views | 45 | 30 |
-| Total | 300 | 200 |
+The comparison is the saved real-trained baseline **B0** against **SF55**,
+fine-tuned on those 55 images. A later **67-candidate extension** brings the
+total candidate budget to **150**, targeting **100 approved images** for
+**SF100**. Both fine-tuning runs start independently from
+`checkpoints/baseline-20261006.pt`. SF100 does not continue from SF55. Keep the
+55-image collection fixed as a subset of the 100-image collection. Neither run
+adds real training images; new real photographs supply validation and sealed
+test only.
+
+| Main condition | First candidate budget | SF55 approval target | Extended candidate budget | SF100 approval target |
+| --- | ---: | ---: | ---: | ---: |
+| Partial occlusion | 24 | 16 | 45 | 30 |
+| Heavy occlusion | 24 | 16 | 45 | 30 |
+| Multiple ducks | 17 | 11 | 30 | 20 |
+| No duck | 9 | 6 | 15 | 10 |
+| Ordinary views | 9 | 6 | 15 | 10 |
+| Total | 83 | 55 | 150 | 100 |
 
 From the repository root on the Mac, first inspect the pilot plan:
 
@@ -98,7 +106,10 @@ From the repository root on the Mac, first inspect the pilot plan:
 python scripts/generate_occlusion_batch.py --stage pilot
 ```
 
-The default plan does not write files, download weights or generate images.
+`pilot` is the default stage, so omitting `--stage pilot` gives the same plan.
+Without `--run`, no stage writes generation outputs, downloads weights or
+generates images. Planning can run on other systems; generation with `--run`
+requires an Apple Silicon Mac.
 The wrapper selects ten unobscured, labelled reference images from the original
 real training manifest, checks their SHA-256 values and spreads the selection
 across the available capture groups. Ten reference images do not establish ten
@@ -120,11 +131,24 @@ The batch's scene, viewpoint, lighting and occluder choices and its condition
 instructions are in `scripts/generate_occlusion_batch.py`. Preserve the script
 version and each saved batch plan when changing these instructions.
 
-Generate the remaining 270 candidates:
+After reviewing the pilot, generate the remaining 53 candidates for the first
+83-candidate budget:
 
 ```bash
 python scripts/generate_occlusion_batch.py --stage main --run
 ```
+
+For the planned 100-image comparison, generate 67 additional candidates after
+reviewing and freezing the original 55 approved images:
+
+```bash
+python scripts/generate_occlusion_batch.py --stage extension --run
+```
+
+The three stages generate 30, 53 and 67 candidates respectively. The extension
+brings the cumulative candidate total to 150; it is not another 150-image run.
+Select and annotate 45 additional approved images to extend the fixed 55 to
+100. Declare this extension and its review rules before final test access.
 
 The stages use different case IDs and seeds. Each batch writes a fresh directory
 with a batch plan, per-reference prompt files and the existing generator's image
@@ -133,20 +157,27 @@ the same pinned FLUX.2/MLX runner, 768 x 768 images and one image at a time.
 
 Treat the table as candidate allocation and review targets, not automatic labels.
 A candidate that misses its requested condition must be reclassified or rejected.
-Top up deficient conditions without lowering the acceptance rules. Review before
+Select images using the predeclared condition quotas, validity criteria and
+fixed selection order, without viewing detector scores. Use baseline-assisted
+annotation only after selection.
+Record any shortfall and decide additional generation before evaluating the
+detectors, without lowering acceptance rules. Review before
 annotation, then load approved images into the annotator in batches of 50 to 100;
 the workspace is limited to 200 images and 250 MB. Keep originals, project JSON
 backups, YOLO exports and generation manifests together.
 
-The previous Mac measured about 108 seconds for one image. A simple extrapolation
-is about 54 minutes for 30 or nine hours for 300, before review and annotation.
-This is not a benchmark for the current Mac; time the pilot to estimate its
-actual batch duration.
+The previous Mac measured about 108 seconds for one image. A simple image-call
+extrapolation gives about **54 minutes for 30**, **2 hours 29 minutes for 83**,
+or **4 hours 30 minutes for 150**. These estimates exclude setup, weight
+downloads, review, annotation and detector training. They are not a batch
+benchmark for the current Mac; time the pilot to estimate its actual duration.
 
-Two hundred accepted images make an initial comparison feasible, but do not
-establish the ceiling of a detector trained from random weights. Predeclare any
-larger-data or longer-training follow-up and keep its result separate from the
-matched-budget comparison. See [the experiment protocol](occlusion-experiment.md).
+The current real-only baseline trainer does not yet support synthetic
+fine-tuning. The wrapper prepares candidate images and provenance; it does not
+train SF55 or SF100. Implement that training support and freeze the settings
+before starting either run. The collection sizes are practical review budgets,
+not measured optima or guarantees of improvement. See
+[the experiment protocol](occlusion-experiment.md).
 
 ## Run the five feasibility cases
 
@@ -196,9 +227,10 @@ annotate accepted images.
 The supplied source id is provenance, not proof of a training split: use original
 real training references only. New real validation and test photographs cannot
 be generator references. Follow the [current experiment protocol](occlusion-experiment.md):
-compare the saved baseline (B0), synthetic-only fine-tuning (SF), and random-initialised
-YOLO11n trained on exactly the same synthetic collection (S0), using fixed real
-evaluation images. No detector improvement is claimed before evaluation.
+compare the saved baseline B0 with SF55 and SF100 on fixed real
+evaluation images. Start both fine-tuning runs independently from B0, retain
+the fixed 55-image subset within the 100-image collection and add no real
+training images. No detector improvement is claimed before evaluation.
 
 For dependency/setup checks later:
 

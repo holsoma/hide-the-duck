@@ -174,6 +174,13 @@ Useful issue codes: `missed`, `extra`, `loose`, `tight`, `wrong-target`, `uncert
 
 ## Grouped splits
 
+For the [current occlusion experiment](occlusion-experiment.md), new real
+photographs are evaluation data only: allocate whole groups to validation or
+sealed test, with no new real training split. Original real training photographs
+may remain generator references; new real validation/test photographs may not.
+The only new training images are the nested approved synthetic collections of
+55 and 100 images described below. Preserve the original pilot's split choices.
+
 Assign complete capture groups, not individual images, to train, validation or test. Compute perceptual or exact hashes to find copied or near-duplicate frames, then keep each duplicate cluster in one split.
 
 1. Freeze image IDs, group IDs and checksums.
@@ -182,7 +189,11 @@ Assign complete capture groups, not individual images, to train, validation or t
 4. Check zero overlap for image IDs, checksums, duplicate clusters and group IDs.
 5. Publish the manifest as an immutable dataset artefact.
 
-The exact split proportions are `PENDING` until collection volume is known. A starting proposal is 70/15/15 by groups, adjusted only to preserve enough independent test scenes. Record image, object and group counts for every split and condition.
+The exact split proportions depend on collection volume and the experiment.
+For a collection that includes new real training data, 70/15/15 by groups is a
+possible starting proposal. It does not apply to the current evaluation-only
+real collection. Reserve enough independent validation and test groups for the
+planned conditions, and record image, object and group counts for every split.
 
 ### Collection coverage matrix
 
@@ -228,9 +239,16 @@ Keep negative scene groups under the same split isolation rules. Report negative
 
 ## Synthetic candidate curation
 
-Generation is offline. It must never receive a hold-out test image, test-derived prompt, or test result.
+Generation is offline. It must never receive a hold-out test image, test-derived
+prompt or test result. In the current experiment, new real validation images
+and their results are also excluded from generation and prompt development.
 
-For every candidate, record generator name and exact checkpoint, licence, seed, prompt or conditioning input, sampler settings, generation time, source code commit and requested difficulty factors. Baseline scoring may prioritise candidates for review but does not replace manual review.
+For every candidate, record generator name and exact checkpoint, licence, seed,
+prompt or conditioning input, sampler settings, generation time, source code
+commit and requested difficulty factors. For the 55- versus 100-image comparison,
+predeclare candidate IDs, category quotas, acceptance criteria and selection
+order. Hide model scores during selection. Baseline proposals assist annotation
+only after the images have been selected.
 
 Review in this order:
 
@@ -242,7 +260,42 @@ Review in this order:
 
 Reject candidates with missing or fused objects, impossible geometry, misleading text or watermarks, annotation ambiguity, obvious generator defects, or only superficial difficulty. Record one primary rejection reason. Annotate and second-review accepted candidates using the same box rules as real images.
 
-Keep separate artefacts for raw candidates and the approved hard-example collection. Group selected synthetic examples with their reviewed annotations, source records and difficulty tags. In the [current experiment](occlusion-experiment.md), this versioned synthetic collection is the sole training-image source for both fine-tuning the saved baseline (SF) and training YOLO11n from random weights (S0). Neither run includes real photographs in training batches, replay or augmentation sources. New real photographs supply validation and sealed test only, and cannot be generator references.
+Keep separate artefacts for raw candidates and approved collections, including
+their reviewed annotations, source records, groups and difficulty tags. The
+current experiment compares the unchanged baseline B0, SF55 fine-tuned on
+55 approved synthetic images, and SF100 independently fine-tuned on those same
+55 plus 45 more. Both start from exact B0 weights with fresh optimisers. Neither
+training run includes real photographs in batches, replay or augmentation
+sources. The current baseline trainer does not yet support these synthetic-only
+runs; exporting labels does not make that training support available.
+
+Generate 30 pilot candidates and 53 more, aiming for 55 approved images from
+83 candidates. For the 100-image extension, plan 67 further candidates, making
+150 total. These budgets allow rejections but do not guarantee acceptance.
+
+| Main condition | First 83 candidates | Frozen 55 approved | Total 150 candidates | Nested 100 approved |
+| --- | ---: | ---: | ---: | ---: |
+| Partial occlusion | 24 | 16 | 45 | 30 |
+| Heavy occlusion | 24 | 16 | 45 | 30 |
+| Multiple ducks | 17 | 11 | 30 | 20 |
+| No duck | 9 | 6 | 15 | 10 |
+| Ordinary | 9 | 6 | 15 | 10 |
+| Total | 83 | 55 | 150 | 100 |
+
+Use one main category for quota counting and preserve overlapping object and
+scene tags separately. Freeze and checksum the 55-image manifest before
+examining fine-tuned results. The 100-image collection retains every one of
+those 55 images, adding 14 partial, 14 heavy, nine multi-duck, four negative
+and four ordinary images. Do not replace early members based on model scores
+or validation performance. Record any data correction and re-freeze both sets
+before relying on subsequent training comparisons.
+
+Match the fine-tuning runs by total optimiser updates and effective batch size,
+rather than epochs, and report their different per-image exposures. Keep real
+evaluation exports separate from synthetic training exports. Do not mislabel
+images or move them between splits merely to produce a training YAML with the
+current browser exporter or importer; integrating these separate sources for
+synthetic-only training remains planned work.
 
 ## Review queue for the envisioned retraining pipeline
 

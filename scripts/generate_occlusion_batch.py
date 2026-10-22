@@ -1,4 +1,4 @@
-"""Plan or generate the fixed 300-candidate FLUX.2 occlusion collection on a Mac."""
+"""Plan or generate 83 FLUX.2 candidates, with an optional extension to 150."""
 
 from __future__ import annotations
 
@@ -16,8 +16,26 @@ from hide_duck.generation import flux2_mac as flux
 
 ROOT = Path(__file__).resolve().parents[1]
 REFERENCE_COUNT = 10
-TOTAL_COUNTS = {"partial": 75, "heavy": 75, "multiple": 60, "no-duck": 45, "ordinary": 45}
+INITIAL_CANDIDATE_COUNTS = {
+    "partial": 24,
+    "heavy": 24,
+    "multiple": 17,
+    "no-duck": 9,
+    "ordinary": 9,
+}
+EXTENDED_CANDIDATE_COUNTS = {
+    "partial": 45,
+    "heavy": 45,
+    "multiple": 30,
+    "no-duck": 15,
+    "ordinary": 15,
+}
+APPROVED_TARGETS = {
+    55: {"partial": 16, "heavy": 16, "multiple": 11, "no-duck": 6, "ordinary": 6},
+    100: {"partial": 30, "heavy": 30, "multiple": 20, "no-duck": 10, "ordinary": 10},
+}
 PILOT_PER_CONDITION = 6
+STAGES = ("pilot", "main", "extension")
 SEED_START = 640001
 SCENES = (
     "a kitchen worktop with a kettle, tiles and a dish towel",
@@ -180,16 +198,26 @@ def select_references(dataset: Path) -> tuple[list[dict], str]:
 
 
 def build_plan(dataset: Path, stage: str = "pilot", output_dir: Path | None = None) -> dict:
-    if stage not in {"pilot", "main"}:
-        raise ValueError("Stage must be pilot or main.")
+    if stage not in STAGES:
+        raise ValueError("Stage must be pilot, main or extension.")
     references, manifest_sha = select_references(dataset)
     cases = []
-    stage_indices = {"pilot": 0, "main": 0}
-    ordinal = 0
-    for condition, count in TOTAL_COUNTS.items():
+    stage_indices = dict.fromkeys(STAGES, 0)
+    # Extension sizes cannot change the pilot/main seeds, prompts or reference assignment.
+    stage_seed_offsets = {
+        "pilot": 0,
+        "main": PILOT_PER_CONDITION * len(INITIAL_CANDIDATE_COUNTS),
+        "extension": sum(INITIAL_CANDIDATE_COUNTS.values()),
+    }
+    for condition, count in EXTENDED_CANDIDATE_COUNTS.items():
         for index in range(count):
-            case_stage = "pilot" if index < PILOT_PER_CONDITION else "main"
-            seed = SEED_START + ordinal
+            if index < PILOT_PER_CONDITION:
+                case_stage = "pilot"
+            elif index < INITIAL_CANDIDATE_COUNTS[condition]:
+                case_stage = "main"
+            else:
+                case_stage = "extension"
+            seed = SEED_START + stage_seed_offsets[case_stage] + stage_indices[case_stage]
             if case_stage == stage:
                 cases.append(
                     {
@@ -201,7 +229,6 @@ def build_plan(dataset: Path, stage: str = "pilot", output_dir: Path | None = No
                     }
                 )
             stage_indices[case_stage] += 1
-            ordinal += 1
     for index, reference in enumerate(references):
         reference_cases = [case for case in cases if case["reference_index"] == index]
         reference["case_count"] = len(reference_cases)
@@ -228,8 +255,26 @@ def build_plan(dataset: Path, stage: str = "pilot", output_dir: Path | None = No
         "reference_selection_note": "Ten images, round-robin by group; not ten independent scenes.",
         "planned_generation_count": len(cases),
         "condition_counts": dict(Counter(case["condition"] for case in cases)),
-        "combined_pilot_main_count": sum(TOTAL_COUNTS.values()),
-        "combined_condition_counts": TOTAL_COUNTS.copy(),
+        "stage_generation_counts": stage_indices,
+        "candidate_allowance_factor": 1.5,
+        "candidate_targets": {
+            "initial": {
+                "count": sum(INITIAL_CANDIDATE_COUNTS.values()),
+                "condition_counts": INITIAL_CANDIDATE_COUNTS.copy(),
+            },
+            "extended": {
+                "count": sum(EXTENDED_CANDIDATE_COUNTS.values()),
+                "condition_counts": EXTENDED_CANDIDATE_COUNTS.copy(),
+            },
+        },
+        "approved_targets": {
+            str(count): {"count": count, "condition_counts": targets.copy()}
+            for count, targets in APPROVED_TARGETS.items()
+        },
+        "approved_subset_rule": (
+            "The approved 55-image collection must be a fixed subset of the approved "
+            "100-image collection. Candidate counts do not establish approval."
+        ),
         "references": references,
         "cases": cases,
         "reference_runs": [],
@@ -304,7 +349,7 @@ def run_batch(record: dict) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--stage", choices=("pilot", "main"), default="pilot")
+    parser.add_argument("--stage", choices=STAGES, default="pilot")
     parser.add_argument("--dataset", type=Path, default=Path("data/real-pilot-55"))
     parser.add_argument("--output-dir", type=Path, help="New directory; never overwrite a batch.")
     parser.add_argument("--run", action="store_true", help="Generate; default only prints a plan.")

@@ -3,34 +3,36 @@
 For the next experiment, use the concrete
 [occluded-duck experiment protocol](occlusion-experiment.md). It covers the new
 real evaluation collection, offline FLUX.2 generation, assisted annotation,
-synthetic-only fine-tuning and synthetic-only training from random weights.
+and synthetic-only fine-tuning using nested collections of 55 and 100 images.
 
 ## Required comparisons
 
 | Run | Start | Training data | Purpose |
 | --- | --- | --- | --- |
 | B0: saved baseline | Unchanged `checkpoints/baseline-20261006.pt` | No additional training | Measure the existing real-trained detector on new real evaluation images |
-| SF: synthetic-only fine-tuning | Exact B0 checkpoint bytes | Approved synthetic collection only | Measure the change after synthetic adaptation |
-| S0: synthetic-only training from scratch | Random weights in the same YOLO11n architecture | Exactly SF's approved synthetic collection | Compare initialisation and prior training history under the matched update budget |
+| SF55: 55-image synthetic-only fine-tuning | Exact B0 checkpoint bytes | 55 approved synthetic images only | Measure the change after synthetic adaptation |
+| SF100: 100-image synthetic-only fine-tuning | Exact B0 checkpoint bytes | The same 55 approved images plus 45 additional approved synthetic images | Measure the effect of this larger collection under a fixed update budget |
 
-The two trained runs, SF and S0, use the same synthetic images, optimiser-update
+The two trained runs, SF55 and SF100, use the same total optimiser-update
 budget, optimiser, learning-rate schedule, effective batch size, input resolution,
-sampler policy and ordinary augmentation. Their starting weights differ by
-design. S0 must not load a generic COCO-pretrained checkpoint: that would be
-another pretrained detector, rather than a model trained from scratch. Reset
-optimiser state for SF and record both models' initialisation and initial hashes.
+sampler policy and ordinary augmentation. Start both independently from the
+exact B0 checkpoint bytes, each with a newly initialised optimiser. SF100 must
+not continue from SF55. The training collection changes by design: freeze the
+first 55 images, then add 45 to form the 100-image set without replacing any
+member. Record starting checkpoint and dataset hashes.
 
-SF and S0 receive no original or newly collected real images in their training
+SF55 and SF100 receive no original or newly collected real images in training
 batches, replay or augmentation sources. The new real collection is divided by
 capture group into validation and sealed test only. Validation selects settings
 and checkpoints; test measures the frozen models once. Neither split supplies
 generator references. Original real training photographs may remain generation
 references, with provenance recorded.
 
-B0 versus SF measures change after extra synthetic training, without isolating
-synthetic content from the effect of more updates. SF versus S0 measures the
-effect of initialisation and training history under the stated budget. A matched
-real-only continuation may be a later control; it is not part of the primary
+B0 versus either fine-tuned model measures change after extra synthetic
+training, without isolating synthetic content from the effect of more updates.
+SF100 versus SF55 measures the effect of expanding this nested collection under
+the same update budget. A matched real-only continuation may be a later control;
+it is not part of the primary
 three-model experiment.
 
 Start with seed 42. Repeat key comparisons only after dataset, interface, deployments and final protocol are secure. A single seed cannot establish stability, so state that limitation.
@@ -39,15 +41,30 @@ Start with seed 42. Repeat key comparisons only after dataset, interface, deploy
 
 Generate candidates on the Mac using original real training references only.
 Keep the new real validation and test photographs out of generator inputs and
-prompt development. Queue outputs with low duck-confidence scores and examples
-where human review or a reviewed annotation confirms that the detector missed a
-duck. Low confidence is a review signal; it does not establish that a candidate
-contains a valid duck or is useful for training.
+prompt development. Predeclare candidate IDs, category quotas, acceptance rules
+and a deterministic selection order, with detector scores hidden during image
+selection. Use the saved baseline for annotation proposals after selection;
+its confidence or failure must not decide collection membership.
+
+Generate 30 pilot candidates and 53 more for a first budget of 83 candidates,
+aiming for 55 approved images. For the planned 100-image approved set, generate
+67 additional candidates, making a total of 150 candidates. These practical
+budgets allow rejection, but do not guarantee enough valid images.
+
+| Main condition | 83 candidates | 55 approved | 150 candidates | 100 approved |
+| --- | ---: | ---: | ---: | ---: |
+| Partial occlusion | 24 | 16 | 45 | 30 |
+| Heavy occlusion | 24 | 16 | 45 | 30 |
+| Multiple ducks | 17 | 11 | 30 | 20 |
+| No duck | 9 | 6 | 15 | 10 |
+| Ordinary | 9 | 6 | 15 | 10 |
+| Total | 83 | 55 | 150 | 100 |
 
 Review duck identity, scene validity and the intended difficulty. Annotate every accepted candidate, then review the labels before approving it into the hard-example collection. Record the source, generation settings, detector checkpoint, predictions, review decision and capture group. Keep related candidates in the same group and exclude rejected or unreviewed outputs from training.
 
 Save a versioned collection with image, object and group counts. Its approved
-synthetic images are the sole training-image source for SF and S0. Keep all real
+synthetic images are the sole training-image source for SF55 and SF100. Freeze
+the 55-image manifest before examining fine-tuned results. Keep all real
 evaluation inputs and their annotations outside this training collection.
 
 ## Before a run
@@ -57,21 +74,21 @@ evaluation inputs and their annotations outside this training collection.
 - [ ] Replace every relevant `PENDING` field.
 - [ ] Use exact dataset and checkpoint `:vN` artefacts, never only `:latest`.
 - [ ] Record Git commit, Python and library versions, device and GPU details.
-- [ ] Confirm identical synthetic training manifests for SF and S0 and separate
-      group-isolated real validation/test manifests.
+- [ ] Confirm 55- and 100-image synthetic training manifests, exact subset
+      inclusion and separate group-isolated real validation/test manifests.
 - [ ] Confirm zero real photographs in either training pipeline.
 - [ ] Confirm no hold-out test input or result is used.
-- [ ] Diff SF and S0 configurations and review every difference, including the
-      required difference in initial weights.
+- [ ] Diff SF55 and SF100 configurations and review every difference; starting
+      weights and total update budgets must match.
 - [ ] Define stopping, checkpoint-selection and failure-recovery rules before launch.
 
 The existing real/mixed continuation configuration templates describe an earlier
 comparison. They are not ready-to-run configurations for this design. Prepare
-and validate the SF and S0 configurations before launching training; this
+and validate the SF55 and SF100 configurations before launching training; this
 documentation change does not implement or run either training job.
 The current baseline command requires real training data and pretrained `.pt`
-initialisation. It cannot execute the planned synthetic-only or random-weight
-runs; separate training support is required first.
+initialisation. It cannot execute the planned synthetic-only runs; separate
+training support is required first.
 
 ## During and after a run
 
@@ -90,16 +107,18 @@ After completion:
 
 | Must match | May differ by design |
 | --- | --- |
-| Exact approved synthetic images and sampling policy | Starting weights: B0 for SF, random YOLO11n for S0 |
-| Optimiser and schedule | Initial weight hashes and recorded training history |
-| Optimiser steps and effective batch size | Run name and descriptive tags |
+| Starting B0 checkpoint bytes and fresh optimiser state | Synthetic image count: 55 or 100 |
+| Optimiser and schedule | Training manifest: fixed 55-image subset or its 100-image superset |
+| Total optimiser steps, sampling policy and effective batch size | Epochs and average exposure per image |
 | Resolution and ordinary augmentation | Per-run checkpoints and loss histories |
 | Evaluation code, thresholds and validation set | Expected explanatory notes |
 
-Training from scratch may require more updates to converge than fine-tuning.
-Keep the primary matched-budget S0 result. An optional, separately predeclared
-S0 convergence run may use a larger fixed budget and validation-selected
-settings, with all additional updates reported. It cannot silently replace S0.
+Match total optimiser updates, rather than epochs. With uniform sampling and
+the same processed sample count, each image in the 55-image set is seen more
+often on average than each image in the 100-image set. Report actual epochs,
+processed images and per-image exposure. An optional equal-epochs follow-up
+gives the 100-image run more updates; predeclare and report it separately,
+without replacing the primary matched-update comparison.
 Do not compensate for a disappointing run with unreported extra steps, different
 test thresholds or a second look at test results.
 

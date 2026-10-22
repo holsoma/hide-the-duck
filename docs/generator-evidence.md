@@ -83,7 +83,16 @@ For local routes and the export command, see the [app README](https://github.com
 1. Have two reviewers score rubber-duck recognisability, visible-extent annotation feasibility, plausibility and presence of the intended condition.
 2. Record one primary rejection reason for each rejected image and adjudicate disagreements.
 3. Confirm generation input provenance and eligibility before using any accepted candidate for training.
-4. Use the real baseline's validation errors to guide selection of synthetic hard examples.
-5. Group approved, annotated synthetic examples into the hard-example collection. Measure matched real-only and hard-example fine-tuning runs before claiming a benefit.
+4. Select candidates using the predeclared condition quotas, validity criteria and fixed selection order, without viewing detector scores. Use baseline-assisted annotation only after selection; detector confidence and missed detections must not decide membership in SF55 or SF100.
+5. Freeze 55 approved, annotated synthetic images for SF55. Retain those same 55 images as the fixed subset of the planned 100-image collection and train SF100 independently from B0. Add no real training images; new real photographs supply validation and sealed test only. Compare both fine-tuned checkpoints with B0 before claiming a benefit.
 
 The current generation trials use fixed prompts. They do not demonstrate a trained duck detector changing generation or selecting hard candidates yet.
+
+The [current collection plan](flux2-klein-mac.md#generate-the-occlusion-experiment-collection)
+budgets 30 pilot candidates plus 53 main candidates, for 83 candidates and a
+55-image approval target. A later 67-candidate extension gives 150 candidates
+for 100 approvals. Historical gallery images remain evidence of the earlier
+trials; they do not automatically count towards either approved collection.
+The current real-only baseline trainer does not yet support SF55 or SF100
+synthetic fine-tuning. Generation, selection and annotation are separate from
+that pending training implementation.

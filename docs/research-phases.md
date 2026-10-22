@@ -2,9 +2,9 @@
 
 Hide the Duck tests whether synthetic-only fine-tuning improves rubber-duck
 detection on new real photographs, especially occluded ducks. Compare the saved
-real-trained baseline (B0), its synthetic-only fine-tuned version (SF), and the
-same YOLO11n architecture trained from random weights on the identical synthetic
-collection (S0). These phases follow the
+real-trained baseline (B0), its fine-tuned version using 55 approved synthetic
+images (SF55), and a separate version using those same 55 images plus 45 more
+(SF100). These phases follow the
 [current experiment protocol](occlusion-experiment.md).
 
 ## Phase 1: Real-data baseline
@@ -13,27 +13,31 @@ Keep the completed real-trained checkpoint at `checkpoints/baseline-20261006.pt`
 as B0. Preserve the original pilot's training and validation groups. Collect new
 real photographs covering unobscured ducks, occlusion, clutter, varied viewpoints
 and confirmed negatives. Assign their whole capture groups to real validation or
-sealed test only. They must not enter SF or S0 training or generator references.
+sealed test only. They must not enter SF55 or SF100 training or generator references.
 Follow the [data guide](data-guide.md).
 
 ## Phase 2: Hard-example collection and fine-tuning
 
-Generate candidates using original real training references only. Queue outputs
-with low duck-confidence scores and ducks the detector missed, where human review
-or a reviewed annotation confirms the miss. Low confidence alone does not prove
-that an output is valid or useful for training.
+Generate candidates using original real training references only. Plan 30 pilot
+candidates and 53 further candidates for the first 55 approved images. For the
+planned 100-image approved collection, generate 67 additional candidates,
+making 150 total. Fix acceptance rules, condition quotas and selection order
+before scoring. Keep detector scores hidden during candidate selection.
 
 Review duck identity, scene validity, visible-extent annotation and the intended
 difficulty. Annotate accepted examples and review their labels, then approve them
 into a versioned hard-example collection with source records and capture groups.
 Retain rejected examples as feasibility evidence.
 
-Fine-tune SF from B0 with a newly initialised optimiser. Train S0 from random
-weights in the same YOLO11n architecture, without loading pretrained weights.
-Both use exactly the approved synthetic images, with no real images in training
-batches, replay or augmentation sources. Match optimiser steps, schedule,
-effective batch size, resolution and ordinary augmentation. Record initialisation
-and image counts. Follow the [experiment procedure](experiments.md).
+Freeze the first 55 approved images, then retain all 55 and add 45 to form the
+100-image collection. Use baseline proposals for annotation after image
+selection. Fine-tune SF55 and SF100 independently from the exact B0 weights,
+each with a fresh optimiser. SF100 does not continue from SF55. Neither uses
+real images in training batches, replay or augmentation sources. Match total
+optimiser updates, schedule, effective batch size, resolution and ordinary
+augmentation. Report unequal epochs and per-image exposure. Synthetic-only
+training support remains planned; the current baseline command accepts real
+training data only. Follow the [experiment procedure](experiments.md).
 
 ## Phase 3: Real-world evaluation
 
@@ -43,9 +47,11 @@ scene results, false detections on negatives, independent scene counts and failu
 Report generation and review effort as well as detector results. A small or
 single-seed study supports a limited conclusion. See [evaluation](evaluation.md).
 
-B0 versus SF measures change after extra synthetic training; it does not isolate
-synthetic content from extra updates. SF versus S0 compares initialisation and
-prior training history under the matched update budget.
+B0 versus either fine-tuned model measures change after extra synthetic
+training; it does not isolate synthetic content from extra updates. SF100 versus
+SF55 compares the larger nested collection under the matched update budget.
+Any equal-epochs follow-up must be reported separately because it gives the
+larger collection more total updates.
 
 ## Phase 4: Envisioned CI/CD retraining pipeline
 

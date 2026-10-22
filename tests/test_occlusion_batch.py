@@ -55,26 +55,83 @@ def write_manifest(root, value):
 def test_stages_have_fixed_counts_and_globally_unique_cases_and_seeds(dataset):
     pilot = batch.build_plan(dataset)
     main = batch.build_plan(dataset, "main")
-    assert pilot["condition_counts"] == dict.fromkeys(batch.TOTAL_COUNTS, 6)
+    extension = batch.build_plan(dataset, "extension")
+    assert pilot["condition_counts"] == dict.fromkeys(batch.INITIAL_CANDIDATE_COUNTS, 6)
     assert main["condition_counts"] == {
-        "partial": 69,
-        "heavy": 69,
-        "multiple": 54,
-        "no-duck": 39,
-        "ordinary": 39,
+        "partial": 18,
+        "heavy": 18,
+        "multiple": 11,
+        "no-duck": 3,
+        "ordinary": 3,
+    }
+    assert extension["condition_counts"] == {
+        "partial": 21,
+        "heavy": 21,
+        "multiple": 13,
+        "no-duck": 6,
+        "ordinary": 6,
     }
     assert len(pilot["cases"]) == 30
-    assert len(main["cases"]) == 270
-    all_cases = pilot["cases"] + main["cases"]
-    assert Counter(case["condition"] for case in all_cases) == batch.TOTAL_COUNTS
-    assert len({case["id"] for case in all_cases}) == 300
-    assert {case["seed"] for case in all_cases} == set(range(640001, 640301))
-    assert [reference["image_id"] for reference in pilot["references"]] == [
-        reference["image_id"] for reference in main["references"]
-    ]
-    assert [reference["case_count"] for reference in pilot["references"]] == [3] * 10
-    assert [reference["case_count"] for reference in main["references"]] == [27] * 10
+    assert len(main["cases"]) == 53
+    assert len(extension["cases"]) == 67
+    initial_cases = pilot["cases"] + main["cases"]
+    all_cases = initial_cases + extension["cases"]
+    assert Counter(case["condition"] for case in initial_cases) == batch.INITIAL_CANDIDATE_COUNTS
+    assert Counter(case["condition"] for case in all_cases) == batch.EXTENDED_CANDIDATE_COUNTS
+    assert len({case["id"] for case in all_cases}) == 150
+    assert {case["seed"] for case in all_cases} == set(range(640001, 640151))
+    for record in (pilot, main, extension):
+        assert [reference["image_id"] for reference in record["references"]] == [
+            reference["image_id"] for reference in pilot["references"]
+        ]
+        counts = [reference["case_count"] for reference in record["references"]]
+        assert max(counts) - min(counts) <= 1
+        assert record["stage_generation_counts"] == {"pilot": 30, "main": 53, "extension": 67}
+        assert record["candidate_targets"]["initial"]["count"] == 83
+        assert record["candidate_targets"]["extended"]["count"] == 150
+        assert record["approved_targets"] == {
+            "55": {
+                "count": 55,
+                "condition_counts": {
+                    "partial": 16,
+                    "heavy": 16,
+                    "multiple": 11,
+                    "no-duck": 6,
+                    "ordinary": 6,
+                },
+            },
+            "100": {
+                "count": 100,
+                "condition_counts": {
+                    "partial": 30,
+                    "heavy": 30,
+                    "multiple": 20,
+                    "no-duck": 10,
+                    "ordinary": 10,
+                },
+            },
+        }
+        assert "fixed subset" in record["approved_subset_rule"]
+        assert record["candidate_allowance_factor"] == 1.5
     assert batch.build_plan(dataset)["cases"] == pilot["cases"]
+
+
+def test_extension_changes_cannot_change_existing_pilot_or_main_cases(dataset, monkeypatch):
+    pilot = batch.build_plan(dataset)
+    main = batch.build_plan(dataset, "main")
+    monkeypatch.setattr(
+        batch,
+        "EXTENDED_CANDIDATE_COUNTS",
+        {
+            "partial": 48,
+            "heavy": 47,
+            "multiple": 32,
+            "no-duck": 16,
+            "ordinary": 17,
+        },
+    )
+    assert batch.build_plan(dataset)["cases"] == pilot["cases"]
+    assert batch.build_plan(dataset, "main")["cases"] == main["cases"]
 
 
 def test_reference_choice_is_round_robin_by_sorted_groups_and_stable_under_reordering(dataset):
@@ -171,21 +228,22 @@ def test_missing_or_corrupted_reference_refused_even_with_ten_other_candidates(d
 
 
 def test_prompts_vary_scenes_and_preserve_intended_counts(dataset):
-    record = batch.build_plan(dataset, "main")
-    for condition in batch.TOTAL_COUNTS:
-        prompts = [case["prompt"] for case in record["cases"] if case["condition"] == condition]
+    cases = [case for stage in batch.STAGES for case in batch.build_plan(dataset, stage)["cases"]]
+    for condition in batch.EXTENDED_CANDIDATE_COUNTS:
+        prompts = [case["prompt"] for case in cases if case["condition"] == condition]
         assert len({prompt.split("Use ")[0] for prompt in prompts}) > 3
-    negative = next(case["prompt"] for case in record["cases"] if case["condition"] == "no-duck")
+    negative = next(case["prompt"] for case in cases if case["condition"] == "no-duck")
     assert "Remove the reference duck completely" in negative
     assert all(term in negative for term in ("duck sculptures", "duck toys", "duck drawings"))
-    multiple = [case["prompt"] for case in record["cases"] if case["condition"] == "multiple"]
+    multiple = [case["prompt"] for case in cases if case["condition"] == "multiple"]
     assert any("exactly 2 separate physical rubber ducks" in prompt for prompt in multiple)
     assert any("exactly 3 separate physical rubber ducks" in prompt for prompt in multiple)
     assert all("Partly hide one" in prompt for prompt in multiple)
 
 
-def test_default_dry_run_prints_plan_without_writes_or_runner_calls(
-    dataset, tmp_path, monkeypatch, capsys
+@pytest.mark.parametrize("stage,expected_count", [(None, 30), ("main", 53), ("extension", 67)])
+def test_dry_run_prints_plan_without_writes_or_runner_calls(
+    dataset, tmp_path, monkeypatch, capsys, stage, expected_count
 ):
     def forbidden(*args):
         pytest.fail("Dry runs must not plan runner files, download or generate")
@@ -195,10 +253,13 @@ def test_default_dry_run_prints_plan_without_writes_or_runner_calls(
     monkeypatch.setattr(batch.flux, "download_model", forbidden)
     before = {str(path): path.read_bytes() for path in tmp_path.rglob("*") if path.is_file()}
     output = tmp_path / "not-created"
-    assert batch.main(["--dataset", str(dataset), "--output-dir", str(output)]) == 0
+    args = ["--dataset", str(dataset), "--output-dir", str(output)]
+    if stage is not None:
+        args.extend(["--stage", stage])
+    assert batch.main(args) == 0
     record = json.loads(capsys.readouterr().out)
-    assert record["stage"] == "pilot"
-    assert record["planned_generation_count"] == 30
+    assert record["stage"] == (stage or "pilot")
+    assert record["planned_generation_count"] == expected_count
     assert record["status"] == "planned"
     assert not output.exists()
     assert before == {
@@ -216,8 +277,9 @@ def fake_generate(record):
     batch.flux.write_manifest(record)
 
 
+@pytest.mark.parametrize("stage,expected_count", [("pilot", 30), ("main", 53), ("extension", 67)])
 def test_run_saves_plan_prompts_and_calls_existing_runner_for_each_reference(
-    dataset, tmp_path, monkeypatch
+    dataset, tmp_path, monkeypatch, stage, expected_count
 ):
     calls = []
 
@@ -227,18 +289,22 @@ def test_run_saves_plan_prompts_and_calls_existing_runner_for_each_reference(
 
     monkeypatch.setattr(batch.flux, "generate", generate)
     output = tmp_path / "generated"
-    record = batch.build_plan(dataset, output_dir=output)
+    record = batch.build_plan(dataset, stage, output_dir=output)
     batch.run_batch(record)
     saved = json.loads((output / "batch-plan.json").read_text())
     assert saved["status"] == "generated_unreviewed"
     assert saved["review_status"] == "unreviewed"
     assert len(calls) == 10
     assert len(list((output / "prompts").glob("*.json"))) == 10
-    assert all(len(item["cases"]) == 3 for item in calls)
+    assert sum(len(item["cases"]) for item in calls) == expected_count
+    assert (
+        max(len(item["cases"]) for item in calls) - min(len(item["cases"]) for item in calls) <= 1
+    )
     for item, reference in zip(calls, saved["references"]):
         assert item["reference"]["source_id"] == reference["image_id"]
         assert item["reference"]["capture_group"] == reference["capture_group"]
-        assert item["batch"]["stage"] == "pilot"
+        assert item["batch"]["stage"] == stage
+        assert item["runtime"]["width"] == item["runtime"]["height"] == 768
         manifest_path = Path(item["output_dir"]) / "manifest.json"
         assert json.loads(manifest_path.read_text())["status"] == "generated_unreviewed"
         assert all(image["review_status"] == "unreviewed" for image in item["images"])

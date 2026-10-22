@@ -9,45 +9,45 @@ This protocol extends [the experiment procedure](experiments.md),
 the experiment to prepare; creating this document does not run training,
 generate FLUX images or implement an object-condition evaluator.
 
-SF and S0 are planned comparisons, not available training commands. The current
-baseline trainer accepts real datasets and starts from pretrained `.pt` weights;
-it does not support synthetic-only training or the random initialisation
-required for S0. Separate training support and validated configurations are
-needed before launching either run.
+SF55 and SF100 are planned comparisons, not available training commands. The
+current baseline trainer accepts real datasets and starts from pretrained `.pt`
+weights; it does not support this synthetic-only training protocol. Separate
+training support and validated configurations are needed before either run.
 
 ## Question and comparison
 
-**Question:** does fine-tuning the saved real-image baseline using only selected
-FLUX.2 images improve recall of occluded ducks in independent real scenes, and
-how does that result compare with training the same detector architecture from
-random initial weights using the same synthetic collection?
+**Question:** does fine-tuning the saved real-image baseline on 55 approved
+synthetic images improve recall of occluded ducks in independent real scenes,
+and does expanding that fixed collection to 100 images change the result under
+the same total optimiser-update budget?
 
 Use these three runs:
 
 | Run | Starting weights | Training data | What it establishes |
 | --- | --- | --- | --- |
 | B0: saved baseline | `checkpoints/baseline-20261006.pt` | No additional training | Performance before this collection |
-| SF: synthetic-only fine-tuning | Exact B0 checkpoint bytes | Approved synthetic images only | Change after adapting the existing baseline to synthetic occlusion cases |
-| S0: synthetic-only training from scratch | Random weights in the same YOLO11n architecture | Exactly SF's approved synthetic images | Effect of starting without B0's learned weights under the matched update budget |
+| SF55: 55-image synthetic-only fine-tuning | Exact B0 checkpoint bytes | 55 approved synthetic images only | Change after synthetic adaptation using the first fixed collection |
+| SF100: 100-image synthetic-only fine-tuning | Exact B0 checkpoint bytes | The same 55 images plus 45 further approved synthetic images | Effect of increasing collection size under the matched update budget |
 
 B0's SHA-256 is
 `bf7ded987be2ebb2c67d2276d4c103ce059d9d1944d4d63452e05bae998cbe3d`.
 The source run and training history are in [the checkpoint record](../checkpoints/README.md).
-Keep B0 unchanged. SF starts from B0's weights, with a newly initialised
-optimiser. S0 starts from a random initialisation of the same architecture,
-with no baseline or generic pretrained weights loaded. A COCO-pretrained
-`yolo11n.pt` model is not random initialisation. Save and check the initial
-weight hashes and initialisation settings before training.
+Keep B0 unchanged. SF55 and SF100 each start independently from the exact B0
+weights, each with a newly initialised optimiser. SF100 must not continue from
+the SF55 result. The 55-image collection is a strict subset of the 100-image
+collection. Save and check the starting weight hashes before each run.
 
-Neither SF nor S0 may use original or newly collected real images in training
-batches. Disable any path that adds real images through replay, augmentation
+Neither SF55 nor SF100 may use original or newly collected real images in
+training batches. Disable any path that adds real images through replay, augmentation
 sources or dataset concatenation. All three models use the same fixed real
 validation and test collections for evaluation.
 
-B0 versus SF measures the change after additional synthetic training. It does
-not separate the effect of synthetic examples from extra optimiser updates.
-SF versus S0 compares initialisation and prior training history, rather than
-isolating whether synthetic images outperform real images. A real-only
+B0 versus either fine-tuned model measures the change after additional
+synthetic training. It does not separate the effect of synthetic examples from
+extra optimiser updates.
+SF100 versus SF55 compares a larger nested synthetic collection under a fixed
+update budget. It measures this particular 45-image addition, not an optimal
+dataset size or a guarantee that more generated images help. A real-only
 continuation with a matched update budget may be a later control, but it is
 outside this primary three-model design.
 
@@ -72,10 +72,10 @@ development evidence and reserve new real groups for the final test.
 
 | Collection | Permitted use |
 | --- | --- |
-| Original real training photographs | Historical B0 training and eligible generator references only; excluded from SF and S0 training batches |
+| Original real training photographs | Historical B0 training and eligible generator references only; excluded from SF55 and SF100 training batches |
 | New fixed real validation | Settings, shared confidence-threshold and checkpoint selection only; excluded from training and generator references |
 | Sealed real test | One final comparison after every model and evaluation setting is frozen |
-| Approved synthetic collection | The sole training-image source for both SF and S0 |
+| Approved synthetic collections | The sole training-image sources for SF55 and SF100, with the 55-image set preserved inside the 100-image set |
 
 No validation or test photograph may be a generator reference. Neither its
 edits nor its near-duplicates may enter training. Test photographs, annotations,
@@ -132,15 +132,48 @@ photographs. Neither a prompt's requested count nor a detector's count is a labe
 
 ## 3. Generate and select synthetic candidates
 
-Start with 30 pilot candidates, six per condition, then generate 270 more for a
-total first budget of 300. Aim to retain about 200 human-approved images:
-50 partial occlusion, 50 heavy occlusion, 40 multi-duck, 30 negative and 30
-ordinary. This is a practical feasibility budget, not an established optimum.
-Review first and top up deficient conditions without weakening the rules.
+Start with 30 pilot candidates, six per condition, then generate 53 more for a
+first candidate budget of 83, which is `ceil(55 * 1.5)`. Review these to obtain
+55 approved images. For the planned 100-image experiment, generate 67 further
+candidates, for a total candidate budget of 150. These are practical
+budgets allowing for rejected outputs, not established optima or guaranteed
+acceptance rates. If too few pass, record the shortfall and any additional
+generation without weakening the review rules.
+
+| Main intended condition | First 83 candidates | First 55 approved | Total 150 candidates | Total 100 approved |
+| --- | ---: | ---: | ---: | ---: |
+| Partial occlusion | 24 | 16 | 45 | 30 |
+| Heavy occlusion | 24 | 16 | 45 | 30 |
+| Multiple ducks | 17 | 11 | 30 | 20 |
+| No duck | 9 | 6 | 15 | 10 |
+| Ordinary | 9 | 6 | 15 | 10 |
+| Total | 83 | 55 | 150 | 100 |
+
+The 53-candidate stage adds 18 partial, 18 heavy, 11 multi-duck, three negative
+and three ordinary candidates to the pilot. The 67-candidate extension adds
+21 partial, 21 heavy, 13 multi-duck, six negative and six ordinary candidates.
+Pilot outputs may count only if they meet the final fixed selection rules and
+generation settings; otherwise retain them as pilot evidence and record any
+replacement generation separately. Assign each image one main category for
+these quotas, while retaining all actual object-level and scene tags.
+
+Before detector scoring, fix candidate IDs, category quotas, acceptance rules
+and a deterministic selection order within each category. Review target
+identity, annotation feasibility, defects and diversity with model confidence
+hidden. Select the first acceptable candidates in that order, rather than
+choosing images based on a detector's success or failure. Freeze and checksum
+the 55-image manifest before looking at fine-tuned results. For the 100-image
+set, retain all 55 and add exactly 45 newly approved images: 14 partial,
+14 heavy, nine multi-duck, four negative and four ordinary. Do not replace
+members of the first set to obtain a better result. If a frozen label or image
+is later found invalid, document the correction, re-freeze both collection
+versions and treat any earlier training results as superseded.
+
 The [Mac batch instructions](flux2-klein-mac.md#generate-the-occlusion-experiment-collection)
 use ten original training reference images and preserve case IDs, seeds and
-source checksums. Use the same approved images for SF and S0. A larger sample
-or a longer training budget may be needed to assess S0 beyond this first trial.
+source checksums. Reference count is not independent scene count. Match scene
+and reference diversity across both collections as far as possible without
+changing the frozen subset.
 
 Use the existing local FLUX.2 Klein 4B workflow on the Mac. It was restored from
 `feat/flux2-klein-feasibility`, implementation commit
@@ -219,20 +252,19 @@ failed condition can be identified, then add combinations such as two ducks with
 different occlusion levels. Balance independent scenes and ducks, not only total
 image counts.
 
-Keep every candidate and its decision in a register. Before seeing SF or S0 results,
+Keep every candidate and its decision in a register. Before seeing SF55 or SF100 results,
 write acceptance rules and a fixed selection budget. Review target identity,
 actual object count, visible boundaries, plausible occlusion, defects and scene
 diversity. Negatives must contain no approved target. Reject fused ducks,
 unresolvable fragments, implausible occluders and near-duplicates. Retain the
 reason for rejection and the actual condition, which may differ from the prompt.
 
-The baseline may order a review queue, but low confidence is not proof of a good
-training example. Do not select only images on which it already detects a duck,
-or only attractive examples. Review a random sample of unselected candidates
-and low- or zero-detection candidates to expose this selection bias. Do not
-discard valid heavy-occlusion examples merely because the proposal model misses
-them. Keep synthetic-only sources and reference-derived variants in identifiable
-groups; related variants never enter an evaluation split.
+For this comparison, baseline predictions assist annotation after selection;
+they do not determine which candidates enter either collection. Do not discard
+valid heavy-occlusion examples because the proposal model misses them. Audit
+a fixed sample of rejected candidates for inconsistent review decisions, with
+model scores hidden. Keep synthetic-only sources and reference-derived variants
+in identifiable groups; related variants never enter a real evaluation split.
 
 ## 4. Use model-assisted annotation as a draft
 
@@ -267,7 +299,7 @@ until final evaluation. Otherwise baseline misses can become shared label
 errors in the comparison meant to measure them.
 
 Maintain separate real evaluation and synthetic training exports and registers.
-The SF and S0 training manifests must reference approved synthetic images only.
+The SF55 and SF100 training manifests must reference approved synthetic images only.
 Check every source, checksum, group and split before training. The existing
 importer's `--source-kind` declares one source type for an import; do not import
 a mixed collection as all real or all synthetic. An export marked labelled is
@@ -276,30 +308,36 @@ still awaiting independent review under
 
 ## 5. Freeze training and evaluation settings
 
-Before launching SF or S0, record:
+Before launching SF55 or SF100, record:
 
 - Exact synthetic training and real validation/test versions, counts and
-  manifest checksums. Both trained models use identical synthetic examples.
-- SF's B0 checkpoint hash and S0's random initialisation configuration and
-  initial weight hash, plus seeds, library versions and device.
+  manifest checksums. Confirm 55 unique images, 100 unique images and exact
+  inclusion of the entire 55-image set in the 100-image set.
+- The identical B0 checkpoint hash for both runs and fresh optimiser state,
+  plus seeds, library versions and device.
 - Same optimiser, learning rate, schedule, effective batch size, input size,
   ordinary augmentation, optimiser updates and validation intervals.
 - Synthetic sample counts and exposures, including repetitions, with zero real
-  training images. Check that SF and S0 use the same sampler policy.
+  training images. Check that SF55 and SF100 use the same sampler policy.
 - Same validation checkpoint-selection rule and the same maximum update budget.
   Use a fixed schedule instead of giving a disappointing run extra steps.
 - Shared evaluation confidence threshold selected on validation, matching IoU,
   non-maximum suppression settings, maximum detections and decoding/orientation.
 - Planned random seeds and the success criteria below.
 
-Use a predeclared, matched optimiser-update budget for SF and S0. B0 receives
-no additional updates. Training from scratch may need more updates or a
-different schedule to converge than fine-tuning. Under the matched budget,
-a worse S0 result does not establish the best performance attainable from
-synthetic-only training. If useful, predeclare a separate S0 convergence run
-with its own maximum updates and validation-selected settings. Report it as
-an additional run with its larger budget, rather than replacing the matched
-S0 result or hiding extra updates. Freeze both designs before final test access.
+Use a predeclared, matched total optimiser-update budget for SF55 and SF100.
+B0 receives no additional updates. Equal epochs over different dataset sizes
+would give SF100 more updates, so epochs are not the primary matching rule.
+Record actual epochs, processed samples and repeated exposure per image.
+At equal total updates and effective batch size, an image in the smaller set
+will on average be seen more often. With uniform sampling, the expected
+per-image exposure is proportional to `updates * effective_batch_size / count`.
+This is part of the fixed-budget dataset-size comparison and must be reported.
+
+An optional equal-epochs comparison may be predeclared separately. It gives the
+100-image run more total training than the 55-image run, so report its actual
+updates and cost and do not use it to replace the primary matched-update result.
+Freeze these choices before final test access.
 
 Use seed 42 for an initial feasibility comparison. For the main claim, plan
 three matched seeds, such as 42, 43 and 44, before looking at the results, if the
@@ -308,7 +346,7 @@ matched real-only continuation from B0 can later test whether synthetic
 adaptation is better than continuing on the original real training split.
 New real evaluation photographs remain excluded from that training control.
 A further real-only run with targeted occlusion augmentation tests a simpler
-alternative. These follow-ups are separate from the primary B0, SF and S0
+alternative. These follow-ups are separate from the primary B0, SF55 and SF100
 comparison; none is required to report its measured results.
 
 ## 6. Predeclare measurements and the decision
@@ -339,33 +377,36 @@ Before final evaluation, fill these fields in the dated experiment record:
 
 | Decision field | Value to fix before final evaluation |
 | --- | --- |
-| Minimum worthwhile SF minus B0 occluded-recall gain | `PENDING` percentage points |
-| Maximum acceptable SF versus B0 ordinary-scene AP50-95 drop | `PENDING` percentage points |
-| Maximum acceptable SF versus B0 increase in negative-image false-positive rate | `PENDING` percentage points |
-| SF versus S0 initialisation comparison | Report signed differences under the matched update budget; no winner is assumed |
+| Minimum worthwhile SF55 minus B0 occluded-recall gain | `PENDING` percentage points |
+| Minimum worthwhile SF100 minus B0 occluded-recall gain | `PENDING` percentage points |
+| Minimum worthwhile SF100 minus SF55 occluded-recall gain | `PENDING` percentage points, fixed before the size comparison |
+| Maximum acceptable ordinary-scene AP50-95 drop versus B0 | `PENDING` percentage points for both fine-tuned models |
+| Maximum acceptable negative-image false-positive-rate increase versus B0 | `PENDING` percentage points for both fine-tuned models |
 | Minimum independent group and occluded-object counts | `PENDING` |
 | Shared threshold and matching settings | `PENDING`, chosen on validation |
 | Fixed seeds and checkpoint-selection rule | `PENDING` |
 
 Set values from the intended detector use and feasible collection, rather than
 after inspecting test scores. Report metric differences in percentage points,
-not relative percentages. Compare B0, SF and S0 on the same real groups. If there
+not relative percentages. Compare B0, SF55 and SF100 on the same real groups. If there
 are enough groups, calculate paired uncertainty intervals by resampling entire
 capture groups; resample the same groups for every model. Report seed-to-seed
 variation separately. Few independent groups or an interval spanning meaningful
 harm and benefit makes the result inconclusive.
 
 Freeze the final checkpoint for every planned run, labels, thresholds and code,
-then evaluate B0, SF and S0 once on the sealed real test. Save raw predictions,
+then evaluate B0, SF55 and SF100 once on the sealed real test. Save raw predictions,
 condition tables, uncertainty and failure cases before drawing a conclusion.
 Do not change the model and reuse that test to obtain a more favourable result.
 
-Claim that synthetic-only fine-tuning improved this baseline only if SF improves
-on B0 by the planned amount and passes the ordinary-scene and false-positive
-limits. A stronger result repeats across seeds and independent scenes. Describe
-SF versus S0 as the effect of initialisation and prior training history under
-the stated budget. Do not claim this design proves synthetic data is superior
-to real data or isolates the effect of synthetic content from extra training.
+Claim that synthetic-only fine-tuning improved this baseline only if the
+specified fine-tuned model improves on B0 by the planned amount and passes the
+ordinary-scene and false-positive limits. Claim a benefit from expanding this
+collection only if SF100 improves on SF55 by the planned amount under the
+matched update budget and passes the same guardrails. A stronger result repeats
+across seeds and independent scenes. Do not claim this design proves synthetic
+data is superior to real data, establishes the best collection size or isolates
+synthetic content from the extra training received by either model versus B0.
 If only synthetic evaluation improves, real-world benefit has not been shown.
 Report null results and harms with the same detail as gains.
 
@@ -380,11 +421,11 @@ learned by B0, so ordinary scenes and negative photographs remain required.
 These are reasons to keep real evaluation, independent review and matched
 training budgets central to this experiment.
 
-"Synthetic-only" describes the images entering SF and S0 training batches.
+"Synthetic-only" describes the images entering SF55 and SF100 training batches.
 The generator itself was pretrained, original real training photographs can
 condition generation, and the real-trained B0 assists draft annotation. Those
-sources convey real-image information indirectly. S0 is randomly initialised
-as a detector; the entire data-production process is not free of real data.
+sources convey real-image information indirectly. Both fine-tuned detectors
+also inherit B0's real-image training history.
 
 Synthetic images have helped object detection in other settings, including
 [domain-randomised car detection](https://arxiv.org/abs/1804.06516) and

@@ -1,6 +1,9 @@
 # Superseded planning template for the earlier mixed real/synthetic continuation.
 # Not runnable settings for the current synthetic-only experiment.
-# Follow docs/occlusion-experiment.md for the B0, SF and S0 comparison.
+# Follow docs/occlusion-experiment.md for the B0, SF55 and SF100 comparison.
+# SF55 and SF100 independently fine-tune the same B0 weights on synthetic-only
+# nested collections, with equal total optimiser updates. This legacy file
+# does not implement either planned training job.
 experiment:
   name: continuation-hard-seed42
   stage: hard_example_continuation

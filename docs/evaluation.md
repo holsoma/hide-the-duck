@@ -4,12 +4,13 @@
 
 Real validation data may be used to choose checkpoints, thresholds, training settings and deployment formats. Record every choice. Under the [current experiment protocol](occlusion-experiment.md), new real photographs supply validation and sealed test only; they cannot enter training, generator references or prompt development.
 
-The real hold-out test set is sealed until data, models, thresholds, evaluation code and condition definitions are frozen. It must not be used for training, generator inputs, prompt design, candidate selection, failure discovery or tuning. One authorised final evaluation compares B0, SF and S0 on the same real images. Infrastructure-only reruns must use identical artefacts and settings and be documented.
+The real hold-out test set is sealed until data, models, thresholds, evaluation code and condition definitions are frozen. It must not be used for training, generator inputs, prompt design, candidate selection, failure discovery or tuning. One authorised final evaluation compares B0, SF55 and SF100 on the same real images. Infrastructure-only reruns must use identical artefacts and settings and be documented.
 
 ## Metrics
 
-Report for B0 (saved real-trained baseline), SF (synthetic-only fine-tuning from
-B0) and S0 (random-initialised YOLO11n trained on exactly SF's synthetic images):
+Report for B0 (unchanged saved real-trained baseline), SF55 (fine-tuned from B0
+on 55 approved synthetic images) and SF100 (independently fine-tuned from B0 on
+those same 55 images plus 45 further approved synthetic images):
 
 - AP50-95 as the primary aggregate detection metric;
 - AP50;
@@ -20,6 +21,20 @@ B0) and S0 (random-initialised YOLO11n trained on exactly SF's synthetic images)
 - latency separately from accuracy.
 
 Define the IoU range, confidence threshold, maximum detections, image size and evaluator version in the report. Do not choose a different threshold for each model on test data. A shared threshold selected on validation is preferred for direct comparison. If model-specific validation-selected thresholds are operationally necessary, report both the shared-threshold and operational results.
+
+For SF55 versus SF100, match total optimiser updates, effective batch size,
+sampling policy and all other planned training settings. Both start from the
+same B0 bytes with fresh optimisers. Verify exact inclusion of the frozen
+55-image set in the 100-image set. Report epochs and per-image exposure, which
+differ under the matched update budget. An equal-epochs follow-up must be
+reported separately, with its unequal total update counts.
+
+Compare each fine-tuned model with B0 and compare SF100 with SF55 on the same
+real capture groups. Report signed differences and paired uncertainty by group
+where feasible. B0 receives no extra updates, so its comparison with either
+fine-tuned model does not isolate synthetic content from the effect of extra
+training. The size comparison measures this particular nested collection;
+more images are not assumed to improve the detector.
 
 ## Condition breakdowns
 

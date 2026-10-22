@@ -7,9 +7,11 @@ It supersedes the comparison design in the earlier completion, weekly and projec
 plans. The [local documentation site](../app/README.md) presents the project goal
 and the raw-image, annotation and baseline stages.
 
-The site's [research phases](research-phases.md) describe B0, synthetic-only
-fine-tuning (SF), synthetic-only training from random weights (S0), real evaluation
-and the intended retraining pipeline without deadlines.
+The site's [research phases](research-phases.md) describe B0, fine-tuning on 55
+approved synthetic images (SF55), fine-tuning on 100 (SF100), real
+evaluation and the intended retraining pipeline without deadlines. Both
+fine-tuning runs start independently from B0; the 55 images stay fixed within
+the 100-image collection.
 
 ## Join or set up the project
 
@@ -28,10 +30,13 @@ and the intended retraining pipeline without deadlines.
 
 Generate the offline synthetic collection with the
 [FLUX.2 Mac batch workflow](flux2-klein-mac.md#generate-the-occlusion-experiment-collection):
-30 pilot candidates, then 270 more, aiming for about 200 approved images.
+30 pilot candidates, then 53 more, aiming for 55 approved images from 83
+candidates. After reviewing the 55-image collection, a 67-candidate extension brings the total to 150
+candidates for 100 approvals. The default stage is a pilot dry run; only
+`--run` starts generation, and it requires an Apple Silicon Mac.
 
 1. For the real-only baseline, follow the [working Apple Silicon commands](baseline.md).
-2. Use the [experiment procedure](experiments.md) for later controlled comparisons.
+2. Use the [experiment procedure](experiments.md) for the B0, SF55 and SF100 comparison. The existing real-only trainer does not yet support synthetic fine-tuning.
 3. Copy the [`experiments/template`](../experiments/template/README.md).
 4. Track inputs, runs and checkpoints using [W&B conventions](wandb.md).
 5. Report metrics using the [evaluation protocol](evaluation.md).
@@ -51,6 +56,7 @@ Generate the offline synthetic collection with the
 - Bounding boxes only. Do not add segmentation work.
 - Generate candidates offline, never inside an inference request.
 - Keep the real hold-out test set out of training, generation inputs, candidate selection and tuning.
-- Compare the saved baseline B0 with SF and S0, trained on the identical approved synthetic-only collection. Keep new real photographs in validation and sealed test only.
-- Queue low-confidence predictions and human- or annotation-confirmed missed ducks for human review. Only approved, training-eligible inputs can enter retraining.
+- Compare B0 with SF55 and SF100, each fine-tuned independently from the saved baseline. Keep the 55 approved synthetic images fixed within the 100-image collection. Add no real training images; new real photographs supply validation and sealed test only.
+- For the current comparison, select synthetic candidates using predeclared condition quotas, validity criteria and a fixed order, without detector scores. Use baseline-assisted annotation only after selection.
+- A later retraining workflow may queue low-confidence predictions and human- or annotation-confirmed missed ducks for review. This proposed queue does not select the current SF55 or SF100 collections. Only approved, training-eligible inputs could enter that later retraining workflow.
 - Finish assessed dataset, training, deployment and interface work before connecting the intended CI/CD retraining pipeline. Record implementation status accurately; optional architectures, repeated seeds, adaptive generation and paper work remain later work.
