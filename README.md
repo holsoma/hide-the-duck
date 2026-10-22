@@ -42,9 +42,13 @@ requested occlusion. All candidates remain unreviewed, and no approved
 synthetic collection exists yet. **Stop before the main batch.** Review feedback
 on the six-image card probe reports improved occlusion but repeated heads above
 the obstacle. Those outputs await independent image review. Use the
-[six-image varied probe](docs/flux2-klein-mac.md#controlled-occlusion-probe)
-to test different visible body parts, poses and occluder boundaries, then apply
-its manual review gate before another full pilot. The targets remain
+[12-image mixed probe](docs/flux2-klein-mac.md#controlled-occlusion-probe)
+to test close, medium and wide views, different backgrounds, clutter and
+non-duck distractors alongside visible body parts, poses and occlusion levels.
+Ordinary, partially occluded and heavily occluded ducks each appear at all
+three distances in the plan. The earlier varied and fixed-card profiles remain
+available for comparison. Review actual image contents and apply the manual
+gate before another full pilot. The targets remain
 55 and 100 approved synthetic images, but current results do not support the
 earlier 83/150-candidate allowances. See
 [the pilot review](experiments/flux2-occlusion-pilot-20261022-review/results.md).
@@ -113,5 +117,5 @@ The [generator evidence guide](docs/generator-evidence.md) inventories the uploa
 ## Immediate decisions
 
 1. Reserve new real capture groups for validation and sealed test, then calibrate visible-extent annotations and object-level occlusion labels.
-2. Inspect the varied probe plan, run it on the Mac and review actual occlusion, visible body parts and pose variety. Repeat usable patterns with a second training reference before a fresh revised full pilot; do not start the main batch from the old pilot.
+2. Inspect the mixed probe plan, run it on the Mac and review actual occlusion, visible body parts, poses, target size, clutter, distractors and backgrounds. Repeat usable patterns with a second training reference before a fresh revised full pilot; do not start the main batch from the old pilot.
 3. Prepare and independently review the collections, then use the synthetic fine-tuning plan and training commands. Keep the 55 images fixed within the 100-image collection and start both SF55 and SF100 independently from B0.

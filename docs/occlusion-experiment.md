@@ -143,31 +143,48 @@ performance or numeric occlusion fraction has been measured from it.
 
 Review feedback on the six-image card probe reports improved occlusion but
 repeated heads above the obstacle. Those outputs await independent image
-review. Run the [varied occlusion probe](flux2-klein-mac.md#controlled-occlusion-probe)
-next: six distinct prompts aim for three partial and three heavy examples with
-different visible body parts, rotated or tilted poses, and side or diagonal
-cover. Some ducks are balanced or wedged, while a foreground object still
-hides part of them. `--profile varied` is the default; `--profile control`
-preserves the earlier fixed-card prompts and seeds for comparison.
+review. Run the [mixed occlusion probe](flux2-klein-mac.md#controlled-occlusion-probe)
+next. The default `--profile mixed` has 12 cases: three ordinary, three partial,
+three heavy, two multiple-duck and one no-duck request. Ordinary, partial and
+heavy cases each include close, medium and wide views; multiple-duck cases
+include close and wide views, and the negative uses medium distance. This
+avoids tying target size to occlusion level. Backgrounds, clutter and non-duck
+yellow distractors vary too, with some combinations of these factors and
+rotated, balanced or wedged poses. Heavy occlusion includes sparse as well as
+cluttered scenes. The prompts are recorded in
+`experiments/flux2-occlusion-probe-v4/prompts.json`, seeds 680001 to 680012.
+Their condition tags describe intentions, not verified labels.
+`--profile varied` preserves the six v3 pose cases, and `--profile control`
+preserves the six v2 fixed-card cases and seeds for comparison.
 
 The default padded reference crop reduces background context while retaining
 original source hashes, group and crop metadata. It is not a mask or inpainting
 operation. Compare the full-reference option when testing the conditioning
 choice; bulk generation still uses full references and separate `occlusion-v2`
-prompts. A successful varied cropped probe does not validate that bulk path.
-Integrate and record chosen prompt or conditioning changes before a new full
-pilot.
+prompts. A successful mixed or varied cropped probe does not validate that bulk
+path. Integrate and record chosen prompt or conditioning changes before a new
+full pilot.
 
 Require at least two usable partial and two usable heavy images after reviewing
 their actual categories. Check visible body parts and pose variety separately:
-six heads above a barrier do not pass. Record each image's visible parts, pose,
-support and rejection reason. Rotation or balance alone is not occlusion, and
-a tail or body fragment must still identify a duck clearly. Repeat usable
-patterns with a second reference before another full pilot. The wrapper fixes
-seeds within each profile; further seeds need a separate recorded trial.
+six heads above a barrier do not pass. Also check actual target sizes, clutter,
+distractors and background variety. Record each image's visible parts,
+distance, clutter, distractors, background, pose, support, duck count and
+rejection reason. Rotation or balance alone is not occlusion, and a small tail
+or body fragment must still identify a duck clearly. Reject unresolved
+fragments, confirm the negative and do not label non-duck distractors as ducks.
+Distance tags describe intended full-target scale, not measured visible-box
+size. Record missing distance or scene coverage and revise failed cases before
+scaling. If all wide occluded targets fail review, keeping only close targets
+does not pass this check. Do not infer hidden-body dimensions from visible boxes.
+Repeat usable patterns with a second reference before another full pilot. The
+wrapper fixes seeds within each profile; further seeds need a separate
+recorded trial.
 This is a practical manual gate, not a code-enforced permission or a
-dependable yield estimate. The varied prompts have not yet been shown to pass
-it. If the gate fails, change the method before scaling generation.
+dependable yield estimate. No independent visual result from the varied or
+mixed profile is established here. If the gate fails, change the method before
+scaling generation. A successful 12-image probe does not automatically approve
+those images or change the 55- and 100-image collection targets.
 
 The approved collection targets remain:
 
@@ -288,11 +305,13 @@ non-commercial licence. Save the terms that apply to the actual model and
 provider instead of assuming ordinary image-use permission covers training.
 
 Prepare a generation matrix covering partial and heavy occlusion, negatives,
-multiple ducks, viewpoint, target size, occluder type and background. Reserve
-some ordinary examples. Vary one factor at a time in an initial trial so that a
-failed condition can be identified, then add combinations such as two ducks with
-different occlusion levels. Balance independent scenes and ducks, not only total
-image counts.
+multiple ducks, viewpoint, target size, occluder type, clutter, distractors and
+background. Reserve some ordinary examples. Keep ordinary, partial and heavy
+targets at several sizes, and include sparse and cluttered scenes across
+occlusion levels. Retain the fixed-card control when isolating a failed
+condition; the mixed probe tests combinations rather than isolating each
+factor's effect. Balance independent scenes and ducks, not only total image
+counts.
 
 Keep every candidate and its decision in a register. Before seeing SF55 or SF100 results,
 write acceptance rules and a fixed selection budget. Review target identity,

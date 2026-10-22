@@ -85,34 +85,59 @@ collection or detector result has been produced from that pilot.
 
 Review feedback on the six-image card probe reports improved occlusion but
 repeated heads above the obstacle. Those outputs await independent image
-review. The next step is a varied probe that tests other visible
-parts and poses. This is a manual review gate; the batch script does not enforce
+review. The next step is a mixed probe that tests target size, clutter,
+distractors and backgrounds alongside visible parts, poses and occlusion.
+This is a manual review gate; the batch script does not enforce
 it. Do not launch `--stage main` merely because generation finished.
 
 ### Controlled occlusion probe
 
-Activate `.venv-flux` on the Mac. First inspect the default varied six-image plan:
+Activate `.venv-flux` on the Mac. First inspect the default mixed 12-image plan:
 
 ```bash
-python scripts/generate_occlusion_probe.py
+python scripts/generate_occlusion_probe.py --profile mixed
 ```
 
 Without `--run`, this prints the plan without writing outputs, downloading
 weights or generating images. Generation requires an Apple Silicon Mac:
 
 ```bash
-python scripts/generate_occlusion_probe.py --run
+python scripts/generate_occlusion_probe.py --profile mixed --run
 ```
 
-The default `--profile varied` uses six distinct prompts from
-`experiments/flux2-occlusion-probe-v3/prompts.json`, with seeds 670001 to 670006.
-Three aim for partial occlusion and three for heavy occlusion. They vary which
-body parts remain visible, the duck's orientation and the occluder boundary:
-one eye with half the body, diagonal cover across a rotated duck, rear body and
-tail with the head hidden, and tilted or side-lying ducks wedged between objects.
-One case tests a nearly inverted duck. Each still requires a foreground object
-to visibly hide part of the duck. These are requested conditions, not guaranteed
-image contents or annotation categories.
+The default `--profile mixed` uses 12 prompts from
+`experiments/flux2-occlusion-probe-v4/prompts.json`, with seeds 680001 to 680012.
+Omitting `--profile mixed` selects the same plan. Its coverage is:
+
+| Intended condition | Candidates | Requested distances |
+| --- | ---: | --- |
+| Ordinary, unobscured duck | 3 | Close, medium and wide |
+| Partial occlusion | 3 | Close, medium and wide |
+| Heavy occlusion | 3 | Close, medium and wide |
+| Multiple ducks | 2 | Close and wide |
+| No duck | 1 | Medium |
+
+Close prompts request a prominent duck; wide prompts request a smaller duck
+within the scene. These describe the intended full target, not a measurement
+of the visible box after occlusion. Partial and heavy cases also vary visible
+body parts and supported, rotated or wedged poses. Settings include a bathroom,
+workshop, garden, laundry area, picnic bench and garage. Sparse or busy clutter
+and non-duck yellow distractors, such as tools, sponges, fruit and cups, vary
+between cases, with some factors combined. Heavy occlusion is not confined to
+cluttered scenes, and distance is not tied to occlusion level. These are prompt
+intentions, not verified image contents or annotation labels. The six-image
+varied probe has not been independently
+reviewed here, and no mixed-probe images have yet been inspected.
+
+`--profile varied` preserves the six pose and visible-part cases in
+`experiments/flux2-occlusion-probe-v3/prompts.json`, seeds 670001 to 670006:
+three partial and three heavy requests. They include side or diagonal cover,
+rear-body exposure, tilted ducks and a nearly inverted duck. Use it when
+comparing the earlier pose-focused arrangement:
+
+```bash
+python scripts/generate_occlusion_probe.py --profile varied --run
+```
 
 For comparison, `--profile control` retains the original six card cases, seeds
 660001 to 660006 and fixed view, table and target size. It repeats the same
@@ -154,11 +179,13 @@ python scripts/generate_occlusion_probe.py --full-reference --run
 
 Keep the reference ID and other settings fixed when comparing crop and full
 reference. If using a custom `--reference-id`, pass it to both commands too.
-Outputs go into fresh `flux2-occlusion-probe-v3-...` directories for the varied
-profile, or `flux2-occlusion-probe-v2-...` for the control, under
+Outputs go into fresh `flux2-occlusion-probe-v4-<timestamp>` directories for the
+mixed profile, `flux2-occlusion-probe-v3-<timestamp>` for varied, or
+`flux2-occlusion-probe-v2-<timestamp>` for control, under
 `outputs/generator/`. Each contains `probe-plan.json`, generated images and the
-generator manifest. Existing results are kept separate. No varied-probe result
-is available until these commands are run and the images inspected.
+generator manifest. Existing results are kept separate. All profiles use the
+same reference preparation and provenance records. Generating a probe does not
+approve any of its images for the 55- or 100-image collection.
 
 ### Review before generating more
 
@@ -186,8 +213,19 @@ As a practical gate, require at least two usable partial examples and two
 usable heavy examples after assigning their actual categories. Check variety
 separately: retain different visible body parts and at least two different
 poses or orientations. Six versions of a head above a barrier do not pass this
-variety check. Record actual visible parts, pose, support and reason for any
-rejection against each case ID.
+variety check. For the mixed probe, check that the intended close, medium and
+wide arrangements are actually represented, backgrounds vary, and sparse and
+cluttered scenes remain represented across occlusion levels. Record actual
+visible parts, distance, clutter, distractors, background, pose, support, duck
+count and reason for any rejection against each case ID. Do not label a yellow
+distractor as a duck. Confirm that the negative contains no duck. Check every
+intended multi-duck image for missed or fused targets. A tiny, heavily hidden fragment
+must still identify a duck clearly; reject ambiguous examples rather than
+assuming the prompt established its identity. Record any missing distance or
+scene coverage and revise those cases before scaling. For example, if all wide
+occluded ducks are unusable, keeping only the close ducks does not pass the
+mixed-coverage check. Do not infer hidden-body dimensions or visibility
+percentages from the size of the visible box.
 
 Repeat the usable patterns with a second reference before a fresh full pilot.
 The wrapper fixes seeds within each profile. Test additional seeds in a
@@ -197,10 +235,11 @@ the method before generating a large pool.
 
 The crop is diagnostic only. The bulk batch script still uses full references.
 A successful cropped probe does not validate that different conditioning path.
-The varied prompts also remain separate from the bulk wrapper's `occlusion-v2`
-prompts. Resolve the full-reference comparison and explicitly integrate any
-chosen cropping or prompt changes before using a probe result to justify bulk
-generation. Then review a fresh full pilot of that recorded configuration.
+The varied and mixed prompts also remain separate from the bulk wrapper's
+`occlusion-v2` prompts. Resolve the full-reference comparison and explicitly
+integrate any chosen cropping or prompt changes before using a probe result to
+justify bulk generation. Then review a fresh full pilot of that recorded
+configuration.
 
 ### Revised full pilot and collection targets
 
@@ -223,7 +262,7 @@ old pilot as revision 1 evidence. Do not combine its 30 images with revision 2's
 53-image main stage and describe the result as one consistent 83-image plan.
 Keep prompt revisions, plans, seeds, original images and review decisions.
 
-The approved targets remain:
+The 12-image probe does not change the approved targets:
 
 | Main condition | SF55 | SF100 |
 | --- | ---: | ---: |

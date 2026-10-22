@@ -1,4 +1,4 @@
-"""Plan or run six varied or controlled occlusion edits with the pinned FLUX.2 Mac runner."""
+"""Plan or run mixed, varied or controlled duck edits with the pinned FLUX.2 Mac runner."""
 
 from __future__ import annotations
 
@@ -13,6 +13,7 @@ import math
 import re
 import subprocess
 import sys
+from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -20,10 +21,24 @@ from hide_duck.generation import flux2_mac as flux
 
 ROOT = Path(__file__).resolve().parents[1]
 PROFILES = {
-    "varied": {"version": 3, "seed_start": 670001},
-    "control": {"version": 2, "seed_start": 660001},
+    "mixed": {
+        "version": 4,
+        "seed_start": 680001,
+        "condition_counts": {"ordinary": 3, "partial": 3, "heavy": 3, "multiple": 2, "no-duck": 1},
+    },
+    "varied": {
+        "version": 3,
+        "seed_start": 670001,
+        "condition_counts": {"partial": 3, "heavy": 3},
+    },
+    "control": {
+        "version": 2,
+        "seed_start": 660001,
+        "condition_counts": {"partial": 3, "heavy": 3},
+    },
 }
 INTENTION_FIELDS = ("occlusion_pattern", "pose", "visible_parts", "hidden_parts")
+MIXED_INTENTION_FIELDS = (*INTENTION_FIELDS, "distance", "background", "clutter", "distractors")
 PADDING = 0.15
 SPEC = importlib.util.spec_from_file_location(
     "occlusion_batch_reference_selection", ROOT / "scripts/generate_occlusion_batch.py"
@@ -35,10 +50,63 @@ SPEC.loader.exec_module(batch)
 
 def _profile_settings(profile: str) -> tuple[int, int, Path]:
     if profile not in PROFILES:
-        raise ValueError("--profile must be varied or control.")
+        raise ValueError(f"--profile must be one of: {', '.join(PROFILES)}.")
     version = PROFILES[profile]["version"]
     prompt_file = ROOT / f"experiments/flux2-occlusion-probe-v{version}/prompts.json"
     return version, PROFILES[profile]["seed_start"], prompt_file
+
+
+def _validate_cases(cases: list[dict], profile: str) -> None:
+    settings = PROFILES[profile]
+    expected = {}
+    seed = settings["seed_start"]
+    for condition, count in settings["condition_counts"].items():
+        for index in range(1, count + 1):
+            expected[f"occlusion-v{settings['version']}-{condition}-{index:03d}"] = (
+                condition,
+                seed,
+            )
+            seed += 1
+    if len(cases) != len(expected) or {case["id"] for case in cases} != set(expected):
+        raise ValueError(
+            f"The v{settings['version']} probe must contain its {len(expected)} fixed cases."
+        )
+    for case in cases:
+        if (case.get("condition"), case["seed"]) != expected[case["id"]]:
+            raise ValueError(
+                f"The v{settings['version']} probe conditions and seeds must match their fixed ids."
+            )
+
+
+def _case_intentions(cases: list[dict], profile: str) -> dict:
+    fields = MIXED_INTENTION_FIELDS if profile == "mixed" else INTENTION_FIELDS
+    intentions = {}
+    for case in cases:
+        intention = {field: case[field] for field in fields if field in case}
+        if any(not isinstance(value, str) or not value.strip() for value in intention.values()):
+            raise ValueError("Probe case intentions must be non-empty strings.")
+        if profile != "control" and set(intention) != set(fields):
+            raise ValueError(f"Every {profile} probe case needs all its intention fields.")
+        if profile == "mixed":
+            if intention["distance"] not in {"close", "medium", "wide"}:
+                raise ValueError("Mixed probe distance must be close, medium or wide.")
+            if intention["clutter"] not in {"low", "moderate", "high"}:
+                raise ValueError("Mixed probe clutter must be low, moderate or high.")
+        if intention:
+            intentions[case["id"]] = intention
+    if profile == "mixed":
+        required_distances = {
+            "ordinary": Counter({"close": 1, "medium": 1, "wide": 1}),
+            "partial": Counter({"close": 1, "medium": 1, "wide": 1}),
+            "heavy": Counter({"close": 1, "medium": 1, "wide": 1}),
+            "multiple": Counter({"close": 1, "wide": 1}),
+            "no-duck": Counter({"medium": 1}),
+        }
+        for condition, required in required_distances.items():
+            actual = Counter(case["distance"] for case in cases if case["condition"] == condition)
+            if actual != required:
+                raise ValueError(f"Mixed probe distance coverage is incomplete for {condition}.")
+    return intentions
 
 
 def _box(record: dict) -> tuple[int, int, int, int]:
@@ -90,13 +158,13 @@ def _input_bytes(reference: dict) -> bytes:
 def build_plan(
     dataset: Path,
     *,
-    profile: str = "varied",
+    profile: str = "mixed",
     reference_id: str | None = None,
     full_reference: bool = False,
     output_dir: Path | None = None,
 ) -> dict:
     """Inspect reference pixels and return a plan, without writing or importing model runtimes."""
-    version, seed_start, prompt_file = _profile_settings(profile)
+    version, _, prompt_file = _profile_settings(profile)
     if reference_id is not None and not re.fullmatch(r"[a-f0-9]{64}", reference_id):
         raise ValueError("--reference-id must be the complete lowercase SHA-256 image id.")
     dataset = dataset.expanduser().resolve()
@@ -171,30 +239,8 @@ def build_plan(
     cases = flux.load_cases(prompt_file)
     if flux.sha256(prompt_file) != prompt_sha:
         raise ValueError("Probe prompts changed during planning; create a fresh plan.")
-    expected = {
-        f"occlusion-v{version}-{condition}-{index:03d}": (
-            condition,
-            seed_start + condition_index * 3 + index - 1,
-        )
-        for condition_index, condition in enumerate(("partial", "heavy"))
-        for index in range(1, 4)
-    }
-    if len(cases) != 6 or {case["id"] for case in cases} != set(expected):
-        raise ValueError(f"The v{version} probe must contain the six fixed partial/heavy cases.")
-    for case in cases:
-        if (case.get("condition"), case["seed"]) != expected[case["id"]]:
-            raise ValueError(
-                f"The v{version} probe conditions and seeds must match their fixed ids."
-            )
-    intentions = {}
-    for case in raw_cases:
-        intention = {field: case[field] for field in INTENTION_FIELDS if field in case}
-        if any(not isinstance(value, str) or not value.strip() for value in intention.values()):
-            raise ValueError("Probe case intentions must be non-empty strings.")
-        if profile == "varied" and set(intention) != set(INTENTION_FIELDS):
-            raise ValueError("Every varied probe case needs all four intention fields.")
-        if intention:
-            intentions[case["id"]] = intention
+    _validate_cases(cases, profile)
+    intentions = _case_intentions(raw_cases, profile)
     return {
         "format": "hide-the-duck-occlusion-probe",
         "version": version,
@@ -210,8 +256,8 @@ def build_plan(
         "prompt_file": str(prompt_file),
         "prompt_file_sha256": prompt_sha,
         "case_intentions": intentions,
-        "planned_generation_count": 6,
-        "condition_counts": {"partial": 3, "heavy": 3},
+        "planned_generation_count": len(cases),
+        "condition_counts": dict(Counter(case["condition"] for case in cases)),
         "runtime": {
             "mflux": flux.MFLUX_VERSION,
             "model_repo": flux.MODEL_REPO,
@@ -244,6 +290,13 @@ def run_probe(record: dict) -> None:
         raise ValueError(
             "Probe profile, revision and prompt file must match the registered profile."
         )
+    _validate_cases(record["cases"], record["profile"])
+    if (
+        record["planned_generation_count"] != len(record["cases"])
+        or record["condition_counts"] != PROFILES[record["profile"]]["condition_counts"]
+        or record["case_intentions"] != _case_intentions(record["cases"], record["profile"])
+    ):
+        raise ValueError("Probe counts and intentions must match the registered profile cases.")
     reference = record["reference"]
     payload = _input_bytes(reference)
     if hashlib.sha256(payload).hexdigest() != reference["model_input_sha256"]:
@@ -279,6 +332,8 @@ def run_probe(record: dict) -> None:
             "profile": record["profile"],
             "revision": record["revision"],
             "plan": str(output / "probe-plan.json"),
+            "planned_generation_count": record["planned_generation_count"],
+            "condition_counts": copy.deepcopy(record["condition_counts"]),
             "case_intentions": copy.deepcopy(record["case_intentions"]),
         }
         record["status"] = "generating"
@@ -299,8 +354,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--profile",
         choices=tuple(PROFILES),
-        default="varied",
-        help="Six different poses and occlusions (default), or the original repeated card control.",
+        default="mixed",
+        help="Mixed: 12 scenes (default); varied: six poses and occlusions; control: six repeated card cases.",
     )
     parser.add_argument(
         "--reference-id", help="Full image SHA-256 from the ten selected references."
@@ -312,7 +367,9 @@ def main(argv: list[str] | None = None) -> int:
         "--output-dir", type=Path, help="New directory; existing probes are not overwritten."
     )
     parser.add_argument(
-        "--run", action="store_true", help="Generate six images; default only prints a plan."
+        "--run",
+        action="store_true",
+        help="Generate the selected profile; default only prints a plan.",
     )
     args = parser.parse_args(argv)
     try:
