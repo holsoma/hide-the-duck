@@ -1,4 +1,4 @@
-"""Verify controlled probe cropping and provenance without importing the Mac model runtime."""
+"""Verify probe profiles, cropping and provenance without importing the Mac model runtime."""
 
 from __future__ import annotations
 
@@ -73,9 +73,46 @@ def test_plan_selects_largest_single_duck_and_computes_padded_crop(dataset, tmp_
     )
     assert record["planned_generation_count"] == 6
     assert Counter(case["condition"] for case in record["cases"]) == {"partial": 3, "heavy": 3}
-    assert {case["seed"] for case in record["cases"]} == set(range(660001, 660007))
+    assert {case["seed"] for case in record["cases"]} == set(range(670001, 670007))
     assert len({case["id"] for case in record["cases"]}) == 6
+    assert record["profile"] == "varied"
+    assert record["version"] == 3 and record["revision"] == "occlusion-probe-v3"
+    assert len({case["prompt"] for case in record["cases"]}) == 6
+    assert set(record["case_intentions"]) == {case["id"] for case in record["cases"]}
+    assert all(
+        set(intention) == set(probe.INTENTION_FIELDS)
+        for intention in record["case_intentions"].values()
+    )
     assert not (tmp_path / "new-probe").exists()
+
+
+def test_control_profile_preserves_the_original_six_cases(dataset):
+    record = probe.build_plan(dataset, profile="control")
+    prompt_file = probe.ROOT / "experiments/flux2-occlusion-probe-v2/prompts.json"
+    assert record["cases"] == json.loads(prompt_file.read_text("utf-8"))
+    assert {case["seed"] for case in record["cases"]} == set(range(660001, 660007))
+    assert record["profile"] == "control"
+    assert record["version"] == 2 and record["revision"] == "occlusion-probe-v2"
+    assert record["case_intentions"] == {}
+    assert Path(record["output_dir"]).name.startswith("flux2-occlusion-probe-v2-")
+    assert not Path(record["output_dir"]).exists()
+
+
+def test_default_profile_has_a_separate_revision_and_output_directory(dataset):
+    varied = probe.build_plan(dataset)
+    control = probe.build_plan(dataset, profile="control")
+    assert Path(varied["output_dir"]).name.startswith("flux2-occlusion-probe-v3-")
+    assert varied["prompt_file"] != control["prompt_file"]
+    assert not {case["seed"] for case in varied["cases"]} & {
+        case["seed"] for case in control["cases"]
+    }
+    assert not {case["id"] for case in varied["cases"]} & {case["id"] for case in control["cases"]}
+
+
+def test_invalid_profile_is_refused(dataset, tmp_path):
+    with pytest.raises(ValueError, match="--profile"):
+        probe.build_plan(dataset, profile="unknown", output_dir=tmp_path / "probe")
+    assert not (tmp_path / "probe").exists()
 
 
 def test_crop_is_clamped_to_oriented_image_bounds(dataset, tmp_path):
@@ -154,7 +191,10 @@ def test_reference_override_is_restricted_to_selected_full_ids(dataset, referenc
         probe.build_plan(dataset, reference_id=reference_id)
 
 
-def test_dry_run_cli_has_no_output_writes_or_model_calls(dataset, tmp_path, monkeypatch, capsys):
+@pytest.mark.parametrize("profile", ["varied", "control"])
+def test_dry_run_cli_has_no_output_writes_or_model_calls(
+    dataset, tmp_path, monkeypatch, capsys, profile
+):
     def forbidden(*args):
         pytest.fail("Planning must not call the generator, model planner or downloader")
 
@@ -162,8 +202,12 @@ def test_dry_run_cli_has_no_output_writes_or_model_calls(dataset, tmp_path, monk
         monkeypatch.setattr(probe.flux, name, forbidden)
     before = {str(path): path.read_bytes() for path in tmp_path.rglob("*") if path.is_file()}
     output = tmp_path / "probe"
-    assert probe.main(["--dataset", str(dataset), "--output-dir", str(output)]) == 0
-    assert json.loads(capsys.readouterr().out)["status"] == "planned"
+    assert (
+        probe.main(["--dataset", str(dataset), "--output-dir", str(output), "--profile", profile])
+        == 0
+    )
+    record = json.loads(capsys.readouterr().out)
+    assert record["status"] == "planned" and record["profile"] == profile
     assert not output.exists()
     assert before == {
         str(path): path.read_bytes() for path in tmp_path.rglob("*") if path.is_file()
@@ -188,8 +232,9 @@ def fake_generate(record, *, fail=False):
 
 
 @pytest.mark.parametrize("full_reference", [False, True])
+@pytest.mark.parametrize("profile", ["varied", "control"])
 def test_run_saves_derived_reference_and_six_cases_with_original_provenance(
-    dataset, tmp_path, monkeypatch, full_reference
+    dataset, tmp_path, monkeypatch, full_reference, profile
 ):
     calls = []
 
@@ -198,7 +243,9 @@ def test_run_saves_derived_reference_and_six_cases_with_original_provenance(
         fake_generate(record)
 
     monkeypatch.setattr(probe.flux, "generate", generate)
-    record = probe.build_plan(dataset, full_reference=full_reference, output_dir=tmp_path / "probe")
+    record = probe.build_plan(
+        dataset, profile=profile, full_reference=full_reference, output_dir=tmp_path / "probe"
+    )
     reference = record["reference"]
     original = Path(reference["original_path"]).read_bytes()
     probe.run_probe(record)
@@ -216,6 +263,98 @@ def test_run_saves_derived_reference_and_six_cases_with_original_provenance(
     assert generated["reference"]["sha256"] == reference["model_input_sha256"]
     assert generated["reference"]["derived_from"] == reference
     assert generated["runtime"]["steps"] == 4 and generated["runtime"]["guidance"] == 1
+    assert generated["probe"]["profile"] == profile
+    assert generated["probe"]["version"] == record["version"]
+    assert generated["probe"]["revision"] == record["revision"]
+    assert generated["probe"]["case_intentions"] == record["case_intentions"]
+    assert generated["cases"] == record["cases"]
+
+
+def test_run_uses_the_prompt_file_recorded_in_the_plan(dataset, tmp_path, monkeypatch):
+    record = probe.build_plan(dataset, profile="control", output_dir=tmp_path / "probe")
+    fake_root = tmp_path / "root"
+    selected_prompt_file = fake_root / "experiments/flux2-occlusion-probe-v2/prompts.json"
+    selected_prompt_file.parent.mkdir(parents=True)
+    selected_prompt_file.write_bytes(Path(record["prompt_file"]).read_bytes())
+    record["prompt_file"] = str(selected_prompt_file)
+    monkeypatch.setattr(probe, "ROOT", fake_root)
+    runner_plan = probe.flux.plan
+    used_files = []
+
+    def capture_plan(args):
+        used_files.append(args.prompts)
+        return runner_plan(args)
+
+    monkeypatch.setattr(probe.flux, "plan", capture_plan)
+    monkeypatch.setattr(probe.flux, "generate", fake_generate)
+    probe.run_probe(record)
+    assert used_files == [selected_prompt_file]
+
+
+def test_changed_selected_prompt_file_is_refused_before_generation(dataset, tmp_path, monkeypatch):
+    record = probe.build_plan(dataset, output_dir=tmp_path / "probe")
+    fake_root = tmp_path / "root"
+    selected_prompt_file = fake_root / "experiments/flux2-occlusion-probe-v3/prompts.json"
+    selected_prompt_file.parent.mkdir(parents=True)
+    selected_prompt_file.write_text("[]", "utf-8")
+    record["prompt_file"] = str(selected_prompt_file)
+    monkeypatch.setattr(probe, "ROOT", fake_root)
+
+    def forbidden(*args):
+        pytest.fail("Changed prompts must not reach the model planner or generator")
+
+    monkeypatch.setattr(probe.flux, "plan", forbidden)
+    monkeypatch.setattr(probe.flux, "generate", forbidden)
+    with pytest.raises(ValueError, match="prompts changed after planning"):
+        probe.run_probe(record)
+    saved = json.loads((Path(record["output_dir"]) / "probe-plan.json").read_text())
+    assert saved["status"] == "failed"
+    assert not (Path(record["output_dir"]) / "images").exists()
+
+
+@pytest.mark.parametrize("field", ["profile", "version", "revision", "prompt_file"])
+def test_run_refuses_a_plan_with_mismatched_profile_provenance(dataset, tmp_path, field):
+    output = tmp_path / "probe"
+    record = probe.build_plan(dataset, output_dir=output)
+    record[field] = {
+        "profile": "control",
+        "version": 2,
+        "revision": "occlusion-probe-v2",
+        "prompt_file": str(probe.ROOT / "experiments/flux2-occlusion-probe-v2/prompts.json"),
+    }[field]
+    with pytest.raises(ValueError, match="registered profile"):
+        probe.run_probe(record)
+    assert not output.exists()
+
+
+@pytest.mark.parametrize(
+    "fault", ["count", "id", "condition", "seed", "intention", "blank-intention"]
+)
+def test_varied_manifest_rejects_mismatched_cases_or_missing_intentions(
+    dataset, tmp_path, monkeypatch, fault
+):
+    source = probe.ROOT / "experiments/flux2-occlusion-probe-v3/prompts.json"
+    cases = json.loads(source.read_text("utf-8"))
+    if fault == "count":
+        cases.pop()
+    elif fault == "id":
+        cases[0]["id"] = "occlusion-v3-partial-999"
+    elif fault == "condition":
+        cases[0]["condition"] = "heavy"
+    elif fault == "seed":
+        cases[0]["seed"], cases[1]["seed"] = cases[1]["seed"], cases[0]["seed"]
+    elif fault == "intention":
+        cases[0].pop("pose")
+    else:
+        cases[0]["visible_parts"] = " "
+    fake_root = tmp_path / "root"
+    changed_file = fake_root / "experiments/flux2-occlusion-probe-v3/prompts.json"
+    changed_file.parent.mkdir(parents=True)
+    changed_file.write_text(json.dumps(cases), "utf-8")
+    monkeypatch.setattr(probe, "ROOT", fake_root)
+    with pytest.raises(ValueError):
+        probe.build_plan(dataset, output_dir=tmp_path / "probe")
+    assert not (tmp_path / "probe").exists()
 
 
 def test_failed_probe_keeps_completed_image_reference_and_manifests(

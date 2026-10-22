@@ -1,4 +1,4 @@
-"""Plan or run six controlled card-occlusion edits with the pinned FLUX.2 Mac runner."""
+"""Plan or run six varied or controlled occlusion edits with the pinned FLUX.2 Mac runner."""
 
 from __future__ import annotations
 
@@ -19,7 +19,11 @@ from pathlib import Path
 from hide_duck.generation import flux2_mac as flux
 
 ROOT = Path(__file__).resolve().parents[1]
-PROMPTS = ROOT / "experiments/flux2-occlusion-probe-v2/prompts.json"
+PROFILES = {
+    "varied": {"version": 3, "seed_start": 670001},
+    "control": {"version": 2, "seed_start": 660001},
+}
+INTENTION_FIELDS = ("occlusion_pattern", "pose", "visible_parts", "hidden_parts")
 PADDING = 0.15
 SPEC = importlib.util.spec_from_file_location(
     "occlusion_batch_reference_selection", ROOT / "scripts/generate_occlusion_batch.py"
@@ -27,6 +31,14 @@ SPEC = importlib.util.spec_from_file_location(
 assert SPEC is not None and SPEC.loader is not None
 batch = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(batch)
+
+
+def _profile_settings(profile: str) -> tuple[int, int, Path]:
+    if profile not in PROFILES:
+        raise ValueError("--profile must be varied or control.")
+    version = PROFILES[profile]["version"]
+    prompt_file = ROOT / f"experiments/flux2-occlusion-probe-v{version}/prompts.json"
+    return version, PROFILES[profile]["seed_start"], prompt_file
 
 
 def _box(record: dict) -> tuple[int, int, int, int]:
@@ -78,11 +90,13 @@ def _input_bytes(reference: dict) -> bytes:
 def build_plan(
     dataset: Path,
     *,
+    profile: str = "varied",
     reference_id: str | None = None,
     full_reference: bool = False,
     output_dir: Path | None = None,
 ) -> dict:
     """Inspect reference pixels and return a plan, without writing or importing model runtimes."""
+    version, seed_start, prompt_file = _profile_settings(profile)
     if reference_id is not None and not re.fullmatch(r"[a-f0-9]{64}", reference_id):
         raise ValueError("--reference-id must be the complete lowercase SHA-256 image id.")
     dataset = dataset.expanduser().resolve()
@@ -128,7 +142,7 @@ def build_plan(
     )
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
     output = (
-        (output_dir or ROOT / "outputs/generator" / f"flux2-occlusion-probe-v2-{stamp}")
+        (output_dir or ROOT / "outputs/generator" / f"flux2-occlusion-probe-v{version}-{stamp}")
         .expanduser()
         .resolve()
     )
@@ -152,31 +166,50 @@ def build_plan(
         "model_input_size": [crop[2] - crop[0], crop[3] - crop[1]],
     }
     derived["model_input_sha256"] = hashlib.sha256(_input_bytes(derived)).hexdigest()
-    cases = flux.load_cases(PROMPTS)
-    expected_ids = {
-        f"occlusion-v2-{condition}-{index:03d}"
-        for condition in ("partial", "heavy")
+    prompt_sha = flux.sha256(prompt_file)
+    raw_cases = json.loads(prompt_file.read_text("utf-8"))
+    cases = flux.load_cases(prompt_file)
+    if flux.sha256(prompt_file) != prompt_sha:
+        raise ValueError("Probe prompts changed during planning; create a fresh plan.")
+    expected = {
+        f"occlusion-v{version}-{condition}-{index:03d}": (
+            condition,
+            seed_start + condition_index * 3 + index - 1,
+        )
+        for condition_index, condition in enumerate(("partial", "heavy"))
         for index in range(1, 4)
     }
-    if (
-        len(cases) != 6
-        or {case["id"] for case in cases} != expected_ids
-        or {case["seed"] for case in cases} != set(range(660001, 660007))
-    ):
-        raise ValueError("The v2 probe must contain the six fixed partial/heavy cases and seeds.")
+    if len(cases) != 6 or {case["id"] for case in cases} != set(expected):
+        raise ValueError(f"The v{version} probe must contain the six fixed partial/heavy cases.")
+    for case in cases:
+        if (case.get("condition"), case["seed"]) != expected[case["id"]]:
+            raise ValueError(
+                f"The v{version} probe conditions and seeds must match their fixed ids."
+            )
+    intentions = {}
+    for case in raw_cases:
+        intention = {field: case[field] for field in INTENTION_FIELDS if field in case}
+        if any(not isinstance(value, str) or not value.strip() for value in intention.values()):
+            raise ValueError("Probe case intentions must be non-empty strings.")
+        if profile == "varied" and set(intention) != set(INTENTION_FIELDS):
+            raise ValueError("Every varied probe case needs all four intention fields.")
+        if intention:
+            intentions[case["id"]] = intention
     return {
         "format": "hide-the-duck-occlusion-probe",
-        "version": 2,
+        "version": version,
+        "profile": profile,
         "status": "planned",
         "review_status": "unreviewed",
-        "revision": "occlusion-probe-v2",
+        "revision": f"occlusion-probe-v{version}",
         "dataset": str(dataset),
         "output_dir": str(output),
         "reference": derived,
         "reference_selection": "Largest duck box pixel area among single-duck members of ten validated training references; ties use image id.",
         "reference_override_scope": "--reference-id is limited to those ten selected single-duck images.",
-        "prompt_file": str(PROMPTS),
-        "prompt_file_sha256": flux.sha256(PROMPTS),
+        "prompt_file": str(prompt_file),
+        "prompt_file_sha256": prompt_sha,
+        "case_intentions": intentions,
         "planned_generation_count": 6,
         "condition_counts": {"partial": 3, "heavy": 3},
         "runtime": {
@@ -201,6 +234,16 @@ def _write_plan(record: dict) -> None:
 
 
 def run_probe(record: dict) -> None:
+    version, _, registered_prompt_file = _profile_settings(record["profile"])
+    prompt_file = Path(record["prompt_file"]).expanduser().resolve()
+    if (
+        record["version"] != version
+        or record["revision"] != f"occlusion-probe-v{version}"
+        or prompt_file != registered_prompt_file.resolve()
+    ):
+        raise ValueError(
+            "Probe profile, revision and prompt file must match the registered profile."
+        )
     reference = record["reference"]
     payload = _input_bytes(reference)
     if hashlib.sha256(payload).hexdigest() != reference["model_input_sha256"]:
@@ -210,7 +253,7 @@ def run_probe(record: dict) -> None:
     try:
         Path(reference["model_input_path"]).write_bytes(payload)
         _write_plan(record)
-        if flux.sha256(PROMPTS) != record["prompt_file_sha256"]:
+        if flux.sha256(prompt_file) != record["prompt_file_sha256"]:
             raise ValueError("Probe prompts changed after planning; create a fresh plan.")
         args = flux.parser().parse_args(
             [
@@ -219,7 +262,7 @@ def run_probe(record: dict) -> None:
                 "--source-id",
                 reference["source_id"],
                 "--prompts",
-                str(PROMPTS),
+                str(prompt_file),
                 "--output-dir",
                 str(output / "images"),
             ]
@@ -232,8 +275,11 @@ def run_probe(record: dict) -> None:
         generated["reference"]["capture_group"] = reference["capture_group"]
         generated["reference"]["derived_from"] = copy.deepcopy(reference)
         generated["probe"] = {
+            "version": record["version"],
+            "profile": record["profile"],
             "revision": record["revision"],
             "plan": str(output / "probe-plan.json"),
+            "case_intentions": copy.deepcopy(record["case_intentions"]),
         }
         record["status"] = "generating"
         _write_plan(record)
@@ -251,6 +297,12 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dataset", type=Path, default=Path("data/real-pilot-55"))
     parser.add_argument(
+        "--profile",
+        choices=tuple(PROFILES),
+        default="varied",
+        help="Six different poses and occlusions (default), or the original repeated card control.",
+    )
+    parser.add_argument(
         "--reference-id", help="Full image SHA-256 from the ten selected references."
     )
     parser.add_argument(
@@ -266,6 +318,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         record = build_plan(
             args.dataset,
+            profile=args.profile,
             reference_id=args.reference_id,
             full_reference=args.full_reference,
             output_dir=args.output_dir,

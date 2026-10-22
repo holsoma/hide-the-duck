@@ -141,19 +141,33 @@ See [the visual review](../experiments/flux2-occlusion-pilot-20261022-review/res
 No approved synthetic collection exists from that pilot, and no detector
 performance or numeric occlusion fraction has been measured from it.
 
-Run the [controlled occlusion probe](flux2-klein-mac.md#controlled-occlusion-probe)
-next: three partial and three heavy cases, using a fixed straight-on view,
-plain table, medium duck size and foreground upright opaque card. Its default
-padded reference crop reduces background context while retaining original
-source hashes, group and crop metadata. It is not a mask or inpainting
-operation. Compare the full-reference option when testing the conditioning
-choice; bulk generation still uses full references.
+Review feedback on the six-image card probe reports improved occlusion but
+repeated heads above the obstacle. Those outputs await independent image
+review. Run the [varied occlusion probe](flux2-klein-mac.md#controlled-occlusion-probe)
+next: six distinct prompts aim for three partial and three heavy examples with
+different visible body parts, rotated or tilted poses, and side or diagonal
+cover. Some ducks are balanced or wedged, while a foreground object still
+hides part of them. `--profile varied` is the default; `--profile control`
+preserves the earlier fixed-card prompts and seeds for comparison.
 
-Require at least two usable partial and two usable heavy images out of their
-three cases, then repeat with a second reference before another full pilot.
-This is a practical manual gate, not a code-enforced permission or a dependable
-yield estimate. New prompts have not yet been shown to pass it. If the gate
-fails, change the method before scaling generation.
+The default padded reference crop reduces background context while retaining
+original source hashes, group and crop metadata. It is not a mask or inpainting
+operation. Compare the full-reference option when testing the conditioning
+choice; bulk generation still uses full references and separate `occlusion-v2`
+prompts. A successful varied cropped probe does not validate that bulk path.
+Integrate and record chosen prompt or conditioning changes before a new full
+pilot.
+
+Require at least two usable partial and two usable heavy images after reviewing
+their actual categories. Check visible body parts and pose variety separately:
+six heads above a barrier do not pass. Record each image's visible parts, pose,
+support and rejection reason. Rotation or balance alone is not occlusion, and
+a tail or body fragment must still identify a duck clearly. Repeat usable
+patterns with a second reference before another full pilot. The wrapper fixes
+seeds within each profile; further seeds need a separate recorded trial.
+This is a practical manual gate, not a code-enforced permission or a
+dependable yield estimate. The varied prompts have not yet been shown to pass
+it. If the gate fails, change the method before scaling generation.
 
 The approved collection targets remain:
 

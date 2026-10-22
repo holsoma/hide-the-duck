@@ -83,13 +83,15 @@ unreviewed. See [the pilot review](../experiments/flux2-occlusion-pilot-20261022
 for the verified source records and visible failures. No approved synthetic
 collection or detector result has been produced from that pilot.
 
-The next step is the small controlled probe below. This is a manual review
-gate; the batch script does not enforce it. Do not launch `--stage main`
-merely because the first generation command finished.
+Review feedback on the six-image card probe reports improved occlusion but
+repeated heads above the obstacle. Those outputs await independent image
+review. The next step is a varied probe that tests other visible
+parts and poses. This is a manual review gate; the batch script does not enforce
+it. Do not launch `--stage main` merely because generation finished.
 
 ### Controlled occlusion probe
 
-Activate `.venv-flux` on the Mac. First inspect the six-image plan:
+Activate `.venv-flux` on the Mac. First inspect the default varied six-image plan:
 
 ```bash
 python scripts/generate_occlusion_probe.py
@@ -102,12 +104,25 @@ weights or generating images. Generation requires an Apple Silicon Mac:
 python scripts/generate_occlusion_probe.py --run
 ```
 
-The probe contains three partial and three heavy cases, with fresh seeds
-660001 to 660006. It fixes a straight-on camera, plain wooden table, medium
-duck size and an opaque upright card between the camera and duck. The card's
-boundary must visibly interrupt the duck's outline. Partial cases aim to hide
-the lower body; heavy cases aim to leave an identifiable head and bill while
-hiding the body. This is a prompt test, not proof that the model obeys it.
+The default `--profile varied` uses six distinct prompts from
+`experiments/flux2-occlusion-probe-v3/prompts.json`, with seeds 670001 to 670006.
+Three aim for partial occlusion and three for heavy occlusion. They vary which
+body parts remain visible, the duck's orientation and the occluder boundary:
+one eye with half the body, diagonal cover across a rotated duck, rear body and
+tail with the head hidden, and tilted or side-lying ducks wedged between objects.
+One case tests a nearly inverted duck. Each still requires a foreground object
+to visibly hide part of the duck. These are requested conditions, not guaranteed
+image contents or annotation categories.
+
+For comparison, `--profile control` retains the original six card cases, seeds
+660001 to 660006 and fixed view, table and target size. It repeats the same
+partial or heavy prompt three times with different seeds. Run that profile only
+when a comparison with the earlier arrangement is useful:
+
+```bash
+python scripts/generate_occlusion_probe.py --profile control
+python scripts/generate_occlusion_probe.py --profile control --run
+```
 
 The default dataset is `data/real-pilot-55`. The script validates the original
 training references and their checksums, selecting the largest single-duck
@@ -139,20 +154,25 @@ python scripts/generate_occlusion_probe.py --full-reference --run
 
 Keep the reference ID and other settings fixed when comparing crop and full
 reference. If using a custom `--reference-id`, pass it to both commands too.
-Outputs go into fresh `flux2-occlusion-probe-v2-...` directories
-under `outputs/generator/`, with `probe-plan.json`, generated images and the
-generator manifest. No new probe result is available until these commands
-are actually run and the images inspected.
+Outputs go into fresh `flux2-occlusion-probe-v3-...` directories for the varied
+profile, or `flux2-occlusion-probe-v2-...` for the control, under
+`outputs/generator/`. Each contains `probe-plan.json`, generated images and the
+generator manifest. Existing results are kept separate. No varied-probe result
+is available until these commands are run and the images inspected.
 
 ### Review before generating more
 
 Review without detector scores. A usable occlusion example must contain an
 identifiable physical rubber duck and an opaque foreground object that hides
 part of it from the stated camera. Being beside an object, on top of a box or
-small in the picture is not occlusion. A duck inside a cup can be occluded if
-the cup genuinely hides its body; assess the visible image rather than its
-prompt. Exclude malformed or unresolved targets instead of assigning an
-assumed positive box.
+small in the picture is not occlusion. Rotation, precarious balance or being
+wedged also does not establish occlusion without visible overlap. Check that
+the pose has plausible support, without fused objects or an impossible body.
+A duck inside a cup can be occluded if the cup genuinely hides its body;
+assess the visible image rather than its prompt. Exclude malformed or
+unresolved targets instead of assigning an
+assumed positive box. A tail or yellow body fragment alone may not identify a
+duck reliably; reject it if identity cannot be resolved from the image.
 
 Use the [existing annotation rules](occlusion-experiment.md#2-define-the-target-conditions-before-scoring):
 one visible-extent box and one visibility condition per identifiable duck.
@@ -162,16 +182,25 @@ human estimates, not percentages measured from a box. A fully hidden or
 unrecognisable fragment is not automatically a heavy positive or a confirmed
 negative. Count actual ducks, not the number requested in the prompt.
 
-As a practical gate, require at least two of three usable partial examples
-and two of three usable heavy examples. Then repeat with a second reference
-and require the same result before a fresh full pilot. This small gate does
-not establish a dependable acceptance rate. If it fails, revise the control
-method before spending on another large pool.
+As a practical gate, require at least two usable partial examples and two
+usable heavy examples after assigning their actual categories. Check variety
+separately: retain different visible body parts and at least two different
+poses or orientations. Six versions of a head above a barrier do not pass this
+variety check. Record actual visible parts, pose, support and reason for any
+rejection against each case ID.
+
+Repeat the usable patterns with a second reference before a fresh full pilot.
+The wrapper fixes seeds within each profile. Test additional seeds in a
+separate recorded trial rather than changing the original prompt file. This
+small gate does not establish a dependable acceptance rate. If it fails, revise
+the method before generating a large pool.
 
 The crop is diagnostic only. The bulk batch script still uses full references.
 A successful cropped probe does not validate that different conditioning path.
-Resolve the full-reference comparison or explicitly integrate and record a
-cropping choice before using a probe result to justify bulk generation.
+The varied prompts also remain separate from the bulk wrapper's `occlusion-v2`
+prompts. Resolve the full-reference comparison and explicitly integrate any
+chosen cropping or prompt changes before using a probe result to justify bulk
+generation. Then review a fresh full pilot of that recorded configuration.
 
 ### Revised full pilot and collection targets
 
@@ -181,8 +210,8 @@ targets about one quarter of the picture width, and an explicit foreground
 occluder with a visible boundary. They do not request overhead views. These
 changes are unverified until generated and reviewed.
 
-After the controlled gate and conditioning choice are resolved, inspect the
-revised full pilot plan, then generate it on the Mac:
+After the occlusion and variety checks and conditioning choice are resolved,
+inspect the revised full pilot plan, then generate it on the Mac:
 
 ```bash
 python scripts/generate_occlusion_batch.py --stage pilot

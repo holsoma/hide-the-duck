@@ -1,0 +1,62 @@
+[
+  {
+    "id": "occlusion-v3-partial-001",
+    "seed": 670001,
+    "condition": "partial",
+    "occlusion_pattern": "A vertical book edge covers half of the face and body from the side.",
+    "pose": "Upright and facing the camera, with the base resting on the tabletop.",
+    "visible_parts": "One black eye, half of the orange bill, one side of the chest and roughly half of the body.",
+    "hidden_parts": "The other eye, the other half of the face and bill, and the other side of the body.",
+    "prompt": "A photograph of exactly one physical yellow rubber duck matching the reference, partly hidden by a plain upright hardback book. The book is in the foreground BETWEEN the camera and the duck. Its vertical right edge crosses the middle of the duck's face and body: one black eye, half the orange bill and the right half of the yellow chest and body are visible to the RIGHT of the book; the other eye and the left half of the face and body are hidden behind its opaque cover. The duck faces the camera and stands on the wooden tabletop behind the book. The book extends above the duck's head, so the duck does not look over the top. Keep the intact duck recognisable, with its normal moulded shape and plausible contact shadows. Use a plain wall and diffuse daylight, with the camera looking horizontally at the duck. The complete duck, including its hidden part, would occupy about one quarter of the image width. Show one real three-dimensional toy, without extra ducks, fused parts, drawings of ducks or mirror reflections."
+  },
+  {
+    "id": "occlusion-v3-partial-002",
+    "seed": 670002,
+    "condition": "partial",
+    "occlusion_pattern": "A narrow finite opaque card strip crosses the middle of the duck, leaving the face and rear body visible beyond its two opposite long edges.",
+    "pose": "Rolled about 45 degrees anticlockwise, resting against a folded cloth on the tabletop.",
+    "visible_parts": "The tilted face with one eye and orange bill at the upper left, plus the rear body and tail at the lower right.",
+    "hidden_parts": "The neck, chest and middle of the body behind the diagonal card.",
+    "prompt": "A photograph of exactly one physical yellow rubber duck matching the reference, rolled about 45 degrees anticlockwise and partly concealed by a narrow finite strip of plain opaque grey card. The card strip stands in a small plain base in the foreground BETWEEN the camera and the duck. It runs diagonally from lower left to upper right across the duck's middle. Its TWO OPPOSITE parallel long edges leave the duck exposed on BOTH sides: the tilted face, one black eye and orange bill project beyond the strip towards the UPPER LEFT; the rounded rear body and curved tail project beyond its other edge towards the LOWER RIGHT. The finite-width strip hides the neck, chest and middle of the body, cutting across the duck's outline. These visible ends belong to the same intact duck behind the strip. The duck rests on the wooden tabletop and leans against a small folded cloth behind it, with clear support and contact shadows. The duck is not standing on the card and is not printed on it. Use a plain wall, diffuse daylight and a horizontal camera view. The complete duck, including its hidden part, would occupy about one quarter of the image width. Preserve the reference toy's shape, without extra ducks, fused parts or mirror reflections."
+  },
+  {
+    "id": "occlusion-v3-partial-003",
+    "seed": 670003,
+    "condition": "partial",
+    "occlusion_pattern": "An upright book hides the head and chest while the rear half of the duck projects sideways beyond its edge.",
+    "pose": "Pitched forward about 25 degrees on a narrow shelf ledge, with the chest supported by a book corner and part of the base still on the shelf.",
+    "visible_parts": "The rounded rear half of the yellow body, moulded wing and curved tail.",
+    "hidden_parts": "The whole head, both eyes, orange bill, neck and front of the chest.",
+    "prompt": "A photograph of exactly one physical yellow rubber duck matching the reference, with its HEAD HIDDEN and its REAR BODY AND TAIL visible. The duck faces left on a narrow plain wooden shelf ledge. It pitches forward about 25 degrees, looking precariously balanced: part of its base remains on the shelf and its chest rests against the corner of an upright hardback book. The opaque book is in the foreground BETWEEN the camera and the duck. Its cover completely hides the head, eyes, orange bill, neck and front of the chest. The rounded rear half of the yellow body, the moulded wing and the curved tail extend clearly to the RIGHT of the book's vertical edge. Show the natural recognisable rear shape of one intact rubber duck, connected behind the book, without a detached yellow blob. The book extends above the hidden head; no head peeks over it. Use a plain wall, diffuse daylight and a horizontal side view, with plausible support and contact shadows. The complete duck, including its hidden part, would occupy about one quarter of the image width. Avoid extra ducks, fused objects, drawings of ducks and mirror reflections."
+  },
+  {
+    "id": "occlusion-v3-heavy-001",
+    "seed": 670004,
+    "condition": "heavy",
+    "occlusion_pattern": "Two upright books conceal the duck from both sides, leaving a narrow vertical opening through the face and side of the body.",
+    "pose": "Wedged at a slight sideways tilt between two upright books, with the base supported by the tabletop.",
+    "visible_parts": "One eye, part of the cheek, a small orange bill tip and a thin strip of the side of the body.",
+    "hidden_parts": "The other eye, most of the head and bill, chest, most of the body, wing and tail.",
+    "prompt": "A photograph of exactly one physical yellow rubber duck matching the reference, heavily hidden in a narrow vertical gap between two plain upright hardback books. The books stand in the foreground BETWEEN the camera and the duck, their opaque covers hiding most of its outline. Through the narrow opening, show ONE black eye, part of the yellow cheek, a small orange bill tip and a thin strip of the side of the yellow body. The other eye, most of the head and bill, the chest, nearly all the body, wing and tail are concealed. The duck is slightly tilted and wedged behind the front edges of the books; its base rests on the wooden tabletop and its sides touch the books without changing its moulded shape. Both books extend above the duck, so no head rises over their tops. Keep the visible fragments aligned as one intact identifiable toy. Use a plain wall, diffuse daylight and a horizontal camera view, with plausible contact shadows. The complete duck, including its hidden part, would occupy about one quarter of the image width. Avoid extra ducks, detached or fused parts, drawings of ducks and mirror reflections."
+  },
+  {
+    "id": "occlusion-v3-heavy-002",
+    "seed": 670005,
+    "condition": "heavy",
+    "occlusion_pattern": "A foreground mug hides the middle of a side-lying duck, leaving a tail and a small face fragment at opposite side edges.",
+    "pose": "Lying on its side across the tabletop, with the tail to the left and the head to the right.",
+    "visible_parts": "The curved tail with a small patch of rear body at the left, plus one eye and a small orange bill tip close to the tabletop at the right.",
+    "hidden_parts": "Most of the head, neck, chest, wing and central body behind the mug.",
+    "prompt": "A photograph of exactly one physical yellow rubber duck matching the reference, LYING ON ITS SIDE on a wooden tabletop behind a plain opaque blue ceramic mug. The mug is in the foreground BETWEEN the camera and the duck and hides most of the duck. A small patch of rounded rear body and its curved yellow tail protrude around the LEFT edge of the mug. On the RIGHT edge, close to the tabletop, a small fragment of the sideways face shows one black eye and the tip of the orange bill. The mug conceals the rest of the head, neck, chest, wing and central body. The tail and face are the two ends of the SAME intact duck lying behind the mug. The duck rests directly on the table, not in the mug, not on top of it, and no head rises above its rim. Keep the toy's normal connected shape behind the obstruction. Use a plain wall, diffuse daylight and a low horizontal camera view, with plausible contact shadows. The complete duck, including its hidden part, would occupy about one quarter of the image width. Avoid extra ducks, detached or fused parts, drawings of ducks and mirror reflections."
+  },
+  {
+    "id": "occlusion-v3-heavy-003",
+    "seed": 670006,
+    "condition": "heavy",
+    "occlusion_pattern": "Opaque folds of cloth conceal most of a nearly inverted duck, leaving a narrow diagonal strip of underside and a small face fragment.",
+    "pose": "Rotated about 150 degrees clockwise from upright and held between two stacks of folded cotton towels.",
+    "visible_parts": "A narrow strip of yellow belly and a tail tip near the top of the gap, plus one eye and part of the orange bill near the bottom.",
+    "hidden_parts": "Most of the head, neck, chest, wing and rounded body behind the front towel folds.",
+    "prompt": "A photograph of exactly one physical yellow rubber duck matching the reference, nearly UPSIDE DOWN and heavily concealed between two stacks of folded dark cotton towels on a wooden tabletop. Rotate the intact duck about 150 degrees clockwise from upright: its head points down towards the lower right and its belly points towards the upper left. The duck is wedged between the soft towel stacks, which touch and support it. Their opaque front folds lie BETWEEN the camera and the duck and hide most of the toy. A narrow diagonal opening reveals a strip of yellow belly and a tail tip near the TOP, with one black eye and a small part of the orange bill near the BOTTOM. The folds hide most of the head, neck, chest, wing and rounded body. Keep these small exposed parts aligned as one intact recognisable rubber duck with its normal shape, without detached pieces or a floating pose. Use a plain wall, diffuse daylight and a horizontal camera view, with plausible contact shadows. The complete duck, including its hidden part, would occupy about one quarter of the image width. Avoid extra ducks, fused objects, drawings of ducks and mirror reflections."
+  }
+]
