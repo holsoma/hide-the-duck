@@ -1,4 +1,4 @@
-"""Plan or run mixed, varied or controlled duck edits with the pinned FLUX.2 Mac runner."""
+"""Plan or run framing, mixed, varied or controlled edits with the pinned FLUX.2 Mac runner."""
 
 from __future__ import annotations
 
@@ -21,6 +21,11 @@ from hide_duck.generation import flux2_mac as flux
 
 ROOT = Path(__file__).resolve().parents[1]
 PROFILES = {
+    "framing": {
+        "version": 5,
+        "seed_start": 690001,
+        "condition_counts": {"ordinary": 3, "partial": 3, "heavy": 3, "multiple": 3},
+    },
     "mixed": {
         "version": 4,
         "seed_start": 680001,
@@ -39,6 +44,17 @@ PROFILES = {
 }
 INTENTION_FIELDS = ("occlusion_pattern", "pose", "visible_parts", "hidden_parts")
 MIXED_INTENTION_FIELDS = (*INTENTION_FIELDS, "distance", "background", "clutter", "distractors")
+FRAMING_INTENTION_FIELDS = (*MIXED_INTENTION_FIELDS, "placement", "framing", "truncation")
+PLACEMENTS = {
+    "left",
+    "right",
+    "top",
+    "bottom",
+    "top-left",
+    "top-right",
+    "bottom-left",
+    "bottom-right",
+}
 PADDING = 0.15
 SPEC = importlib.util.spec_from_file_location(
     "occlusion_batch_reference_selection", ROOT / "scripts/generate_occlusion_batch.py"
@@ -79,7 +95,10 @@ def _validate_cases(cases: list[dict], profile: str) -> None:
 
 
 def _case_intentions(cases: list[dict], profile: str) -> dict:
-    fields = MIXED_INTENTION_FIELDS if profile == "mixed" else INTENTION_FIELDS
+    fields = {
+        "framing": FRAMING_INTENTION_FIELDS,
+        "mixed": MIXED_INTENTION_FIELDS,
+    }.get(profile, INTENTION_FIELDS)
     intentions = {}
     for case in cases:
         intention = {field: case[field] for field in fields if field in case}
@@ -87,25 +106,38 @@ def _case_intentions(cases: list[dict], profile: str) -> dict:
             raise ValueError("Probe case intentions must be non-empty strings.")
         if profile != "control" and set(intention) != set(fields):
             raise ValueError(f"Every {profile} probe case needs all its intention fields.")
-        if profile == "mixed":
+        if profile in {"mixed", "framing"}:
             if intention["distance"] not in {"close", "medium", "wide"}:
-                raise ValueError("Mixed probe distance must be close, medium or wide.")
+                raise ValueError("Probe distance must be close, medium or wide.")
             if intention["clutter"] not in {"low", "moderate", "high"}:
-                raise ValueError("Mixed probe clutter must be low, moderate or high.")
+                raise ValueError("Probe clutter must be low, moderate or high.")
+        if profile == "framing":
+            if intention["placement"] not in PLACEMENTS:
+                raise ValueError("Framing probe placement must name a border or corner.")
+            if intention["truncation"] != "none":
+                raise ValueError(
+                    "Framing probe truncation must be none; keep ducks inside the image."
+                )
         if intention:
             intentions[case["id"]] = intention
-    if profile == "mixed":
+    if profile in {"mixed", "framing"}:
         required_distances = {
             "ordinary": Counter({"close": 1, "medium": 1, "wide": 1}),
             "partial": Counter({"close": 1, "medium": 1, "wide": 1}),
             "heavy": Counter({"close": 1, "medium": 1, "wide": 1}),
-            "multiple": Counter({"close": 1, "wide": 1}),
-            "no-duck": Counter({"medium": 1}),
+            "multiple": Counter({"close": 1, "medium": 1, "wide": 1}),
         }
+        if profile == "mixed":
+            required_distances["multiple"] = Counter({"close": 1, "wide": 1})
+            required_distances["no-duck"] = Counter({"medium": 1})
         for condition, required in required_distances.items():
             actual = Counter(case["distance"] for case in cases if case["condition"] == condition)
             if actual != required:
-                raise ValueError(f"Mixed probe distance coverage is incomplete for {condition}.")
+                raise ValueError(
+                    f"{profile.capitalize()} probe distance coverage is incomplete for {condition}."
+                )
+    if profile == "framing" and {case["placement"] for case in cases} != PLACEMENTS:
+        raise ValueError("Framing probe placement coverage must include all borders and corners.")
     return intentions
 
 
@@ -158,7 +190,7 @@ def _input_bytes(reference: dict) -> bytes:
 def build_plan(
     dataset: Path,
     *,
-    profile: str = "mixed",
+    profile: str = "framing",
     reference_id: str | None = None,
     full_reference: bool = False,
     output_dir: Path | None = None,
@@ -354,8 +386,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--profile",
         choices=tuple(PROFILES),
-        default="mixed",
-        help="Mixed: 12 scenes (default); varied: six poses and occlusions; control: six repeated card cases.",
+        default="framing",
+        help="Framing: 12 border and scale cases (default); mixed: 12 scenes; varied: six poses and occlusions; control: six repeated card cases.",
     )
     parser.add_argument(
         "--reference-id", help="Full image SHA-256 from the ten selected references."

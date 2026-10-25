@@ -40,14 +40,17 @@ B0, SF55 and SF100 comparison. The earlier completion plan records the previous 
 The first 30-image pilot generated files but did not reliably produce the
 requested occlusion. All candidates remain unreviewed, and no approved
 synthetic collection exists yet. **Stop before the main batch.** Review feedback
-on the six-image card probe reports improved occlusion but repeated heads above
-the obstacle. Those outputs await independent image review. Use the
-[12-image mixed probe](docs/flux2-klein-mac.md#controlled-occlusion-probe)
-to test close, medium and wide views, different backgrounds, clutter and
-non-duck distractors alongside visible body parts, poses and occlusion levels.
-Ordinary, partially occluded and heavily occluded ducks each appear at all
-three distances in the plan. The earlier varied and fixed-card profiles remain
-available for comparison. Review actual image contents and apply the manual
+on the mixed probe reports useful images but insufficient edge placement and
+extreme changes in target size. Those outputs have not been independently
+reviewed here. Use the
+[12-image framing probe](docs/flux2-klein-mac.md#controlled-occlusion-probe)
+to request ducks near all four edges and corners, with extreme close-ups,
+medium views and extreme wide views. Ordinary, partially occluded, heavily
+occluded and multiple-duck cases each cover those three sizes. Backgrounds,
+clutter, non-duck distractors, visible parts and poses also vary. The prompt
+requests the whole duck inside the frame; clipping at an edge is separate
+from occlusion. Earlier profiles remain available for comparison.
+Review actual image contents and apply the manual
 gate before another full pilot. The targets remain
 55 and 100 approved synthetic images, but current results do not support the
 earlier 83/150-candidate allowances. See
@@ -117,5 +120,5 @@ The [generator evidence guide](docs/generator-evidence.md) inventories the uploa
 ## Immediate decisions
 
 1. Reserve new real capture groups for validation and sealed test, then calibrate visible-extent annotations and object-level occlusion labels.
-2. Inspect the mixed probe plan, run it on the Mac and review actual occlusion, visible body parts, poses, target size, clutter, distractors and backgrounds. Repeat usable patterns with a second training reference before a fresh revised full pilot; do not start the main batch from the old pilot.
+2. Inspect the framing probe plan, run it on the Mac and review actual edge placement, extreme target sizes, truncation, occlusion, visible body parts, poses, clutter, distractors and backgrounds. Repeat usable patterns with a second training reference before a fresh revised full pilot; do not start the main batch from the old pilot.
 3. Prepare and independently review the collections, then use the synthetic fine-tuning plan and training commands. Keep the 55 images fixed within the 100-image collection and start both SF55 and SF100 independently from B0.

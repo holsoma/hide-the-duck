@@ -141,48 +141,68 @@ See [the visual review](../experiments/flux2-occlusion-pilot-20261022-review/res
 No approved synthetic collection exists from that pilot, and no detector
 performance or numeric occlusion fraction has been measured from it.
 
-Review feedback on the six-image card probe reports improved occlusion but
-repeated heads above the obstacle. Those outputs await independent image
-review. Run the [mixed occlusion probe](flux2-klein-mac.md#controlled-occlusion-probe)
-next. The default `--profile mixed` has 12 cases: three ordinary, three partial,
-three heavy, two multiple-duck and one no-duck request. Ordinary, partial and
-heavy cases each include close, medium and wide views; multiple-duck cases
-include close and wide views, and the negative uses medium distance. This
-avoids tying target size to occlusion level. Backgrounds, clutter and non-duck
-yellow distractors vary too, with some combinations of these factors and
-rotated, balanced or wedged poses. Heavy occlusion includes sparse as well as
-cluttered scenes. The prompts are recorded in
-`experiments/flux2-occlusion-probe-v4/prompts.json`, seeds 680001 to 680012.
-Their condition tags describe intentions, not verified labels.
+Review feedback on the mixed probe reports useful images but insufficient
+edge placement and extreme changes in target size. Those outputs have not
+been independently inspected here. Run the
+[framing probe](flux2-klein-mac.md#controlled-occlusion-probe) next. The default
+`--profile framing` has 12 cases: three ordinary, three partial, three heavy
+and three multiple-duck requests. Each condition covers extreme close,
+medium and extreme wide views. The complete primary duck is requested at
+70 to 85%, 20 to 30% or 4 to 6% of image width, respectively. A visible part
+must lie within 1 to 2% of the named frame border, with all four edges and
+corners represented across the plan. Corner cases use both named borders.
+Every complete duck must fit inside the frame: intended truncation is none.
+Clipping by the image border is separate from occlusion by another object.
+
+Each multiple-duck case requests exactly two ducks. The extreme close-up
+puts one large duck in the foreground and a smaller duck, 8 to 12% of image
+width, in the background at a different depth. Medium and extreme wide pairs
+use separate edges, with each duck at the requested size. Backgrounds,
+clutter, non-duck distractors, visible parts and rotated, balanced or wedged
+poses also vary. Prompts are recorded in
+`experiments/flux2-occlusion-probe-v5/prompts.json`, seeds 690001 to 690012.
+Their `placement`, `framing` and `truncation` fields, together with the
+existing scene and occlusion fields, record intentions, not measured contents
+or labels. The new profile needs visual review; software checks cannot
+establish whether these requests produced suitable images.
+
+`--profile mixed` preserves the twelve v4 cases, including a no-duck scene.
 `--profile varied` preserves the six v3 pose cases, and `--profile control`
-preserves the six v2 fixed-card cases and seeds for comparison.
+preserves the six v2 fixed-card cases. Their seeds remain unchanged. The framing
+probe has no negative case; the approved collections still require negatives.
 
 The default padded reference crop reduces background context while retaining
 original source hashes, group and crop metadata. It is not a mask or inpainting
 operation. Compare the full-reference option when testing the conditioning
 choice; bulk generation still uses full references and separate `occlusion-v2`
-prompts. A successful mixed or varied cropped probe does not validate that bulk
+prompts. A successful cropped probe does not validate that bulk
 path. Integrate and record chosen prompt or conditioning changes before a new
 full pilot.
 
 Require at least two usable partial and two usable heavy images after reviewing
 their actual categories. Check visible body parts and pose variety separately:
-six heads above a barrier do not pass. Also check actual target sizes, clutter,
-distractors and background variety. Record each image's visible parts,
-distance, clutter, distractors, background, pose, support, duck count and
-rejection reason. Rotation or balance alone is not occlusion, and a small tail
-or body fragment must still identify a duck clearly. Reject unresolved
-fragments, confirm the negative and do not label non-duck distractors as ducks.
-Distance tags describe intended full-target scale, not measured visible-box
-size. Record missing distance or scene coverage and revise failed cases before
-scaling. If all wide occluded targets fail review, keeping only close targets
-does not pass this check. Do not infer hidden-body dimensions from visible boxes.
+six heads above a barrier do not pass. Also check actual edge and corner
+placements, extreme target sizes, clutter, distractors and background variety.
+Inspect visible duck parts near the named borders; an imagined hidden outline
+does not meet the placement request. Record each image's visible parts,
+placement, framing, truncation, distance, clutter, distractors, background,
+pose, support, duck count and rejection reason. Rotation or balance alone is
+not occlusion. Unexpected clipping cannot satisfy an occlusion request.
+A small tail or body fragment must still identify a duck clearly. Reject
+unresolved fragments and record the case as a failure; do not silently drop
+failed extreme-wide examples from the coverage review. Confirm negatives in
+the mixed profile and collection candidates, and do not label distractors as
+ducks. Distance and framing tags describe intended complete-target scale,
+not measured visible-box size. Record missing edge, scale or scene coverage
+and revise failed cases before scaling. If all wide occluded targets fail,
+keeping only close targets does not pass this check. Do not infer hidden-body
+dimensions from visible boxes.
 Repeat usable patterns with a second reference before another full pilot. The
 wrapper fixes seeds within each profile; further seeds need a separate
 recorded trial.
 This is a practical manual gate, not a code-enforced permission or a
-dependable yield estimate. No independent visual result from the varied or
-mixed profile is established here. If the gate fails, change the method before
+dependable yield estimate. No independent visual result from the framing,
+varied or mixed profile is established here. If the gate fails, change the method before
 scaling generation. A successful 12-image probe does not automatically approve
 those images or change the 55- and 100-image collection targets.
 
@@ -305,11 +325,12 @@ non-commercial licence. Save the terms that apply to the actual model and
 provider instead of assuming ordinary image-use permission covers training.
 
 Prepare a generation matrix covering partial and heavy occlusion, negatives,
-multiple ducks, viewpoint, target size, occluder type, clutter, distractors and
-background. Reserve some ordinary examples. Keep ordinary, partial and heavy
-targets at several sizes, and include sparse and cluttered scenes across
-occlusion levels. Retain the fixed-card control when isolating a failed
-condition; the mixed probe tests combinations rather than isolating each
+multiple ducks, viewpoint, target size, edge placement, occluder type, clutter,
+distractors and background. Reserve some ordinary examples. Keep ordinary,
+partial and heavy targets at several sizes, and include sparse and cluttered
+scenes across occlusion levels. Record any border truncation separately.
+Retain the fixed-card control when isolating a failed
+condition; the mixed and framing probes test combinations rather than isolating each
 factor's effect. Balance independent scenes and ducks, not only total image
 counts.
 

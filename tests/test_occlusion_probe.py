@@ -72,40 +72,51 @@ def test_plan_selects_largest_single_duck_and_computes_padded_crop(dataset, tmp_
         dataset / "dataset-manifest.json"
     )
     assert record["planned_generation_count"] == 12
-    expected_counts = {"ordinary": 3, "partial": 3, "heavy": 3, "multiple": 2, "no-duck": 1}
+    expected_counts = {"ordinary": 3, "partial": 3, "heavy": 3, "multiple": 3}
     assert Counter(case["condition"] for case in record["cases"]) == expected_counts
     assert record["condition_counts"] == expected_counts
-    assert {case["seed"] for case in record["cases"]} == set(range(680001, 680013))
+    assert {case["seed"] for case in record["cases"]} == set(range(690001, 690013))
     assert len({case["id"] for case in record["cases"]}) == 12
-    assert record["profile"] == "mixed"
-    assert record["version"] == 4 and record["revision"] == "occlusion-probe-v4"
+    assert record["profile"] == "framing"
+    assert record["version"] == 5 and record["revision"] == "occlusion-probe-v5"
     assert len({case["prompt"] for case in record["cases"]}) == 12
     assert set(record["case_intentions"]) == {case["id"] for case in record["cases"]}
     assert all(
-        set(intention) == set(probe.MIXED_INTENTION_FIELDS)
+        set(intention) == set(probe.FRAMING_INTENTION_FIELDS)
         for intention in record["case_intentions"].values()
     )
     assert not (tmp_path / "new-probe").exists()
 
 
 @pytest.mark.parametrize(
-    "profile,version,seed_start", [("control", 2, 660001), ("varied", 3, 670001)]
+    "profile,version,seed_start,count",
+    [("control", 2, 660001, 6), ("varied", 3, 670001, 6), ("mixed", 4, 680001, 12)],
 )
-def test_previous_profiles_preserve_their_original_six_cases(dataset, profile, version, seed_start):
+def test_previous_profiles_preserve_their_original_cases(
+    dataset, profile, version, seed_start, count
+):
     record = probe.build_plan(dataset, profile=profile)
     prompt_file = probe.ROOT / f"experiments/flux2-occlusion-probe-v{version}/prompts.json"
     assert record["cases"] == json.loads(prompt_file.read_text("utf-8"))
-    assert {case["seed"] for case in record["cases"]} == set(range(seed_start, seed_start + 6))
+    assert {case["seed"] for case in record["cases"]} == set(range(seed_start, seed_start + count))
     assert record["profile"] == profile
     assert record["version"] == version and record["revision"] == f"occlusion-probe-v{version}"
-    assert record["planned_generation_count"] == 6
-    assert record["condition_counts"] == {"partial": 3, "heavy": 3}
+    assert record["planned_generation_count"] == count
+    expected_counts = (
+        {"ordinary": 3, "partial": 3, "heavy": 3, "multiple": 2, "no-duck": 1}
+        if profile == "mixed"
+        else {"partial": 3, "heavy": 3}
+    )
+    assert record["condition_counts"] == expected_counts
     if profile == "control":
         assert record["case_intentions"] == {}
     else:
-        assert len(record["case_intentions"]) == 6
+        assert len(record["case_intentions"]) == count
+        expected_fields = (
+            probe.MIXED_INTENTION_FIELDS if profile == "mixed" else probe.INTENTION_FIELDS
+        )
         assert all(
-            set(intention) == set(probe.INTENTION_FIELDS)
+            set(intention) == set(expected_fields)
             for intention in record["case_intentions"].values()
         )
     assert Path(record["output_dir"]).name.startswith(f"flux2-occlusion-probe-v{version}-")
@@ -113,12 +124,13 @@ def test_previous_profiles_preserve_their_original_six_cases(dataset, profile, v
 
 
 def test_default_profile_has_a_separate_revision_and_output_directory(dataset):
-    mixed = probe.build_plan(dataset)
+    framing = probe.build_plan(dataset)
+    mixed = probe.build_plan(dataset, profile="mixed")
     varied = probe.build_plan(dataset, profile="varied")
     control = probe.build_plan(dataset, profile="control")
-    assert Path(mixed["output_dir"]).name.startswith("flux2-occlusion-probe-v4-")
-    assert len({record["prompt_file"] for record in (mixed, varied, control)}) == 3
-    all_cases = [case for record in (mixed, varied, control) for case in record["cases"]]
+    assert Path(framing["output_dir"]).name.startswith("flux2-occlusion-probe-v5-")
+    assert len({record["prompt_file"] for record in (framing, mixed, varied, control)}) == 4
+    all_cases = [case for record in (framing, mixed, varied, control) for case in record["cases"]]
     assert len({case["seed"] for case in all_cases}) == len(all_cases)
     assert len({case["id"] for case in all_cases}) == len(all_cases)
 
@@ -134,13 +146,84 @@ def test_default_profile_has_a_separate_revision_and_output_directory(dataset):
     ],
 )
 def test_mixed_profile_covers_distance_for_each_condition(dataset, condition, distances):
-    record = probe.build_plan(dataset)
+    record = probe.build_plan(dataset, profile="mixed")
     assert Counter(
         case["distance"] for case in record["cases"] if case["condition"] == condition
     ) == Counter(distances)
     assert {case["clutter"] for case in record["cases"]} == {"low", "moderate", "high"}
     assert len({case["background"] for case in record["cases"]}) >= 4
     assert any(case["distractors"] != "none" for case in record["cases"])
+
+
+def test_framing_profile_covers_all_borders_and_distance_at_each_condition(dataset):
+    record = probe.build_plan(dataset, profile="framing")
+    cases = record["cases"]
+    conditions = ("ordinary", "partial", "heavy", "multiple")
+    assert [case["id"] for case in cases] == [
+        f"occlusion-v5-{condition}-{index:03d}" for condition in conditions for index in range(1, 4)
+    ]
+    for condition in conditions:
+        assert Counter(case["distance"] for case in cases if case["condition"] == condition) == {
+            "close": 1,
+            "medium": 1,
+            "wide": 1,
+        }
+    assert {case["placement"] for case in cases} == {
+        "left",
+        "right",
+        "top",
+        "bottom",
+        "top-left",
+        "top-right",
+        "bottom-left",
+        "bottom-right",
+    }
+    assert {case["truncation"] for case in cases} == {"none"}
+    assert {case["clutter"] for case in cases} == {"low", "moderate", "high"}
+    assert len({case["background"] for case in cases}) >= 4
+    assert any(case["distractors"] != "none" for case in cases)
+
+
+@pytest.mark.parametrize(
+    "fault",
+    [
+        "missing-framing",
+        "blank-framing",
+        "placement-type",
+        "placement",
+        "truncation",
+        "placement-coverage",
+        "distance-coverage",
+    ],
+)
+def test_framing_manifest_rejects_missing_intentions_or_invalid_composition(
+    dataset, tmp_path, monkeypatch, fault
+):
+    source = probe.ROOT / "experiments/flux2-occlusion-probe-v5/prompts.json"
+    cases = json.loads(source.read_text("utf-8"))
+    if fault == "missing-framing":
+        cases[0].pop("framing")
+    elif fault == "blank-framing":
+        cases[0]["framing"] = " "
+    elif fault == "placement-type":
+        cases[0]["placement"] = 1
+    elif fault == "placement":
+        cases[0]["placement"] = "centre"
+    elif fault == "truncation":
+        cases[0]["truncation"] = "partial"
+    elif fault == "placement-coverage":
+        for case in cases:
+            case["placement"] = "left"
+    else:
+        cases[0]["distance"] = cases[1]["distance"]
+    fake_root = tmp_path / "root"
+    changed_file = fake_root / "experiments/flux2-occlusion-probe-v5/prompts.json"
+    changed_file.parent.mkdir(parents=True)
+    changed_file.write_text(json.dumps(cases), "utf-8")
+    monkeypatch.setattr(probe, "ROOT", fake_root)
+    with pytest.raises(ValueError):
+        probe.build_plan(dataset, output_dir=tmp_path / "probe")
+    assert not (tmp_path / "probe").exists()
 
 
 def test_invalid_profile_is_refused(dataset, tmp_path):
@@ -225,7 +308,7 @@ def test_reference_override_is_restricted_to_selected_full_ids(dataset, referenc
         probe.build_plan(dataset, reference_id=reference_id)
 
 
-@pytest.mark.parametrize("profile", [None, "mixed", "varied", "control"])
+@pytest.mark.parametrize("profile", [None, "framing", "mixed", "varied", "control"])
 def test_dry_run_cli_has_no_output_writes_or_model_calls(
     dataset, tmp_path, monkeypatch, capsys, profile
 ):
@@ -241,7 +324,7 @@ def test_dry_run_cli_has_no_output_writes_or_model_calls(
         args.extend(["--profile", profile])
     assert probe.main(args) == 0
     record = json.loads(capsys.readouterr().out)
-    assert record["status"] == "planned" and record["profile"] == (profile or "mixed")
+    assert record["status"] == "planned" and record["profile"] == (profile or "framing")
     assert not output.exists()
     assert before == {
         str(path): path.read_bytes() for path in tmp_path.rglob("*") if path.is_file()
@@ -266,7 +349,7 @@ def fake_generate(record, *, fail=False):
 
 
 @pytest.mark.parametrize("full_reference", [False, True])
-@pytest.mark.parametrize("profile", ["mixed", "varied", "control"])
+@pytest.mark.parametrize("profile", ["framing", "mixed", "varied", "control"])
 def test_run_saves_derived_reference_and_profile_cases_with_original_provenance(
     dataset, tmp_path, monkeypatch, full_reference, profile
 ):
@@ -291,7 +374,7 @@ def test_run_saves_derived_reference_and_profile_cases_with_original_provenance(
     saved = json.loads((output / "probe-plan.json").read_text())
     generated = json.loads((output / "images/manifest.json").read_text())
     assert saved["status"] == generated["status"] == "generated_unreviewed"
-    expected_count = 12 if profile == "mixed" else 6
+    expected_count = 12 if profile in {"framing", "mixed"} else 6
     assert len(calls) == 1 and len(calls[0]["cases"]) == expected_count
     assert len(generated["images"]) == expected_count
     assert generated["reference"]["source_id"] == reference["original_sha256"]
@@ -305,6 +388,10 @@ def test_run_saves_derived_reference_and_profile_cases_with_original_provenance(
     assert generated["probe"]["condition_counts"] == record["condition_counts"]
     assert generated["probe"]["case_intentions"] == record["case_intentions"]
     assert generated["cases"] == record["cases"]
+    if profile == "framing":
+        for case in generated["cases"]:
+            for field in ("placement", "framing", "truncation"):
+                assert generated["probe"]["case_intentions"][case["id"]][field] == case[field]
 
 
 def test_run_uses_the_prompt_file_recorded_in_the_plan(dataset, tmp_path, monkeypatch):
@@ -411,7 +498,7 @@ def test_mixed_manifest_requires_all_nonempty_string_intentions(
     changed_file.write_text(json.dumps(cases), "utf-8")
     monkeypatch.setattr(probe, "ROOT", fake_root)
     with pytest.raises(ValueError, match="intentions|intention fields"):
-        probe.build_plan(dataset, output_dir=tmp_path / "probe")
+        probe.build_plan(dataset, profile="mixed", output_dir=tmp_path / "probe")
     assert not (tmp_path / "probe").exists()
 
 
@@ -443,16 +530,17 @@ def test_mixed_manifest_rejects_changed_case_identity_or_scenario_matrix(
     changed_file.write_text(json.dumps(cases), "utf-8")
     monkeypatch.setattr(probe, "ROOT", fake_root)
     with pytest.raises(ValueError):
-        probe.build_plan(dataset, output_dir=tmp_path / "probe")
+        probe.build_plan(dataset, profile="mixed", output_dir=tmp_path / "probe")
     assert not (tmp_path / "probe").exists()
 
 
 @pytest.mark.parametrize(
     "field", ["planned_generation_count", "condition_counts", "case_intentions"]
 )
-def test_run_refuses_changed_mixed_profile_metadata_before_writing(dataset, tmp_path, field):
+@pytest.mark.parametrize("profile", ["framing", "mixed"])
+def test_run_refuses_changed_profile_metadata_before_writing(dataset, tmp_path, field, profile):
     output = tmp_path / "probe"
-    record = probe.build_plan(dataset, output_dir=output)
+    record = probe.build_plan(dataset, profile=profile, output_dir=output)
     record[field] = {
         "planned_generation_count": 6,
         "condition_counts": {"partial": 3, "heavy": 3},
