@@ -89,9 +89,11 @@ For local routes and the export command, see the [app README](https://github.com
 The current generation trials use fixed prompts. They do not demonstrate a trained duck detector changing generation or selecting hard candidates yet.
 
 The [current collection plan](flux2-klein-mac.md#generate-the-occlusion-experiment-collection)
-budgets 30 pilot candidates plus 53 main candidates, for 83 candidates and a
-55-image approval target. A later 67-candidate extension gives 150 candidates
-for 100 approvals. Historical gallery images remain evidence of the earlier
+uses one 150-candidate pool with varied occlusion, body parts, poses, scenes,
+clutter, distractors, central and border placements, and five target sizes.
+Select and freeze 55 images, labels and groups, then add 45 from the same pool
+to reach 100. Candidate counts do not guarantee approvals. Historical gallery
+images remain evidence of the earlier
 trials; they do not automatically count towards either approved collection.
 The separate [synthetic fine-tuning commands](synthetic-finetuning.md) support
 SF55 and SF100 after generation, selection, annotation and independent review.

@@ -37,24 +37,23 @@ See the [site README](app/README.md) to run it locally or preview the export. Fo
 [current occluded-duck experiment protocol](docs/occlusion-experiment.md) for the
 B0, SF55 and SF100 comparison. The earlier completion plan records the previous schedule.
 
-The first 30-image pilot generated files but did not reliably produce the
-requested occlusion. All candidates remain unreviewed, and no approved
-synthetic collection exists yet. **Stop before the main batch.** Review feedback
-on the mixed probe reports useful images but insufficient edge placement and
-extreme changes in target size. Those outputs have not been independently
-reviewed here. Use the
-[12-image framing probe](docs/flux2-klein-mac.md#controlled-occlusion-probe)
-to request ducks near all four edges and corners, with extreme close-ups,
-medium views and extreme wide views. Ordinary, partially occluded, heavily
-occluded and multiple-duck cases each cover those three sizes. Backgrounds,
-clutter, non-duck distractors, visible parts and poses also vary. The prompt
-requests the whole duck inside the frame; clipping at an edge is separate
-from occlusion. Earlier profiles remain available for comparison.
-Review actual image contents and apply the manual
-gate before another full pilot. The targets remain
-55 and 100 approved synthetic images, but current results do not support the
-earlier 83/150-candidate allowances. See
-[the pilot review](experiments/flux2-occlusion-pilot-20261022-review/results.md).
+The [full Mac batch](docs/flux2-klein-mac.md#generate-the-occlusion-experiment-collection)
+now plans 150 candidates in one pool. Revision `occlusion-v6` combines varied
+occlusion and visible body parts, rotated, balanced and wedged poses,
+backgrounds, clutter and non-duck distractors. It includes central placements,
+all four edges and corners, and five target sizes from extreme close-ups to
+extreme wide views. Ten original training references supply labelled-duck
+crops with 15% padding. Review the actual images, select and freeze 55, then
+add 45 from the same pool to reach 100. Keep all 55 images, labels and groups
+unchanged inside the 100-image collection. A 150-candidate pool allows
+rejections but does not guarantee 100 suitable images.
+
+The [first pilot review](experiments/flux2-occlusion-pilot-20261022-review/results.md)
+records earlier occlusion failures. Those historical images remain unreviewed;
+they do not automatically join the new collection. The preserved
+[probe profiles](docs/flux2-klein-mac.md#controlled-occlusion-probe) remain
+available for optional diagnostics. Prompt intentions and software checks do
+not establish image quality or annotation approval.
 No additional real images enter either fine-tuning run. The [synthetic fine-tuning guide](docs/synthetic-finetuning.md)
 provides preparation, independent-review audits, a plan command and the
 SF55/SF100 training commands. Both runs must start from the saved baseline;
@@ -120,5 +119,5 @@ The [generator evidence guide](docs/generator-evidence.md) inventories the uploa
 ## Immediate decisions
 
 1. Reserve new real capture groups for validation and sealed test, then calibrate visible-extent annotations and object-level occlusion labels.
-2. Inspect the framing probe plan, run it on the Mac and review actual edge placement, extreme target sizes, truncation, occlusion, visible body parts, poses, clutter, distractors and backgrounds. Repeat usable patterns with a second training reference before a fresh revised full pilot; do not start the main batch from the old pilot.
+2. Inspect the full 150-candidate plan and generate it on the Mac. Review actual edge placement, target sizes, truncation, occlusion, visible body parts, poses, clutter, distractors and backgrounds. Record rejected cases and any missing coverage before selecting the collections.
 3. Prepare and independently review the collections, then use the synthetic fine-tuning plan and training commands. Keep the 55 images fixed within the 100-image collection and start both SF55 and SF100 independently from B0.

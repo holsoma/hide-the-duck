@@ -260,11 +260,13 @@ the saved baseline, with the fixed 55 approved synthetic images retained within
 the 100-image collection. No additional real images enter training; newly
 collected real photographs supply validation and sealed test only.
 
-The generation wrapper defaults to a dry-run `--stage pilot` plan for 30
-candidates. `--stage main` adds 53 candidates for an 83-candidate budget and 55
-approval target. After reviewing the 55-image collection, `--stage extension`
-adds 67, giving 150 candidates for
-100 approvals. Only `--run` generates images, on an Apple Silicon Mac. Use
+The generation wrapper defaults to a dry-run `--stage full` plan for one pool
+of 150 candidates. It combines varied occlusion, body parts, poses, scenes,
+clutter, distractors, central and border placements, and five target sizes.
+Review and freeze 55 images, labels and groups, then add 45 from the same pool
+for the 100-image collection. The first 55 stay unchanged within the 100.
+Generating 150 candidates does not guarantee 100 suitable images. Only
+`--run` generates images, on an Apple Silicon Mac. Use
 [the synthetic fine-tuning guide](../docs/synthetic-finetuning.md) for
 single-split dataset preparation, independent-review audits, plan checks and
 the separate SF55/SF100 training commands. No training result is claimed by

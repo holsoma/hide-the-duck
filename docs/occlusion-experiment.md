@@ -134,107 +134,74 @@ photographs. Neither a prompt's requested count nor a detector's count is a labe
 
 ## 3. Generate and select synthetic candidates
 
-**Stop before the main stage.** The original 30-image pilot generated files,
-but did not reliably produce the requested occlusion. Its records and PNG
-hashes have been verified; image validity and annotation review remain pending.
-See [the visual review](../experiments/flux2-occlusion-pilot-20261022-review/results.md).
-No approved synthetic collection exists from that pilot, and no detector
-performance or numeric occlusion fraction has been measured from it.
+Generate one pool of **150 candidates** on the Mac, then select and freeze
+55 approved images. Add 45 from the same pool to make 100, retaining the
+first 55 images, labels and capture groups unchanged. Inspect the full plan
+before generation:
 
-Review feedback on the mixed probe reports useful images but insufficient
-edge placement and extreme changes in target size. Those outputs have not
-been independently inspected here. Run the
-[framing probe](flux2-klein-mac.md#controlled-occlusion-probe) next. The default
-`--profile framing` has 12 cases: three ordinary, three partial, three heavy
-and three multiple-duck requests. Each condition covers extreme close,
-medium and extreme wide views. The complete primary duck is requested at
-70 to 85%, 20 to 30% or 4 to 6% of image width, respectively. A visible part
-must lie within 1 to 2% of the named frame border, with all four edges and
-corners represented across the plan. Corner cases use both named borders.
-Every complete duck must fit inside the frame: intended truncation is none.
-Clipping by the image border is separate from occlusion by another object.
+```bash
+python scripts/generate_occlusion_batch.py --stage full
+python scripts/generate_occlusion_batch.py --stage full --run
+```
 
-Each multiple-duck case requests exactly two ducks. The extreme close-up
-puts one large duck in the foreground and a smaller duck, 8 to 12% of image
-width, in the background at a different depth. Medium and extreme wide pairs
-use separate edges, with each duck at the requested size. Backgrounds,
-clutter, non-duck distractors, visible parts and rotated, balanced or wedged
-poses also vary. Prompts are recorded in
-`experiments/flux2-occlusion-probe-v5/prompts.json`, seeds 690001 to 690012.
-Their `placement`, `framing` and `truncation` fields, together with the
-existing scene and occlusion fields, record intentions, not measured contents
-or labels. The new profile needs visual review; software checks cannot
-establish whether these requests produced suitable images.
+The default is the same full plan without generation. Revision `occlusion-v6`
+uses ten validated original training references, each cropped around its
+labelled duck with 15% padding on each side. The original photographs are
+unchanged. Source hashes, capture groups, labelled boxes, crop coordinates
+and model-input checksums remain recorded. These are reference crops, not
+masks or inpainting instructions for the generated image.
 
-`--profile mixed` preserves the twelve v4 cases, including a no-duck scene.
-`--profile varied` preserves the six v3 pose cases, and `--profile control`
-preserves the six v2 fixed-card cases. Their seeds remain unchanged. The framing
-probe has no negative case; the approved collections still require negatives.
+The plan combines partial and heavy occlusion with different visible body
+parts, rotated, balanced and wedged poses, backgrounds, clutter and non-duck
+distractors. It includes central placements, all four edges and all four
+corners. Positive conditions cover five intended complete primary-duck
+widths: extreme close 70 to 85%, close 40 to 55%, medium 20 to 30%, wide 10 to
+14%, and extreme wide 4 to 6% of image width. The whole duck should remain
+inside the frame, including anatomy hidden by an object. Image-border
+clipping is separate from occlusion. No-duck cases have no target size.
 
-The default padded reference crop reduces background context while retaining
-original source hashes, group and crop metadata. It is not a mask or inpainting
-operation. Compare the full-reference option when testing the conditioning
-choice; bulk generation still uses full references and separate `occlusion-v2`
-prompts. A successful cropped probe does not validate that bulk
-path. Integrate and record chosen prompt or conditioning changes before a new
-full pilot.
+Prompt metadata records intentions, not measured contents or labels. Review
+actual visible parts, placement, framing, truncation, target size, clutter,
+distractors, background, pose, support, duck count and rejection reason.
+Check visible duck parts at the requested edges, rather than an imagined
+hidden outline. Rotation, balance, small size or standing beside an object
+is not occlusion. An opaque foreground object must hide part of the duck.
+Reject impossible supports, fused objects and unresolved fragments, including
+tiny heavily hidden ducks that cannot be identified reliably. Confirm every
+negative and do not label distractors as ducks. Do not infer hidden-body
+sizes or visibility percentages from the visible annotation box.
 
-Require at least two usable partial and two usable heavy images after reviewing
-their actual categories. Check visible body parts and pose variety separately:
-six heads above a barrier do not pass. Also check actual edge and corner
-placements, extreme target sizes, clutter, distractors and background variety.
-Inspect visible duck parts near the named borders; an imagined hidden outline
-does not meet the placement request. Record each image's visible parts,
-placement, framing, truncation, distance, clutter, distractors, background,
-pose, support, duck count and rejection reason. Rotation or balance alone is
-not occlusion. Unexpected clipping cannot satisfy an occlusion request.
-A small tail or body fragment must still identify a duck clearly. Reject
-unresolved fragments and record the case as a failure; do not silently drop
-failed extreme-wide examples from the coverage review. Confirm negatives in
-the mixed profile and collection candidates, and do not label distractors as
-ducks. Distance and framing tags describe intended complete-target scale,
-not measured visible-box size. Record missing edge, scale or scene coverage
-and revise failed cases before scaling. If all wide occluded targets fail,
-keeping only close targets does not pass this check. Do not infer hidden-body
-dimensions from visible boxes.
-Repeat usable patterns with a second reference before another full pilot. The
-wrapper fixes seeds within each profile; further seeds need a separate
-recorded trial.
-This is a practical manual gate, not a code-enforced permission or a
-dependable yield estimate. No independent visual result from the framing,
-varied or mixed profile is established here. If the gate fails, change the method before
-scaling generation. A successful 12-image probe does not automatically approve
-those images or change the 55- and 100-image collection targets.
+| Main condition | Candidates | First 55 approved | Nested 100 approved |
+| --- | ---: | ---: | ---: |
+| Partial occlusion | 45 | 16 | 30 |
+| Heavy occlusion | 45 | 16 | 30 |
+| Multiple ducks | 30 | 11 | 20 |
+| No duck | 15 | 6 | 10 |
+| Ordinary | 15 | 6 | 10 |
+| Total | 150 | 55 | 100 |
 
-The approved collection targets remain:
+The pool permits rejections but does not guarantee 100 suitable images.
+Record actual acceptance counts by condition and variation, including failed
+extreme-wide cases. If all distant occluded targets fail, selecting only
+close targets does not satisfy the intended coverage. Record shortages and
+revise failed cases in a separately recorded replacement generation. Do not
+weaken review rules to fill quotas. Assign one main category per approved
+image for the table, retaining overlapping object-level and scene tags.
 
-| Main intended condition | First 55 approved | Nested 100 approved |
-| --- | ---: | ---: |
-| Partial occlusion | 16 | 30 |
-| Heavy occlusion | 16 | 30 |
-| Multiple ducks | 11 | 20 |
-| No duck | 6 | 10 |
-| Ordinary | 6 | 10 |
-| Total | 55 | 100 |
+The original 30-image pilot did not reliably produce the requested occlusion.
+Its [visual review](../experiments/flux2-occlusion-pilot-20261022-review/results.md)
+remains historical evidence; those images do not automatically join the new
+pool. The preserved [probe profiles](flux2-klein-mac.md#controlled-occlusion-probe)
+remain available as optional diagnostics: framing v5, mixed v4, varied v3 and
+control v2 retain their prompts and seeds. The full batch now incorporates
+cropped references and the expanded variations, so another probe is not a
+prerequisite. Software checks and previous feedback do not establish the
+quality or acceptance rate of the new outputs.
 
-The original 83- and 150-candidate plans used a 1.5-times allowance, implicitly
-expecting roughly two-thirds usable yield. The present occlusion failures do
-not support that allowance. After the controlled gate, measure human-reviewed
-usable yield by actual condition and revise budgets transparently, including
-failed probes and replacement generations in the cost. A zero-yield condition
-requires redesign before generating a large pool. Do not weaken review rules
-to reach a count.
-
-The bulk script now records revision `occlusion-v2`, `v2-` case IDs and seeds
-starting at 650001. Occlusion prompts constrain the camera to a low horizontal
-view and specify an occluder between camera and duck with a visible boundary.
-Their effectiveness remains unverified. After resolving crop versus full
-reference and passing the probe gate, generate a fresh full pilot for that
-revision. Do not combine the old 30-image pilot with a revised 53-image main
-stage as one consistent 83-image plan. Keep the original files and manifests
-unchanged, with any later individual acceptance or reclassification recorded
-explicitly. Assign one main category per approved image for the quotas while
-retaining all actual object-level and scene tags.
+The compatibility stages `pilot`, `main` and `extension` are disjoint subsets
+of the same v6 full plan, with matching case IDs, seeds and references. Do not
+run these subsets as well as `full`, which would repeat candidates. Keep old
+pilot and probe records separate from the new full batch.
 
 Before detector scoring, fix candidate IDs, category quotas, acceptance rules
 and a deterministic selection order within each category. Review target

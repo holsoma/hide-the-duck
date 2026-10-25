@@ -46,19 +46,22 @@ and a deterministic selection order, with detector scores hidden during image
 selection. Use the saved baseline for annotation proposals after selection;
 its confidence or failure must not decide collection membership.
 
-Generate 30 pilot candidates and 53 more for a first budget of 83 candidates,
-aiming for 55 approved images. For the planned 100-image approved set, generate
-67 additional candidates, making a total of 150 candidates. These practical
-budgets allow rejection, but do not guarantee enough valid images.
+Generate one pool of 150 candidates using
+[the full Mac batch](flux2-klein-mac.md#generate-the-occlusion-experiment-collection).
+Select and freeze 55, then add 45 from the same pool for the 100-image set.
+Review actual occlusion, body parts, poses, backgrounds, clutter, distractors,
+central and border placements, and target sizes. The pool allows rejection,
+but does not guarantee enough valid images. Record shortages and failed
+variations; do not lower the acceptance standard to fill the counts.
 
-| Main condition | 83 candidates | 55 approved | 150 candidates | 100 approved |
-| --- | ---: | ---: | ---: | ---: |
-| Partial occlusion | 24 | 16 | 45 | 30 |
-| Heavy occlusion | 24 | 16 | 45 | 30 |
-| Multiple ducks | 17 | 11 | 30 | 20 |
-| No duck | 9 | 6 | 15 | 10 |
-| Ordinary | 9 | 6 | 15 | 10 |
-| Total | 83 | 55 | 150 | 100 |
+| Main condition | Candidates | Frozen 55 approved | Nested 100 approved |
+| --- | ---: | ---: | ---: |
+| Partial occlusion | 45 | 16 | 30 |
+| Heavy occlusion | 45 | 16 | 30 |
+| Multiple ducks | 30 | 11 | 20 |
+| No duck | 15 | 6 | 10 |
+| Ordinary | 15 | 6 | 10 |
+| Total | 150 | 55 | 100 |
 
 Review duck identity, scene validity and the intended difficulty. Annotate every accepted candidate, then review the labels before approving it into the hard-example collection. Record the source, generation settings, detector checkpoint, predictions, review decision and capture group. Keep related candidates in the same group and exclude rejected or unreviewed outputs from training.
 

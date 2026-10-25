@@ -4,15 +4,51 @@ Keep thin command-line wrappers here. Reusable logic belongs in `src/hide_duck/`
 Scripts that require project environment settings must load `.env` explicitly
 through `hide_duck.config.load_environment` or `load_config`.
 
+`generate_occlusion_batch.py` defaults to a full plan of 150 candidates with
+revision `occlusion-v6`. It uses ten validated original training references,
+each cropped around its labelled duck with 15% padding. The source photographs,
+hashes and capture groups are preserved with crop metadata. Generation uses
+the existing pinned FLUX.2 Mac runner.
+
+```bash
+python scripts/generate_occlusion_batch.py --stage full
+python scripts/generate_occlusion_batch.py --stage full --run
+```
+
+The pool requests 45 partial, 45 heavy, 30 multiple-duck, 15 no-duck and
+15 ordinary candidates. It combines varied visible body parts, rotated,
+balanced and wedged poses, backgrounds, clutter and non-duck distractors.
+Positive cases include central placements, all four edges and corners, and
+five requested complete-duck widths: extreme close 70 to 85%, close 40 to 55%,
+medium 20 to 30%, wide 10 to 14% and extreme wide 4 to 6% of image width.
+Clipping at the image border is separate from occlusion; the intended complete
+duck stays inside the frame. These are prompt intentions, not verified labels.
+
+Review the images and select 55, then freeze their images, labels and capture
+groups. Add 45 from the same pool for the 100-image collection, retaining all
+55 unchanged. Reject malformed, unidentifiable or unsuitable images and record
+missing variation; 150 candidates do not guarantee 100 approvals. Select by
+the predeclared order, validity and diversity rules with detector scores hidden.
+Use the baseline for annotation proposals after selection.
+
+Omitting `--stage full` selects the same full plan. The compatibility stages
+`pilot`, `main` and `extension` are disjoint subsets of that same v6 plan,
+retaining the same case IDs, seeds and references. Do not run these subsets
+in addition to `full`, which would repeat candidates. Without `--run`, the
+wrapper prints the plan without writing outputs or downloading weights.
+Generation requires an Apple Silicon Mac; public weights need no `.env`
+credentials. See [the Mac instructions](../docs/flux2-klein-mac.md#generate-the-occlusion-experiment-collection).
+
 The original 30-image occlusion pilot did not reliably produce the requested
-occlusion. Its images remain unreviewed. Stop before the main stage and read
+occlusion. Its images remain unreviewed historical evidence. See
 [the pilot review](../experiments/flux2-occlusion-pilot-20261022-review/results.md).
 
 Review feedback on the mixed probe reports useful images but insufficient
 edge placement and extreme changes in target size. Those outputs have not
 been independently inspected here.
 
-`generate_occlusion_probe.py` now defaults to `--profile framing`: 12 prompts
+For optional diagnostics, `generate_occlusion_probe.py` defaults to
+`--profile framing`: 12 prompts
 in `experiments/flux2-occlusion-probe-v5/prompts.json`, seeds 690001 to 690012.
 Ordinary, partial, heavy and multiple-duck conditions each have three cases:
 extreme close, medium and extreme wide. Requested complete-duck widths are
@@ -69,38 +105,17 @@ Reject unresolved small or heavily hidden fragments and impossible supports,
 recording failed extreme-wide cases rather than omitting them from review.
 Distance and framing tags describe intended complete-target scale, not measured
 visible-box size. Do not infer hidden-body dimensions from visible boxes.
-Record missing edge, scale or scene coverage and revise failed cases before
-scaling, including when every wide occluded target fails. Repeat usable
-patterns with a second reference before a
-fresh full pilot. Seeds are fixed within each profile;
-further seeds need a separate recorded trial. The gate is guidance, not enforced
-by the batch script. Software checks do not establish image quality, and no
+Record missing edge, scale or scene coverage and revise failed cases,
+including when every wide occluded target fails. A second training reference
+can test whether a usable pattern depends on one source image.
+Seeds are fixed within each profile;
+further seeds need a separate recorded trial. These diagnostics are optional;
+the full batch already incorporates the crop and expanded variations.
+Software checks do not establish image quality, and no
 independent visual review of the framing, varied or mixed outputs is claimed
 here. The probe does not approve images or change the 55- and
 100-image targets. See
 [the probe instructions](../docs/flux2-klein-mac.md#controlled-occlusion-probe).
-
-`generate_occlusion_batch.py` records revised `occlusion-v2` prompts, fresh
-650001-series seeds and `v2-` case IDs. It delegates image generation to the
-existing pinned FLUX.2 Mac runner. Its scheduling stages remain:
-
-- `--stage pilot`: 30 candidates, also the default stage.
-- `--stage main`: 53 more candidates after a satisfactory pilot of the same revision.
-- `--stage extension`: 67 further candidates after reviewing the first collection.
-
-The approved targets remain 55 and 100 images, with the first 55 frozen inside
-the 100. The old 83/150-candidate allowances do not reliably fill those quotas
-at the observed occlusion quality; revise budgets from reviewed condition
-yield after the occlusion and variety checks. Do not mix the old pilot and a
-new main stage as one consistent plan. The probe's crop and framing, varied or mixed
-prompts are diagnostic; bulk generation still uses full references and separate
-v2 prompts. Integrate and record any chosen changes before reviewing a fresh
-full pilot of that configuration.
-
-Without `--run`, the wrapper only prints the plan. It does not write generation
-outputs, download weights or generate images. Generation with `--run` requires
-an Apple Silicon Mac. Public model weights do not require `.env` credentials.
-See [the Mac instructions](../docs/flux2-klein-mac.md#generate-the-occlusion-experiment-collection).
 
 The planned comparison is B0 against SF55 and SF100. Both fine-tuning
 runs start independently from `checkpoints/baseline-20261006.pt`, use synthetic

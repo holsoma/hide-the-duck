@@ -30,10 +30,12 @@ the 100-image collection.
 
 Generate the offline synthetic collection with the
 [FLUX.2 Mac batch workflow](flux2-klein-mac.md#generate-the-occlusion-experiment-collection):
-30 pilot candidates, then 53 more, aiming for 55 approved images from 83
-candidates. After reviewing the 55-image collection, a 67-candidate extension brings the total to 150
-candidates for 100 approvals. The default stage is a pilot dry run; only
-`--run` starts generation, and it requires an Apple Silicon Mac.
+one pool of 150 candidates covering varied occlusion, body parts, poses,
+scenes, clutter, distractors, central and border placements, and five target
+sizes. Review and freeze 55 images, labels and groups, then add 45 from the
+same pool for the 100-image collection. The default `--stage full` is a dry run; only
+`--run` starts generation, and it requires an Apple Silicon Mac. Generating
+150 candidates does not guarantee 100 suitable images.
 
 1. For the real-only baseline, follow the [working Apple Silicon commands](baseline.md).
 2. Use the [synthetic fine-tuning guide](synthetic-finetuning.md) to prepare single-split datasets, complete reviews, audit the plan and run SF55 and SF100 independently from B0. The [experiment procedure](experiments.md) defines the comparison.

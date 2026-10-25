@@ -271,18 +271,22 @@ prepare training-only synthetic datasets and a separate validation-only real
 dataset. The dedicated trainer requires both independently reviewed inputs;
 exporting labels alone does not establish training readiness.
 
-Generate 30 pilot candidates and 53 more, aiming for 55 approved images from
-83 candidates. For the 100-image extension, plan 67 further candidates, making
-150 total. These budgets allow rejections but do not guarantee acceptance.
+Generate one pool of 150 candidates using
+[the full Mac batch](flux2-klein-mac.md#generate-the-occlusion-experiment-collection).
+Review and select 55, then add 45 from the same pool to reach 100. The plan
+varies occlusion, visible body parts, poses, backgrounds, clutter, distractors,
+central and border placements, and five target sizes. Check those variations
+in the actual images. The pool allows rejections but does not guarantee enough
+suitable images; record shortages without weakening the acceptance rules.
 
-| Main condition | First 83 candidates | Frozen 55 approved | Total 150 candidates | Nested 100 approved |
-| --- | ---: | ---: | ---: | ---: |
-| Partial occlusion | 24 | 16 | 45 | 30 |
-| Heavy occlusion | 24 | 16 | 45 | 30 |
-| Multiple ducks | 17 | 11 | 30 | 20 |
-| No duck | 9 | 6 | 15 | 10 |
-| Ordinary | 9 | 6 | 15 | 10 |
-| Total | 83 | 55 | 150 | 100 |
+| Main condition | Candidates | Frozen 55 approved | Nested 100 approved |
+| --- | ---: | ---: | ---: |
+| Partial occlusion | 45 | 16 | 30 |
+| Heavy occlusion | 45 | 16 | 30 |
+| Multiple ducks | 30 | 11 | 20 |
+| No duck | 15 | 6 | 10 |
+| Ordinary | 15 | 6 | 10 |
+| Total | 150 | 55 | 100 |
 
 Use one main category for quota counting and preserve overlapping object and
 scene tags separately. Freeze and checksum the 55-image manifest before

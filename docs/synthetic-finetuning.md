@@ -36,7 +36,16 @@ fine-tuning runs.
 
 ## Prepare the fixed synthetic collections
 
-Generate candidates using [the Mac workflow](flux2-klein-mac.md#generate-the-occlusion-experiment-collection).
+Generate one pool of 150 candidates using
+[the Mac workflow](flux2-klein-mac.md#generate-the-occlusion-experiment-collection):
+`python scripts/generate_occlusion_batch.py --stage full --run` in the separate
+`.venv-flux` environment on the Mac. The full plan includes varied occlusion,
+visible body parts, poses, backgrounds, clutter, distractors, edge and corner
+placements, and five target sizes. These are prompt intentions; review the
+actual images and record failures. Select 55 images from this pool, freeze
+their images, labels and capture groups, then add 45 from the same pool for
+SF100. Generating 150 candidates does not guarantee 100 suitable images.
+
 Select images without viewing detector scores, using the predeclared order,
 acceptance rules and these image quotas:
 

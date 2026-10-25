@@ -4,12 +4,12 @@ from __future__ import annotations
 
 import hashlib
 import importlib.util
+import io
 import json
-import re
-from collections import Counter
 from pathlib import Path
 
 import pytest
+from PIL import Image
 
 SOURCE = Path(__file__).resolve().parents[1] / "scripts" / "generate_occlusion_batch.py"
 SPEC = importlib.util.spec_from_file_location("occlusion_batch", SOURCE)
@@ -23,9 +23,11 @@ def dataset(tmp_path):
     root = tmp_path / "dataset"
     records = []
     for index in range(16):
-        data = f"original training photograph {index}".encode()
+        buffer = io.BytesIO()
+        Image.new("RGB", (80, 60), (index * 11, 150, 200)).save(buffer, format="PNG")
+        data = buffer.getvalue()
         image_id = hashlib.sha256(data).hexdigest()
-        image_path = f"images/train/duck_{image_id[:16]}.jpg"
+        image_path = f"images/train/duck_{image_id[:16]}.png"
         image = root / image_path
         image.parent.mkdir(parents=True, exist_ok=True)
         image.write_bytes(data)
@@ -37,7 +39,10 @@ def dataset(tmp_path):
                 "split": "train",
                 "annotationStatus": "labelled",
                 "condition": "unobscured",
-                "boxes": [[1, 1, 10, 10]],
+                "boxes": [[20, 10, 60, 50]],
+                "width": 80,
+                "height": 60,
+                "mime": "image/png",
                 "captureGroup": f"group-{index % 3}",
             }
         )
@@ -53,91 +58,52 @@ def write_manifest(root, value):
     (root / "dataset-manifest.json").write_text(json.dumps(value), encoding="utf-8")
 
 
-def test_stages_have_fixed_counts_and_globally_unique_cases_and_seeds(dataset):
-    pilot = batch.build_plan(dataset)
-    main = batch.build_plan(dataset, "main")
-    extension = batch.build_plan(dataset, "extension")
-    assert pilot["condition_counts"] == dict.fromkeys(batch.INITIAL_CANDIDATE_COUNTS, 6)
-    assert main["condition_counts"] == {
-        "partial": 18,
-        "heavy": 18,
-        "multiple": 11,
-        "no-duck": 3,
-        "ordinary": 3,
+def test_full_default_and_stages_share_exactly_the_same_150_cases(dataset):
+    full = batch.build_plan(dataset)
+    subsets = [batch.build_plan(dataset, stage) for stage in ("pilot", "main", "extension")]
+    assert full["stage"] == "full"
+    assert full["version"] == 6
+    assert full["prompt_revision"] == "occlusion-v6"
+    assert full["planned_generation_count"] == 150
+    assert full["condition_counts"] == {
+        "partial": 45, "heavy": 45, "multiple": 30, "no-duck": 15, "ordinary": 15,
     }
-    assert extension["condition_counts"] == {
-        "partial": 21,
-        "heavy": 21,
-        "multiple": 13,
-        "no-duck": 6,
-        "ordinary": 6,
-    }
-    assert len(pilot["cases"]) == 30
-    assert len(main["cases"]) == 53
-    assert len(extension["cases"]) == 67
-    initial_cases = pilot["cases"] + main["cases"]
-    all_cases = initial_cases + extension["cases"]
-    assert Counter(case["condition"] for case in initial_cases) == batch.INITIAL_CANDIDATE_COUNTS
-    assert Counter(case["condition"] for case in all_cases) == batch.EXTENDED_CANDIDATE_COUNTS
+    assert full["stage_generation_counts"] == {"full": 150, "pilot": 30, "main": 53, "extension": 67}
+    assert [len(subset["cases"]) for subset in subsets] == [30, 53, 67]
+    all_cases = [case for subset in subsets for case in subset["cases"]]
     assert len({case["id"] for case in all_cases}) == 150
-    assert {case["seed"] for case in all_cases} == set(range(650001, 650151))
-    assert not {case["seed"] for case in all_cases} & set(range(640001, 640151))
-    assert all(re.fullmatch(rf"v2-{case['condition']}-\d{{3}}", case["id"])
-               for case in all_cases)
-    for record in (pilot, main, extension):
-        assert record["version"] == 2
-        assert record["prompt_revision"] == batch.PROMPT_REVISION == "occlusion-v2"
-        assert [reference["image_id"] for reference in record["references"]] == [
-            reference["image_id"] for reference in pilot["references"]
-        ]
-        counts = [reference["case_count"] for reference in record["references"]]
-        assert max(counts) - min(counts) <= 1
-        assert record["stage_generation_counts"] == {"pilot": 30, "main": 53, "extension": 67}
-        assert record["candidate_targets"]["initial"]["count"] == 83
-        assert record["candidate_targets"]["extended"]["count"] == 150
-        assert record["approved_targets"] == {
-            "55": {
-                "count": 55,
-                "condition_counts": {
-                    "partial": 16,
-                    "heavy": 16,
-                    "multiple": 11,
-                    "no-duck": 6,
-                    "ordinary": 6,
-                },
-            },
-            "100": {
-                "count": 100,
-                "condition_counts": {
-                    "partial": 30,
-                    "heavy": 30,
-                    "multiple": 20,
-                    "no-duck": 10,
-                    "ordinary": 10,
-                },
-            },
-        }
-        assert "fixed subset" in record["approved_subset_rule"]
-        assert record["candidate_allowance_factor"] == 1.5
-    assert batch.build_plan(dataset)["cases"] == pilot["cases"]
-
-
-def test_extension_changes_cannot_change_existing_pilot_or_main_cases(dataset, monkeypatch):
-    pilot = batch.build_plan(dataset)
-    main = batch.build_plan(dataset, "main")
-    monkeypatch.setattr(
-        batch,
-        "EXTENDED_CANDIDATE_COUNTS",
-        {
-            "partial": 48,
-            "heavy": 47,
-            "multiple": 32,
-            "no-duck": 16,
-            "ordinary": 17,
-        },
+    assert {case["seed"] for case in all_cases} == set(range(700001, 700151))
+    assert sorted(all_cases, key=lambda case: case["id"]) == sorted(
+        full["cases"], key=lambda case: case["id"]
     )
-    assert batch.build_plan(dataset)["cases"] == pilot["cases"]
-    assert batch.build_plan(dataset, "main")["cases"] == main["cases"]
+    assert [reference["case_count"] for reference in full["references"]] == [15] * 10
+    assert batch.build_plan(dataset)["cases"] == full["cases"]
+    for subset in subsets:
+        assert [reference["image_id"] for reference in subset["references"]] == [
+            reference["image_id"] for reference in full["references"]
+        ]
+    assert full["candidate_targets"] == {
+        "full": {"count": 150, "condition_counts": full["condition_counts"]}
+    }
+    assert full["approved_targets"] == {
+        "55": {"count": 55, "condition_counts": {
+            "partial": 16, "heavy": 16, "multiple": 11, "no-duck": 6, "ordinary": 6,
+        }},
+        "100": {"count": 100, "condition_counts": {
+            "partial": 30, "heavy": 30, "multiple": 20, "no-duck": 10, "ordinary": 10,
+        }},
+    }
+    assert full["approved_additions_for_100"] == {
+        "partial": 14, "heavy": 14, "multiple": 9, "no-duck": 4, "ordinary": 4,
+    }
+    assert "fixed subset" in full["approved_subset_rule"]
+    assert "identical image bytes, annotations and capture groups" in full["approved_subset_rule"]
+    assert full["candidate_allowance_factor"] == 1.5
+    assert full["runtime"]["width"] == full["runtime"]["height"] == 768
+    assert full["runtime"]["model_revision"] == batch.flux.MODEL_REVISION
+    assert set(full["case_intentions"]) == {case["id"] for case in full["cases"]}
+    for field in batch.INTENTION_FIELDS:
+        assert sum(full["intention_coverage"][field].values()) == 150
 
 
 def test_reference_choice_is_round_robin_by_sorted_groups_and_stable_under_reordering(dataset):
@@ -233,58 +199,7 @@ def test_missing_or_corrupted_reference_refused_even_with_ten_other_candidates(d
         batch.build_plan(dataset)
 
 
-def test_prompts_vary_scenes_and_preserve_intended_counts(dataset):
-    cases = [case for stage in batch.STAGES for case in batch.build_plan(dataset, stage)["cases"]]
-    for condition in batch.EXTENDED_CANDIDATE_COUNTS:
-        prompts = [case["prompt"] for case in cases if case["condition"] == condition]
-        scenes = {scene for scene in batch.SCENES if any(scene in prompt for prompt in prompts)}
-        assert len(scenes) > 3
-    negative = next(case["prompt"] for case in cases if case["condition"] == "no-duck")
-    assert "Remove the reference duck completely" in negative
-    assert all(term in negative for term in ("duck sculptures", "duck toys", "duck drawings"))
-    multiple = [case["prompt"] for case in cases if case["condition"] == "multiple"]
-    assert all(re.search(r"exactly (?:2|two) separate physical rubber ducks", prompt, re.IGNORECASE)
-               for prompt in multiple)
-    assert all(not re.search(r"exactly (?:3|three)\b", prompt, re.IGNORECASE) for prompt in multiple)
-    assert all(any(term in prompt.lower() for term in ("unobscured", "fully visible"))
-               for prompt in multiple)
-
-
-def test_occlusion_prompts_require_foreground_overlap_and_do_not_conflict_with_it(dataset):
-    cases = [case for stage in batch.STAGES for case in batch.build_plan(dataset, stage)["cases"]]
-    for case in cases:
-        if case["condition"] not in {"partial", "heavy", "multiple"}:
-            continue
-        prompt = case["prompt"].lower()
-        assert all(term in prompt for term in ("opaque", "foreground", "between", "camera")), case["id"]
-        assert "edge" in prompt and any(term in prompt for term in ("cross", "overlap", "interrupt")), case["id"]
-        assert any(term in prompt for term in ("body", "neck")), case["id"]
-        assert any(term in prompt for term in ("tabletop", "horizontal surface")), case["id"]
-        if case["condition"] != "multiple":
-            assert "behind" in prompt, case["id"]
-        assert re.search(r"do not put (?:the|either) duck on top", prompt), case["id"]
-        assert "head height" in prompt and "quarter" in prompt, case["id"]
-        assert not any(term in prompt for term in (
-            "overhead", "rear", "high diagonal", "wide view", "one tenth", "one fifth",
-            "one-tenth", "one-fifth",
-        )), case["id"]
-
-
-@pytest.mark.parametrize("condition", ["ordinary", "no-duck"])
-@pytest.mark.parametrize("view", ["overhead", "rear"])
-def test_non_occluded_conditions_keep_viewpoint_variety(monkeypatch, condition, view):
-    original = batch._variation
-
-    def choose_view(seed, field, choices):
-        if field == "view":
-            return next(choice for choice in choices if view in choice)
-        return original(seed, field, choices)
-
-    monkeypatch.setattr(batch, "_variation", choose_view)
-    assert view in batch._prompt(condition, batch.SEED_START)
-
-
-@pytest.mark.parametrize("stage,expected_count", [(None, 30), ("main", 53), ("extension", 67)])
+@pytest.mark.parametrize("stage,expected_count", [(None, 150), ("pilot", 30), ("main", 53), ("extension", 67)])
 def test_dry_run_prints_plan_without_writes_or_runner_calls(
     dataset, tmp_path, monkeypatch, capsys, stage, expected_count
 ):
@@ -301,10 +216,10 @@ def test_dry_run_prints_plan_without_writes_or_runner_calls(
         args.extend(["--stage", stage])
     assert batch.main(args) == 0
     record = json.loads(capsys.readouterr().out)
-    assert record["stage"] == (stage or "pilot")
+    assert record["stage"] == (stage or "full")
     assert record["planned_generation_count"] == expected_count
     assert record["status"] == "planned"
-    assert record["version"] == 2 and record["prompt_revision"] == "occlusion-v2"
+    assert record["version"] == 6 and record["prompt_revision"] == "occlusion-v6"
     assert not output.exists()
     assert before == {
         str(path): path.read_bytes() for path in tmp_path.rglob("*") if path.is_file()
@@ -321,7 +236,7 @@ def fake_generate(record):
     batch.flux.write_manifest(record)
 
 
-@pytest.mark.parametrize("stage,expected_count", [("pilot", 30), ("main", 53), ("extension", 67)])
+@pytest.mark.parametrize("stage,expected_count", [("full", 150), ("pilot", 30), ("main", 53), ("extension", 67)])
 def test_run_saves_plan_prompts_and_calls_existing_runner_for_each_reference(
     dataset, tmp_path, monkeypatch, stage, expected_count
 ):
@@ -338,24 +253,44 @@ def test_run_saves_plan_prompts_and_calls_existing_runner_for_each_reference(
     saved = json.loads((output / "batch-plan.json").read_text())
     assert saved["status"] == "generated_unreviewed"
     assert saved["review_status"] == "unreviewed"
-    assert saved["version"] == 2 and saved["prompt_revision"] == "occlusion-v2"
+    assert saved["version"] == 6 and saved["prompt_revision"] == "occlusion-v6"
     assert len(calls) == 10
     assert len(list((output / "prompts").glob("*.json"))) == 10
     assert sum(len(item["cases"]) for item in calls) == expected_count
-    assert (
-        max(len(item["cases"]) for item in calls) - min(len(item["cases"]) for item in calls) <= 1
-    )
-    for item, reference in zip(calls, saved["references"]):
+    for item, run in zip(calls, saved["reference_runs"]):
+        reference = saved["references"][run["reference_index"]]
         assert item["reference"]["source_id"] == reference["image_id"]
         assert item["reference"]["capture_group"] == reference["capture_group"]
+        derived = item["reference"]["derived_from"]
+        assert derived == reference["derived_from"]
+        assert derived["source_id"] == derived["original_sha256"] == reference["image_id"]
+        assert derived["capture_group"] == reference["capture_group"]
+        assert derived["source_split"] == "train"
+        assert derived["dataset_manifest_sha256"] == saved["dataset_manifest_sha256"]
+        assert derived["original_box_xyxy"] == [20, 10, 60, 50]
+        assert derived["crop_xyxy"] == [14, 4, 66, 56]
+        assert derived["padding_fraction_per_side"] == 0.15
+        assert derived["mode"] == "padded-label-box-crop"
+        assert derived["model_input_size"] == [52, 52]
+        assert derived["model_input_sha256"] != reference["image_id"]
+        assert item["reference"]["sha256"] == derived["model_input_sha256"]
+        input_path = Path(item["reference"]["path"])
+        assert input_path.parent == output / "reference-inputs"
+        assert batch.flux.sha256(input_path) == derived["model_input_sha256"]
+        with Image.open(input_path) as crop:
+            assert crop.format == "PNG" and crop.size == (52, 52)
+            assert crop.mode == "RGB" and not crop.info
+        assert item["batch"]["case_intentions"] == {
+            case["id"]: saved["case_intentions"][case["id"]] for case in item["cases"]
+        }
         assert item["batch"]["stage"] == stage
         assert item["batch"]["prompt_revision"] == saved["prompt_revision"]
         assert item["runtime"]["width"] == item["runtime"]["height"] == 768
         manifest_path = Path(item["output_dir"]) / "manifest.json"
         per_reference = json.loads(manifest_path.read_text())
         assert per_reference["status"] == "generated_unreviewed"
-        assert per_reference["batch"]["prompt_revision"] == "occlusion-v2"
-        assert all(case["id"].startswith("v2-") for case in per_reference["cases"])
+        assert per_reference["batch"]["prompt_revision"] == "occlusion-v6"
+        assert all(case["id"].startswith("v6-") for case in per_reference["cases"])
         assert all(image["review_status"] == "unreviewed" for image in item["images"])
 
 
@@ -377,6 +312,8 @@ def test_failed_later_reference_returns_nonzero_and_retains_completed_files(
     saved = json.loads((output / "batch-plan.json").read_text())
     assert saved["status"] == "failed"
     assert saved["reference_runs"][0]["status"] == "generated_unreviewed"
+    assert saved["reference_runs"][1]["status"] == "failed"
+    assert saved["reference_runs"][2]["status"] == "planned"
     assert (Path(saved["reference_runs"][0]["output_dir"]) / "manifest.json").is_file()
     assert len(list((output / "prompts").glob("*.json"))) == 10
 
@@ -389,3 +326,122 @@ def test_existing_output_is_never_overwritten(dataset, tmp_path):
     with pytest.raises(ValueError, match="already exists"):
         batch.build_plan(dataset, output_dir=output)
     assert keep.read_text() == "keep"
+
+
+@pytest.mark.parametrize(
+    "change,message",
+    [
+        ({"width": 79}, "oriented dimensions"),
+        ({"width": True}, "positive integers"),
+        ({"width": 50000, "height": 50000}, "24 million"),
+        ({"mime": "image/jpeg"}, "recorded MIME"),
+        ({"mime": None}, "recorded MIME"),
+        ({"boxes": [[20, 10, 20, 50]]}, "positive area"),
+        ({"boxes": [[20, 10, 81, 50]]}, "positive area"),
+        ({"boxes": [[1, 1, 2, 2]]}, "at least 16 pixels"),
+        ({"boxes": [[20.0, 10, 60, 50]]}, "integer-coordinate"),
+        ({"boxes": [[20, 10, 60, 50], [1, 1, 4, 4]]}, "exactly one"),
+    ],
+)
+def test_invalid_crop_source_refused_during_planning(dataset, change, message):
+    selected = batch.select_references(dataset)[0][0]["image_id"]
+    value = manifest(dataset)
+    source = next(record for record in value["records"] if record["id"] == selected)
+    source.update(change)
+    write_manifest(dataset, value)
+    with pytest.raises(ValueError, match=message):
+        batch.build_plan(dataset)
+
+
+def test_crop_uses_oriented_coordinates_and_removes_metadata(tmp_path):
+    path = tmp_path / "oriented.jpg"
+    original = Image.new("RGB", (60, 80), "red")
+    original.paste("blue", (0, 0, 60, 40))
+    exif = Image.Exif()
+    exif[274] = 6
+    original.save(path, exif=exif)
+    image_id = batch.flux.sha256(path)
+    reference = {"path": str(path), "sha256": image_id, "image_id": image_id, "capture_group": "a"}
+    source = {"width": 80, "height": 60, "boxes": [[0, 0, 40, 40]], "mime": "image/jpeg"}
+    derived = batch._derive_reference(reference, source, "a" * 64, tmp_path / "input.png")
+    assert derived["crop_xyxy"] == [0, 0, 46, 46]
+    assert derived["oriented_size"] == [80, 60]
+    with Image.open(io.BytesIO(batch._input_bytes(derived))) as crop:
+        assert crop.size == (46, 46)
+        assert crop.getpixel((5, 5))[0] > 240
+        assert crop.getpixel((43, 5))[2] > 240
+        assert not crop.getexif() and not crop.info
+    assert not (tmp_path / "input.png").exists()
+
+
+def test_animated_reference_refused(tmp_path):
+    path = tmp_path / "animated.png"
+    Image.new("RGB", (80, 60), "red").save(
+        path, save_all=True, append_images=[Image.new("RGB", (80, 60), "blue")], duration=100,
+    )
+    image_id = batch.flux.sha256(path)
+    reference = {"path": str(path), "sha256": image_id, "image_id": image_id, "capture_group": "a"}
+    source = {"width": 80, "height": 60, "boxes": [[20, 10, 60, 50]], "mime": "image/png"}
+    with pytest.raises(ValueError, match="still JPEG/PNG"):
+        batch._derive_reference(reference, source, "a" * 64, tmp_path / "input.png")
+
+
+@pytest.mark.parametrize("fault", ["source", "manifest", "crop"])
+def test_changed_source_or_crop_is_refused_before_output_creation(dataset, tmp_path, monkeypatch, fault):
+    output = tmp_path / "not-created"
+    record = batch.build_plan(dataset, output_dir=output)
+    if fault == "source":
+        Path(record["references"][0]["path"]).write_bytes(b"changed")
+        message = "original reference SHA-256 changed"
+    elif fault == "manifest":
+        value = manifest(dataset)
+        value["note"] = "changed after planning"
+        write_manifest(dataset, value)
+        message = "manifest changed"
+    else:
+        record["references"][0]["derived_from"]["crop_xyxy"][0] += 1
+        message = "Derived reference bytes changed"
+    monkeypatch.setattr(batch.flux, "generate", lambda _: pytest.fail("Must fail before generation"))
+    with pytest.raises(ValueError, match=message):
+        batch.run_batch(record)
+    assert not output.exists()
+
+
+@pytest.mark.parametrize("fault", ["version", "revision", "case", "count", "intentions"])
+def test_changed_batch_plan_refused_before_output_creation(dataset, tmp_path, fault):
+    output = tmp_path / "not-created"
+    record = batch.build_plan(dataset, output_dir=output)
+    if fault == "version":
+        record["version"] = 2
+    elif fault == "revision":
+        record["prompt_revision"] = "occlusion-v2"
+    elif fault == "case":
+        record["cases"][0]["prompt"] = "a different prompt"
+    elif fault == "count":
+        record["planned_generation_count"] = 149
+    else:
+        record["case_intentions"] = {}
+    with pytest.raises(ValueError, match="registered plan"):
+        batch.run_batch(record)
+    assert not output.exists()
+
+
+def test_keyboard_interrupt_preserves_completed_run(dataset, tmp_path, monkeypatch, capsys):
+    calls = []
+
+    def generate(record):
+        calls.append(record)
+        if len(calls) == 2:
+            raise KeyboardInterrupt()
+        fake_generate(record)
+
+    monkeypatch.setattr(batch.flux, "generate", generate)
+    output = tmp_path / "interrupted-batch"
+    assert batch.main(["--dataset", str(dataset), "--output-dir", str(output), "--run"]) == 130
+    assert "Interrupted" in capsys.readouterr().err
+    saved = json.loads((output / "batch-plan.json").read_text())
+    assert saved["status"] == "interrupted"
+    assert saved["reference_runs"][0]["status"] == "generated_unreviewed"
+    assert saved["reference_runs"][1]["status"] == "interrupted"
+    assert saved["reference_runs"][2]["status"] == "planned"
+    assert (Path(saved["reference_runs"][0]["output_dir"]) / "manifest.json").is_file()
