@@ -111,7 +111,7 @@ Revision `occlusion-v6` uses ten validated original training references from
 15% padding on each side, clipped to the source image boundary. The crop is a
 new PNG; source photographs are unchanged. Original hashes, capture groups,
 labelled boxes, crop coordinates and model-input checksums remain recorded.
-New real validation and test photographs must not be generator references.
+New real test photographs must not be generator references.
 
 The full plan combines partial and heavy occlusion with different visible
 body parts, rotated, balanced and wedged poses, backgrounds, clutter and
@@ -154,6 +154,55 @@ Its [review](../experiments/flux2-occlusion-pilot-20261022-review/results.md)
 remains historical evidence. Later feedback prompted the added body-part,
 scene and framing variations now used in the full batch. Earlier outputs do
 not automatically join this pool or become approved training data.
+
+## Generate separate synthetic validation images
+
+Use one fixed collection of **50 approved synthetic validation images** for
+both SF55 and SF100. Generate **75 new candidates** to allow rejection during
+review. Keep this collection separate from all 100 training images.
+
+From the repository folder on the Mac, activate the existing `.venv-flux`
+environment and inspect the new validation plan:
+
+```bash
+git pull --ff-only origin main
+source .venv-flux/bin/activate
+python scripts/generate_validation_batch.py --training-batch outputs/generator/flux2-occlusion-full-v6-20261025T111644263445Z
+```
+
+Use your actual completed training batch directory if it differs. Generate
+the planned 75 candidates with:
+
+```bash
+python scripts/generate_validation_batch.py --training-batch outputs/generator/flux2-occlusion-full-v6-20261025T111644263445Z --run
+```
+
+The planner reads the training batch's reference records, excludes those ten
+source image IDs, and selects ten other eligible original training photographs.
+It uses new scenes and seeds starting at 800001 while retaining the pinned
+FLUX.2 Mac workflow and padded reference crops. The new references may still
+share original real capture groups. Distinct reference IDs and seeds therefore
+do not establish independent real-scene validation.
+
+| Main condition | New candidates | Approved validation images |
+| --- | ---: | ---: |
+| Partial occlusion | 23 | 15 |
+| Heavy occlusion | 23 | 15 |
+| Multiple ducks | 15 | 10 |
+| No duck | 7 | 5 |
+| Ordinary | 7 | 5 |
+| Total | 75 | 50 |
+
+Review validity, actual occlusion and annotation feasibility before viewing
+model scores. Record failures and avoid duplicate images or related generated
+scene groups across training and validation. Select and freeze the 50 images,
+labels and groups before either fine-tuning run. Export them as synthetic
+**val** images and complete independent review. Candidate counts do not
+guarantee enough approved images. Keep any replacement generation recorded.
+
+Both models use the same validation set during training. New real photographs
+remain sealed for the final three-model test. See the
+[dataset preparation and training commands](synthetic-finetuning.md).
 
 ### Controlled occlusion probe
 
@@ -318,16 +367,16 @@ Record any later correction and apply it consistently to both collection
 versions before relying on training comparisons.
 
 Use baseline-assisted annotation only after image selection. Preserve all
-55 approved members when later adding 45 to reach 100. Neither approved set
-exists yet. Both SF55 and SF100 independently start from B0, with no additional
-real images in training; new real photographs supply validation and sealed
-test only. Follow [the fine-tuning guide](synthetic-finetuning.md) only after
+55 approved members when later adding 45 to reach 100. Both SF55 and SF100
+independently start from B0, with no additional real images in training. They
+share 50 separate approved synthetic validation images; new real photographs
+supply the sealed test only. Follow [the fine-tuning guide](synthetic-finetuning.md) after
 dataset preparation and independent review.
 
 The recorded 30 image calls in the first pilot total 829.1 seconds, with median
 29.11 seconds and range 21.0 to 29.8 seconds. These are historical generation-call
-timings, not end-to-end batch or review time. The new 150-candidate batch's
-duration has not been measured. The earlier
+timings, not end-to-end batch or review time. They do not establish the duration
+of the new 75-candidate validation batch. The earlier
 single-case 108-second result above describes a different historical setup.
 
 ## Run the five feasibility cases
@@ -376,7 +425,7 @@ request multiple ducks or no duck, review against that intended count and label
 the actual visible targets. A prompt is not an annotation. Reject failures and
 annotate accepted images.
 The supplied source id is provenance, not proof of a training split: use original
-real training references only. New real validation and test photographs cannot
+real training references only. New real test photographs cannot
 be generator references. Follow the [current experiment protocol](occlusion-experiment.md):
 compare the saved baseline B0 with SF55 and SF100 on fixed real
 evaluation images. Start both fine-tuning runs independently from B0, retain

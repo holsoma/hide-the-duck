@@ -58,7 +58,7 @@ same pool for the 100-image collection. The default `--stage full` is a dry run;
 - Bounding boxes only. Do not add segmentation work.
 - Generate candidates offline, never inside an inference request.
 - Keep the real hold-out test set out of training, generation inputs, candidate selection and tuning.
-- Compare B0 with SF55 and SF100, each fine-tuned independently from the saved baseline. Keep the 55 approved synthetic images fixed within the 100-image collection. Add no real training images; new real photographs supply validation and sealed test only.
+- Compare B0 with SF55 and SF100, each fine-tuned independently from the saved baseline. Keep the 55 approved synthetic images fixed within the 100-image collection. Use the same 50 approved synthetic validation images for both runs and reserve new real photographs for the sealed test. Follow [the complete commands](synthetic-finetuning.md) to generate validation candidates, train, compare and publish the final CoreWeave/W&B report.
 - For the current comparison, select synthetic candidates using predeclared condition quotas, validity criteria and a fixed order, without detector scores. Use baseline-assisted annotation only after selection.
 - A later retraining workflow may queue low-confidence predictions and human- or annotation-confirmed missed ducks for review. This proposed queue does not select the current SF55 or SF100 collections. Only approved, training-eligible inputs could enter that later retraining workflow.
 - Finish assessed dataset, training, deployment and interface work before connecting the intended CI/CD retraining pipeline. Record implementation status accurately; optional architectures, repeated seeds, adaptive generation and paper work remain later work.

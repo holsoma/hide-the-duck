@@ -39,6 +39,21 @@ wrapper prints the plan without writing outputs or downloading weights.
 Generation requires an Apple Silicon Mac; public weights need no `.env`
 credentials. See [the Mac instructions](../docs/flux2-klein-mac.md#generate-the-occlusion-experiment-collection).
 
+`generate_validation_batch.py` plans 75 separate candidates for a shared
+50-image synthetic validation collection. Pass the completed training batch
+directory so the planner excludes its ten source image IDs. It uses other
+original training references, new scenes and seeds starting at 800001:
+
+```bash
+python scripts/generate_validation_batch.py --training-batch outputs/generator/flux2-occlusion-full-v6-20261025T111644263445Z
+python scripts/generate_validation_batch.py --training-batch outputs/generator/flux2-occlusion-full-v6-20261025T111644263445Z --run
+```
+
+Use your actual training batch path if it differs. Review and freeze 50 images
+before both fine-tuning runs. This script has its own arguments; `--stage full`
+belongs to `generate_occlusion_batch.py`. See the
+[validation selection rules](../docs/flux2-klein-mac.md#generate-separate-synthetic-validation-images).
+
 The original 30-image occlusion pilot did not reliably produce the requested
 occlusion. Its images remain unreviewed historical evidence. See
 [the pilot review](../experiments/flux2-occlusion-pilot-20261022-review/results.md).
@@ -120,8 +135,9 @@ here. The probe does not approve images or change the 55- and
 The planned comparison is B0 against SF55 and SF100. Both fine-tuning
 runs start independently from `checkpoints/baseline-20261006.pt`, use synthetic
 training images only and retain the fixed 55-image collection inside the
-100-image collection. New real photographs supply validation and sealed test
-only. Use [the synthetic fine-tuning guide](../docs/synthetic-finetuning.md) for
+100-image collection. The runs share 50 approved synthetic validation images;
+new real photographs supply the sealed final test only. Use
+[the synthetic fine-tuning guide](../docs/synthetic-finetuning.md) for
 the dedicated `hide_duck.detection.finetune plan` and `train` commands after
 dataset preparation and independent review. The generation wrapper does not
 train the detector, and available training commands do not establish a result.

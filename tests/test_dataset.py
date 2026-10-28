@@ -366,12 +366,12 @@ def test_yaml_cannot_redirect_to_unreviewed_files(tmp_path: Path) -> None:
         validate_dataset(path)
 
 
-def test_only_known_training_caches_are_ignored_in_prepared_datasets(tmp_path: Path) -> None:
+def test_only_known_split_caches_are_ignored_in_prepared_datasets(tmp_path: Path) -> None:
     source = _export(tmp_path)
     output = tmp_path / "prepared"
     report = prepare_dataset(source, output)
     _approve(output)
-    for split in ("train", "val"):
+    for split in ("train", "val", "test"):
         (output / "labels" / f"{split}.cache").write_bytes(b"Generated cache, never read by audit")
     assert validate_dataset(output / "data.yaml")["dataset_fingerprint"] == report["dataset_fingerprint"]
     record = _manifest(output)["records"][0]
@@ -387,7 +387,7 @@ def test_only_known_training_caches_are_ignored_in_prepared_datasets(tmp_path: P
     with pytest.raises(DatasetError, match="object count differs"):
         validate_dataset(output / "data.yaml")
     label_path.write_bytes(original_label)
-    (output / "labels" / "test.cache").write_bytes(b"Unexpected test inference cache")
+    (output / "labels" / "unknown.cache").write_bytes(b"Unexpected cache")
     with pytest.raises(DatasetError, match="Unexpected file"):
         validate_dataset(output / "data.yaml")
     (source / "labels/train.cache").write_bytes(b"Untrusted input cache")
@@ -395,7 +395,9 @@ def test_only_known_training_caches_are_ignored_in_prepared_datasets(tmp_path: P
         prepare_dataset(source, tmp_path / "second")
 
 
-@pytest.mark.parametrize("split,source_kind", [("train", "synthetic"), ("val", "real")])
+@pytest.mark.parametrize("split,source_kind", [
+    ("train", "synthetic"), ("val", "real"), ("val", "synthetic"), ("test", "real"),
+])
 @pytest.mark.parametrize("as_zip", [False, True])
 def test_single_split_exports_keep_payload_and_review_checks(
     tmp_path: Path, split: str, source_kind: str, as_zip: bool
@@ -467,7 +469,7 @@ def test_real_baseline_still_refuses_train_only_dataset_before_model_loading(tmp
     assert not (tmp_path / "baseline-runs").exists()
 
 
-@pytest.mark.parametrize("split", ["train", "val"])
+@pytest.mark.parametrize("split", ["train", "val", "test"])
 def test_single_split_still_needs_a_labelled_duck(tmp_path: Path, split: str) -> None:
     full_export = _export(tmp_path)
     source = _batch(full_export, tmp_path / "negative-only-export", {split})
@@ -481,7 +483,7 @@ def test_single_split_still_needs_a_labelled_duck(tmp_path: Path, split: str) ->
     assert not (tmp_path / "prepared").exists()
 
 
-@pytest.mark.parametrize("required_splits", [(), ("test",), ("train", "train"), "train", ["train"], (None,)])
+@pytest.mark.parametrize("required_splits", [(), ("unknown",), ("train", "train"), "train", ["train"], (None,)])
 def test_invalid_required_splits_are_rejected_before_io(tmp_path: Path, required_splits) -> None:
     with pytest.raises(DatasetError, match="required_splits"):
         prepare_dataset(tmp_path / "absent", tmp_path / "prepared", required_splits=required_splits)
@@ -540,7 +542,9 @@ def test_yaml_membership_matches_all_audited_splits(tmp_path: Path, extra_yaml_s
         validate_dataset(yaml_path, required_splits=("train",))
 
 
-@pytest.mark.parametrize("split,source_kind", [("train", "synthetic"), ("val", "real")])
+@pytest.mark.parametrize("split,source_kind", [
+    ("train", "synthetic"), ("val", "real"), ("val", "synthetic"), ("test", "real"),
+])
 def test_single_split_prepare_and_validate_cli(
     tmp_path: Path, monkeypatch, capsys, split: str, source_kind: str
 ) -> None:

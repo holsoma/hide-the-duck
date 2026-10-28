@@ -127,7 +127,8 @@ def synthetic_details():
             "synthetic_fingerprint": "a" * 64, "synthetic_55_fingerprint": "a" * 64,
             "validation_fingerprint": "b" * 64, "comparison_fingerprint": "c" * 64,
             "baseline_sha256": "d" * 64, "synthetic_image_count": 55,
-            "validation_image_count": 30, "nested_subset_verified": True,
+            "validation_image_count": 50, "validation_source_kind": "synthetic",
+            "nested_subset_verified": True,
         },
     }
 
@@ -162,7 +163,8 @@ def test_public_run_details_ignore_wrong_types_paths_and_nonfinite_values(tmp_pa
                      "maximum_observed_draws": 3.5, "unique_images_sampled": 2},
         "provenance": {"synthetic_fingerprint": "/Users/private-user/manifest.json",
                        "baseline_sha256": {"token": "secret-token"},
-                       "synthetic_image_count": 55, "nested_subset_verified": "true"},
+                       "synthetic_image_count": 55, "nested_subset_verified": "true",
+                       "validation_source_kind": "/Users/private-user/synthetic"},
     })
     safe = public_config(effective, audit, report)
     assert safe["sampling"] == {"observed_draws": 16}

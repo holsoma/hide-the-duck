@@ -2,7 +2,19 @@
 
 ## Validation versus hold-out test
 
-Real validation data may be used to choose checkpoints, thresholds, training settings and deployment formats. Record every choice. Under the [current experiment protocol](occlusion-experiment.md), new real photographs supply validation and sealed test only; they cannot enter training, generator references or prompt development.
+Under the [current experiment protocol](occlusion-experiment.md), SF55 and SF100
+share the same 50 approved synthetic validation images for checkpoint and
+setting selection. Generate these separately from the 100 synthetic training
+images and freeze them before either run. New real photographs supply the
+sealed final test only; they cannot enter training, generator references or
+prompt development. The original ten real baseline validation photographs
+remain historical development evidence and cannot become a new test set.
+
+Synthetic validation may favour features shared with generated training
+images. Different generator seeds and reference image IDs do not establish
+independent real scenes, especially where original capture groups are shared.
+Its results select models; real-test results determine whether they transfer
+to the target photographs.
 
 The real hold-out test set is sealed until data, models, thresholds, evaluation code and condition definitions are frozen. It must not be used for training, generator inputs, prompt design, candidate selection, failure discovery or tuning. One authorised final evaluation compares B0, SF55 and SF100 on the same real images. Infrastructure-only reruns must use identical artefacts and settings and be documented.
 
@@ -15,12 +27,18 @@ those same 55 images plus 45 further approved synthetic images):
 - AP50-95 as the primary aggregate detection metric;
 - AP50;
 - precision and recall at one predeclared confidence threshold;
-- partial- and heavy-occlusion object recall at the shared validation-selected
-  threshold and IoU 0.50, as specified in the current protocol;
+- recall on partial- and heavy-occlusion scenes at the shared threshold and
+  IoU 0.50, using the currently available image-condition labels;
+- false detections on no-duck images and multi-duck scene results;
 - image, object and capture-group counts;
 - latency separately from accuracy.
 
 Define the IoU range, confidence threshold, maximum detections, image size and evaluator version in the report. Do not choose a different threshold for each model on test data. A shared threshold selected on validation is preferred for direct comparison. If model-specific validation-selected thresholds are operationally necessary, report both the shared-threshold and operational results.
+
+The comparison command uses shared confidence 0.25 by default. This is a
+predeclared operating point, not an automatically optimised threshold. Full-set
+AP uses predictions from the lower confidence floor across score thresholds;
+fixed-threshold precision and recall are reported separately.
 
 For SF55 versus SF100, match total optimiser updates, effective batch size,
 sampling policy and all other planned training settings. Both start from the
@@ -51,6 +69,13 @@ Use annotation-time tags fixed before test access:
 
 `PENDING`: fix numeric small-target and occlusion boundaries from annotation practice before final evaluation, not from test performance. Multi-tag images may appear in more than one diagnostic breakdown; state this clearly. Ordinary-scene performance is a guardrail against improving hard cases while harming common cases.
 
+The current comparison groups images by their recorded scene condition and
+target count. It does not assign occlusion to individual boxes. A mixed scene
+containing one clear duck and one hidden duck therefore contributes both
+targets to its scene recall. Object-specific occlusion claims require a reviewed
+per-box condition sidecar and a corresponding evaluator; do not rename scene
+metrics as object-condition recall.
+
 ## Final procedure
 
 1. Record sign-off for exact model, dataset and code artefact versions.
@@ -61,6 +86,14 @@ Use annotation-time tags fixed before test access:
 6. Measure source and deployed models for prediction parity.
 7. Record failures, counts and uncertainty; do not tune and rerun.
 8. Publish a concise report linked to immutable prediction artefacts.
+
+Use `python -m hide_duck.detection.compare plan` to audit the run records,
+shared validation, nested training sets and isolated real test before running
+the matching `evaluate` command. The [complete commands](synthetic-finetuning.md)
+save predictions, JSON, CSV and a local report. The separate `publish` command
+creates the consolidated CoreWeave/W&B Report after results exist, including
+the unchanged B0 and both independent fine-tuning runs. Publishing does not
+re-evaluate the test set.
 
 ## Accuracy and latency checks
 

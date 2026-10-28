@@ -258,7 +258,8 @@ baseline-assisted labels. Follow [the occlusion experiment](../docs/occlusion-ex
 for B0, SF55 and SF100: both fine-tuning runs start independently from
 the saved baseline, with the fixed 55 approved synthetic images retained within
 the 100-image collection. No additional real images enter training; newly
-collected real photographs supply validation and sealed test only.
+collected real photographs supply the sealed final test only. Both runs share
+the same 50 approved synthetic validation images.
 
 The generation wrapper defaults to a dry-run `--stage full` plan for one pool
 of 150 candidates. It combines varied occlusion, body parts, poses, scenes,
@@ -270,7 +271,12 @@ Generating 150 candidates does not guarantee 100 suitable images. Only
 [the synthetic fine-tuning guide](../docs/synthetic-finetuning.md) for
 single-split dataset preparation, independent-review audits, plan checks and
 the separate SF55/SF100 training commands. No training result is claimed by
-these instructions. The documentation
+these instructions. A separate 75-candidate validation generation command
+supports selection of the shared 50-image set. The same guide covers the final
+three-model real-test comparison and consolidated CoreWeave/W&B Report after
+results exist. Current condition breakdowns describe image conditions, so
+occluded-scene recall does not establish per-object occlusion recall.
+The documentation
 server does not invoke generator scripts or load checkpoints unless one is
 supplied on startup. Cloud deployment and model export remain separate from
 serving this page.

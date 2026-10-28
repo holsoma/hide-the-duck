@@ -45,6 +45,7 @@ def _public_run_details(report: dict) -> dict:
             )},
             "synthetic_image_count": integer,
             "validation_image_count": integer,
+            "validation_source_kind": lambda value: value in ("synthetic", "real"),
             "nested_subset_verified": lambda value: type(value) is bool,
         },
     }
@@ -230,6 +231,8 @@ class WandbTracker:
             "last_checkpoint_sha256": report.get("last_checkpoint_sha256"),
             "validation": {
                 "split": validation.get("split"),
+                "source_kind": self.config.get("provenance", {}).get("validation_source_kind"),
+                "image_count": self.config.get("provenance", {}).get("validation_image_count"),
                 "metrics": validation.get("metrics", {}),
                 "checkpoint_sha256": validation.get("checkpoint_sha256"),
                 "metric_interpretation": validation.get("metric_interpretation"),

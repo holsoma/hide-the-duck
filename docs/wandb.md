@@ -2,6 +2,33 @@
 
 W&B is the run and large-artefact record. Git remains the record for code, configurations and concise result reports.
 
+## Synthetic comparison and final CoreWeave report
+
+The current comparison keeps B0 unchanged and trains SF55 and SF100 independently
+from the exact B0 checkpoint on nested synthetic collections of 55 and 100
+images. Both use the same 50 approved synthetic validation images. New real
+photographs are reserved for the sealed final test.
+
+Enable `--tracking online --wandb-project hide-the-duck` on both fine-tuning
+commands to retain training curves and checkpoints in W&B. Their records
+include validation source kind and count, baseline and dataset fingerprints,
+matched optimiser-update budgets and image sampling exposure. See the
+[complete training commands](synthetic-finetuning.md).
+
+After the final comparison has produced its local `comparison.json`, use the
+guide's `python -m hide_duck.detection.compare publish` command to consolidate
+B0, SF55 and SF100 in one CoreWeave/W&B Report. Install the optional reports
+dependency and use an authenticated W&B account for the chosen project. The
+report should contain the experiment design, training and validation records,
+real-test metrics and condition counts, exact checkpoint hashes, failures and
+limitations. Current condition results describe scenes; they do not establish
+per-object occlusion recall without separate labels and evaluator support.
+
+The publication command uses saved comparison results and does not repeat
+test inference. Keep the local JSON, CSV, predictions and report even if cloud
+publication fails. A new online report cannot contain final results before the
+training and real-test comparison have completed.
+
 ## Baseline tracking commands
 
 The baseline supports W&B as an optional integration. Local logging remains the

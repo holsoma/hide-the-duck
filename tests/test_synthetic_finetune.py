@@ -37,7 +37,7 @@ def _records(indices: list[int], *, split: str = "train") -> list[dict]:
             "id": image_id, "originalName": f"image-{index}.png", "mime": "image/png",
             "width": 100, "height": 80, "boxes": boxes,
             "annotationStatus": "labelled" if boxes else "negative", "reviewStatus": "pending",
-            "captureGroup": f"{'synthetic' if split == 'train' else 'real'}-group-{index // 10}",
+            "captureGroup": f"synthetic-{split}-group-{index // 10}",
             "split": split, "condition": "partial-occlusion" if category == "multiple" else category,
             "tags": [], "annotator": "Amos", "notes": "Visible extent checked",
             "imagePath": f"images/{split}/duck_{image_id[:16]}.png",
@@ -78,7 +78,7 @@ def _prepare(root: Path, records: list[dict], *, kind: str, split: str,
 def prepared_collections(tmp_path_factory):
     tmp_path = tmp_path_factory.mktemp("reviewed-synthetic-collections")
     synthetic = _records(list(range(100)))
-    validation = _records([200, 201], split="val")
+    validation = _records(list(range(200, 250)), split="val")
     checkpoint = tmp_path / "baseline-20261006.pt"
     checkpoint.write_bytes(b"exact saved trained baseline fixture")
     config = yaml.safe_load(finetune.DEFAULT_CONFIG.read_text("utf-8"))
@@ -88,7 +88,7 @@ def prepared_collections(tmp_path_factory):
     return {
         "synthetic_55": _prepare(tmp_path / "sf55", synthetic[:55], kind="synthetic", split="train"),
         "synthetic_100": _prepare(tmp_path / "sf100", synthetic, kind="synthetic", split="train"),
-        "validation": _prepare(tmp_path / "validation", validation, kind="real", split="val"),
+        "validation": _prepare(tmp_path / "validation", validation, kind="synthetic", split="val"),
         "checkpoint": checkpoint, "config": config_file,
         "synthetic_records": synthetic, "validation_records": validation,
     }
@@ -181,11 +181,14 @@ def test_plan_audits_reviewed_single_split_sources_and_exact_nested_members(coll
     assert plan["test_split_used"] is False and plan["resume"] is False
     assert plan["fresh_optimiser"] is True
     assert plan["provenance"]["synthetic_image_count"] == size
-    assert plan["provenance"]["validation_image_count"] == 2
+    assert plan["validation_source_kind"] == "synthetic"
+    assert plan["validation_image_count"] == 50
+    assert plan["provenance"]["validation_image_count"] == 50
+    assert plan["provenance"]["validation_source_kind"] == "synthetic"
     assert plan["provenance"]["nested_subset_verified"] is (size == 100)
     assert plan["source_audits"]["synthetic_55"]["source_kind"] == "synthetic"
     assert plan["source_audits"]["synthetic_55"]["counts"]["val"]["images"] == 0
-    assert plan["source_audits"]["validation"]["source_kind"] == "real"
+    assert plan["source_audits"]["validation"]["source_kind"] == "synthetic"
     assert plan["source_audits"]["validation"]["counts"]["train"]["images"] == 0
     assert plan["source_audits"]["synthetic_55"]["review_counts"] == {"approved": 55}
     assert plan["sampling"]["planned_optimizer_updates"] == 6
@@ -220,7 +223,7 @@ def test_pending_reviews_refuse_training_before_backend_or_output(collections, t
     source_records = (collections["validation_records"] if which == "validation"
                       else collections["synthetic_records"][:55 if which == "synthetic_55" else 100])
     inputs[which] = _prepare(tmp_path / "pending", source_records,
-                             kind="real" if which == "validation" else "synthetic",
+                             kind="synthetic",
                              split="val" if which == "validation" else "train", approved=False)
     monkeypatch.setattr(baseline, "_load_torch", lambda: pytest.fail("Loaded Torch before audit"))
     output = tmp_path / "must-not-exist"
@@ -235,24 +238,27 @@ def test_source_kind_mismatch_cannot_enter_comparison(collections, tmp_path, whi
     inputs = _inputs(collections)
     records = collections["synthetic_records"][:55] if which == "synthetic_55" else collections["validation_records"]
     inputs[which] = _prepare(tmp_path / "wrong-kind", records,
-                             kind="real" if which == "synthetic_55" else "synthetic",
+                             kind="real",
                              split="train" if which == "synthetic_55" else "val")
-    with pytest.raises(DatasetError, match="Expected a synthetic|requires real photographs"):
+    with pytest.raises(DatasetError, match="Expected a synthetic"):
         finetune.plan_finetuning(**inputs)
 
 
 @pytest.mark.parametrize("which", ["synthetic_55", "validation"])
-def test_extra_split_is_rejected_even_when_required_split_is_present(collections, tmp_path, which):
+@pytest.mark.parametrize("extra", ["opposite", "test"])
+def test_extra_split_is_rejected_even_when_required_split_is_present(
+    collections, tmp_path, which, extra,
+):
     inputs = _inputs(collections)
     records = copy.deepcopy(collections["synthetic_records"][:55] if which == "synthetic_55"
                             else collections["validation_records"])
-    wrong_split = "val" if which == "synthetic_55" else "train"
+    wrong_split = "test" if extra == "test" else ("val" if which == "synthetic_55" else "train")
     records[-1]["split"] = wrong_split
     for key, directory, suffix in (("imagePath", "images", "png"), ("labelPath", "labels", "txt")):
         records[-1][key] = f"{directory}/{wrong_split}/duck_{records[-1]['id'][:16]}.{suffix}"
     records[-1]["captureGroup"] = "separate-extra-split"
     inputs[which] = _prepare(tmp_path / "extra-split", records,
-                             kind="synthetic" if which == "synthetic_55" else "real",
+                             kind="synthetic",
                              split="train" if which == "synthetic_55" else "val")
     with pytest.raises(DatasetError, match="must contain .* images only"):
         finetune.plan_finetuning(**inputs)
@@ -284,16 +290,94 @@ def test_larger_collection_cannot_change_frozen_55_members(collections, tmp_path
 
 
 @pytest.mark.parametrize("overlap", ["image", "group"])
-def test_synthetic_and_real_validation_are_isolated(collections, tmp_path, overlap):
+def test_synthetic_training_and_validation_are_isolated(collections, tmp_path, overlap):
     records = copy.deepcopy(collections["validation_records"])
     if overlap == "image":
-        records = _records([0, 201], split="val")
+        records[0] = _records([0], split="val")[0]
     else:
         records[0]["captureGroup"] = collections["synthetic_records"][0]["captureGroup"]
     inputs = _inputs(collections)
-    inputs["validation"] = _prepare(tmp_path / "overlap", records, kind="real", split="val")
+    inputs["validation"] = _prepare(tmp_path / "overlap", records, kind="synthetic", split="val")
     with pytest.raises(DatasetError, match="overlap in id|overlap in captureGroup"):
         finetune.plan_finetuning(**inputs)
+
+
+@pytest.mark.parametrize("count", [49, 51])
+def test_default_synthetic_validation_count_is_exact(collections, tmp_path, count):
+    inputs = _inputs(collections, config=False)
+    inputs["validation"] = _prepare(
+        tmp_path / "wrong-val-count", _records(list(range(150, 150 + count)), split="val"),
+        kind="synthetic", split="val",
+    )
+    with pytest.raises(DatasetError, match="Expected exactly 50 approved synthetic images"):
+        finetune.plan_finetuning(**inputs)
+
+
+def test_explicit_real_validation_keeps_the_previous_workflow(collections, tmp_path):
+    inputs = _inputs(collections)
+    inputs["validation"] = _prepare(
+        tmp_path / "real-validation", _records([200, 201], split="val"), kind="real", split="val"
+    )
+    with pytest.raises(DatasetError, match="Expected a synthetic val collection"):
+        finetune.plan_finetuning(**inputs)
+    plan = finetune.plan_finetuning(**inputs, validation_kind="real")
+    assert plan["validation_source_kind"] == "real"
+    assert plan["validation_image_count"] == 2
+    assert plan["config"]["validation"]["source_kind"] == "real"
+    assert plan["config"]["validation"]["image_count"] is None
+    assert plan["provenance"]["validation_source_kind"] == "real"
+    assert finetune._combined_audit(plan)["source_kind"] == "synthetic-train-real-validation"
+    finetune._verify_frozen_inputs(plan)
+
+
+def test_sf55_checks_validation_against_supplied_future_100_collection(collections, tmp_path):
+    records = copy.deepcopy(collections["validation_records"])
+    # The reused image is in the additional45, outside SF55 itself.
+    records[0] = _records([99], split="val")[0]
+    inputs = _inputs(collections)
+    inputs["synthetic_100"] = collections["synthetic_100"]
+    inputs["validation"] = _prepare(
+        tmp_path / "extension-overlap", records, kind="synthetic", split="val"
+    )
+    with pytest.raises(DatasetError, match="overlap in id"):
+        finetune.plan_finetuning(**inputs)
+
+
+def test_hash_overlap_is_checked_even_when_ids_and_groups_differ():
+    train = {"source_kind": "synthetic", "records": [
+        {"id": "a", "image_sha256": "same-content", "captureGroup": "train-group"}
+    ]}
+    val = {"source_kind": "synthetic", "records": [
+        {"id": "b", "image_sha256": "same-content", "captureGroup": "val-group"}
+    ]}
+    with pytest.raises(DatasetError, match="overlap in image_sha256"):
+        finetune._check_isolation(train, val)
+
+
+def test_validation_collection_change_breaks_shared_comparison_fingerprint(collections, tmp_path):
+    original = finetune.plan_finetuning(**_inputs(collections))
+    records = copy.deepcopy(collections["validation_records"])
+    records[0] = _records([190], split="val")[0]
+    inputs = _inputs(collections, 100)
+    inputs["validation"] = _prepare(
+        tmp_path / "different-val", records, kind="synthetic", split="val"
+    )
+    changed = finetune.plan_finetuning(**inputs)
+    assert original["provenance"]["validation_fingerprint"] != changed["provenance"]["validation_fingerprint"]
+    assert original["provenance"]["comparison_fingerprint"] != changed["provenance"]["comparison_fingerprint"]
+
+
+def test_cli_real_validation_option_is_explicit(collections, tmp_path, capsys):
+    validation = _prepare(
+        tmp_path / "real-val-cli", _records([200, 201], split="val"), kind="real", split="val"
+    )
+    arguments = ["plan", "--collection-size", "55", "--synthetic-55",
+                 str(collections["synthetic_55"]), "--checkpoint", str(collections["checkpoint"]),
+                 "--validation", str(validation), "--validation-kind", "real"]
+    assert finetune.main(arguments) == 0
+    report = json.loads(capsys.readouterr().out)
+    assert report["validation_source_kind"] == "real"
+    assert report["validation_image_count"] == 2
 
 
 def test_wrong_baseline_bytes_are_refused_before_creating_run(collections, tmp_path, monkeypatch):
@@ -346,12 +430,21 @@ def test_both_runs_load_new_baseline_snapshots_and_match_update_budget(collectio
         assert set(data) == {"names", "train", "val"}
         training_paths = Path(data["train"]).read_text().splitlines()
         validation_paths = Path(data["val"]).read_text().splitlines()
-        assert len(training_paths) == report["collection_size"] and len(validation_paths) == 2
+        assert len(training_paths) == report["collection_size"] and len(validation_paths) == 50
         assert all("/train/" in Path(path).as_posix() for path in training_paths)
         assert all("/val/" in Path(path).as_posix() for path in validation_paths)
         assert not set(training_paths) & set(validation_paths)
         assert validation["split"] == "val" and validation["data"] == arguments["data"]
         assert report["validation"]["metrics"]["map50"] == 0.7
+        assert report["validation"]["source_kind"] == "synthetic"
+        assert report["validation"]["image_count"] == 50
+        assert report["validation_source_kind"] == "synthetic"
+        assert report["validation_image_count"] == 50
+        assert json.loads((run / "validation.json").read_text()) == report["validation"]
+        audit = json.loads((run / "dataset-audit.json").read_text())
+        assert audit["source_kind"] == "synthetic-train-synthetic-validation"
+        assert audit["validation_source_kind"] == "synthetic"
+        assert audit["validation_image_count"] == 50
         assert report["test_split_used"] is False
 
 
@@ -379,11 +472,12 @@ def test_training_failure_retains_evidence_and_never_reports_complete(
     assert backend.validation == []
 
 
+@pytest.mark.parametrize("which", ["synthetic_55", "validation"])
 def test_changed_review_records_during_training_prevent_completion(
-    collections, tmp_path, fake_environment,
+    collections, tmp_path, fake_environment, which,
 ):
     backend = _backend()
-    review_file = collections["synthetic_55"].parent / "reviews.csv"
+    review_file = collections[which].parent / "reviews.csv"
     frozen_reviews = review_file.read_bytes()
 
     class ChangedReviewModel(backend.model_factory):

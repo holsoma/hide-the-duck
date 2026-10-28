@@ -44,8 +44,14 @@ STAGES = ("full", "pilot", "main", "extension")
 PADDING = 0.15
 
 
-def select_references(dataset: Path) -> tuple[list[dict], str]:
+def select_references(
+    dataset: Path, *, exclude_ids: set[str] | None = None
+) -> tuple[list[dict], str]:
     """Validate original training candidates, then spread ten images across their groups."""
+    excluded = set(exclude_ids or ())
+    if any(not isinstance(value, str) or not re.fullmatch(r"[a-f0-9]{64}", value)
+           for value in excluded):
+        raise ValueError("Excluded reference IDs must be complete lowercase SHA-256 values.")
     dataset = dataset.expanduser().resolve()
     manifest_path = dataset / "dataset-manifest.json"
     if not manifest_path.is_file() or not manifest_path.resolve().is_relative_to(dataset):
@@ -93,12 +99,15 @@ def select_references(dataset: Path) -> tuple[list[dict], str]:
             raise ValueError(f"Reference image is missing: {relative}")
         if flux.sha256(image) != image_id or record.get("image_sha256", image_id) != image_id:
             raise ValueError(f"Reference image SHA-256 does not match its id: {relative}")
+        if image_id in excluded:
+            continue
         groups[group].append(
             {"image_id": image_id, "sha256": image_id, "capture_group": group, "path": str(image)}
         )
-    if len(seen) < REFERENCE_COUNT:
+    available = sum(len(members) for members in groups.values())
+    if available < REFERENCE_COUNT:
         raise ValueError(
-            f"Need {REFERENCE_COUNT} valid unobscured, labelled training images; found {len(seen)}."
+            f"Need {REFERENCE_COUNT} valid unobscured, labelled training images; found {available}."
         )
     queues = [
         deque(sorted(groups[group], key=lambda item: item["image_id"])) for group in sorted(groups)

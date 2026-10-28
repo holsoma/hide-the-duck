@@ -46,6 +46,9 @@ training:
     close_mosaic: 0
 
 validation:
+  # Freeze these same 50 synthetic validation images before either training run.
+  source_kind: synthetic
+  image_count: 50
   confidence_floor: 0.001
   nms_iou: 0.7
   max_detections: 100

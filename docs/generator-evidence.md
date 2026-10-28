@@ -84,7 +84,7 @@ For local routes and the export command, see the [app README](https://github.com
 2. Record one primary rejection reason for each rejected image and adjudicate disagreements.
 3. Confirm generation input provenance and eligibility before using any accepted candidate for training.
 4. Select candidates using the predeclared condition quotas, validity criteria and fixed selection order, without viewing detector scores. Use baseline-assisted annotation only after selection; detector confidence and missed detections must not decide membership in SF55 or SF100.
-5. Freeze 55 approved, annotated synthetic images for SF55. Retain those same 55 images as the fixed subset of the planned 100-image collection and train SF100 independently from B0. Add no real training images; new real photographs supply validation and sealed test only. Compare both fine-tuned checkpoints with B0 before claiming a benefit.
+5. Freeze 55 approved, annotated synthetic images for SF55. Retain those same 55 images as the fixed subset of the planned 100-image collection and train SF100 independently from B0. Add no real training images; both runs share 50 approved synthetic validation images, and new real photographs supply the sealed final test only. Compare both fine-tuned checkpoints with B0 before claiming a benefit.
 
 The current generation trials use fixed prompts. They do not demonstrate a trained duck detector changing generation or selecting hard candidates yet.
 

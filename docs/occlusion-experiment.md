@@ -6,13 +6,14 @@ valid result may show benefit, no clear effect, or harm.
 
 This protocol extends [the experiment procedure](experiments.md),
 [data rules](data-guide.md) and [evaluation rules](evaluation.md). It describes
-the experiment to prepare; creating this document does not run training,
-generate FLUX images or implement an object-condition evaluator.
+the experiment to prepare. The commands run training and a final real-test
+comparison once reviewed inputs exist; their availability does not establish
+completed training or improved detection.
 
 The [synthetic fine-tuning guide](synthetic-finetuning.md) provides single-split
 dataset preparation, independent-review audits, a plan command and separate
 SF55/SF100 training commands. Both use the shared fine-tuning configuration.
-The real-only baseline command remains the route for reproducing B0. No
+Use the existing B0 checkpoint for this comparison; it needs no new training. No
 fine-tuning result or improvement is claimed until these runs are completed
 and evaluated on real photographs.
 
@@ -41,8 +42,9 @@ collection. Save and check the starting weight hashes before each run.
 
 Neither SF55 nor SF100 may use original or newly collected real images in
 training batches. Disable any path that adds real images through replay, augmentation
-sources or dataset concatenation. All three models use the same fixed real
-validation and test collections for evaluation.
+sources or dataset concatenation. SF55 and SF100 use the same 50 approved
+synthetic validation images. All three models are finally evaluated on the
+same sealed real test collection.
 
 B0 versus either fine-tuned model measures the change after additional
 synthetic training. It does not separate the effect of synthetic examples from
@@ -61,7 +63,7 @@ as the difficult cases. Record the approved target definition, collection
 provenance and capture group before annotation.
 
 Treat a burst, repeated physical setup, and its clear/occluded pairs as one group.
-Allocate the new real groups to validation and held-out test only. They provide
+Reserve the new real groups for the held-out test only. They provide
 no new training images or generator references. Check exact duplicates and
 visually similar images across the new and original collections. A new test
 group must be separate from the original real training groups and every
@@ -75,18 +77,20 @@ development evidence and reserve new real groups for the final test.
 | Collection | Permitted use |
 | --- | --- |
 | Original real training photographs | Historical B0 training and eligible generator references only; excluded from SF55 and SF100 training batches |
-| New fixed real validation | Settings, shared confidence-threshold and checkpoint selection only; excluded from training and generator references |
+| Fixed 50-image synthetic validation | Shared checkpoint and setting selection for SF55 and SF100; excluded from training and generator references |
 | Sealed real test | One final comparison after every model and evaluation setting is frozen |
 | Approved synthetic collections | The sole training-image sources for SF55 and SF100, with the 55-image set preserved inside the 100-image set |
 
-No validation or test photograph may be a generator reference. Neither its
-edits nor its near-duplicates may enter training. Test photographs, annotations,
+No validation or test image may be a generator reference. Neither its edits
+nor its near-duplicates may enter training. Test photographs, annotations,
 failure examples and metrics must not guide prompts, selection, sampling ratios
 or retraining. Record settings and checkpoint decisions made using validation;
-these photographs remain evaluation inputs, never generation references or
+these validation images remain evaluation inputs, never generation references or
 training data. Use original training examples for annotation calibration and
-generator trials. Do not change generation prompts in response to the new real
-validation photographs or results under this primary protocol.
+generator trials. Freeze the synthetic validation collection before either
+fine-tuning run and do not replace difficult validation images after seeing
+model scores. Its scores describe generated scenes; real transfer is measured
+only on the sealed real test.
 
 Set counts by available independent groups, rather than promising a result from
 a fixed percentage split. Record image, duck and group counts for each condition.
@@ -221,6 +225,27 @@ source checksums. Reference count is not independent scene count. Match scene
 and reference diversity across both collections as far as possible without
 changing the frozen subset.
 
+### Separate synthetic validation
+
+Generate 75 additional candidates and approve a fixed 50-image validation set:
+15 partial, 15 heavy, ten multi-duck, five no-duck and five ordinary images.
+Use [the validation batch command](flux2-klein-mac.md#generate-separate-synthetic-validation-images)
+with the completed training batch path. It excludes that batch's source image
+IDs and uses different generated scenes and seeds. Keep duplicate images and
+related generated scene groups out of both training collections.
+
+Select and independently review the 50 validation images before either model
+is trained, without using detector scores to select easy cases. Export them
+as synthetic `val` images. Both SF55 and SF100 use this exact collection for
+checkpoint selection. Do not reuse rejected training candidates as validation
+or change the validation images after comparing models.
+
+The new references are different photographs from the original real training
+pool; some still share original capture groups. They supply the same duck
+identity and do not establish independent real-scene validation. Generated
+validation scores can favour generator-specific features, which is why the
+final claim depends on the separately collected real test.
+
 Use the existing local FLUX.2 Klein 4B workflow on the Mac. It was restored from
 `feat/flux2-klein-feasibility`, implementation commit
 `1a9c150fe4b64f714bc01118313adeaf2317d488`. The historical image evidence is
@@ -347,7 +372,8 @@ proposals, and keep its labels and model predictions out of development review
 until final evaluation. Otherwise baseline misses can become shared label
 errors in the comparison meant to measure them.
 
-Maintain separate real evaluation and synthetic training exports and registers.
+Maintain separate real test, synthetic validation and synthetic training exports
+and registers.
 The SF55 and SF100 training manifests must reference approved synthetic images only.
 Check every source, checksum, group and split before training. The existing
 importer's `--source-kind` declares one source type for an import; do not import
@@ -359,9 +385,10 @@ still awaiting independent review under
 
 Before launching SF55 or SF100, record:
 
-- Exact synthetic training and real validation/test versions, counts and
+- Exact synthetic training, synthetic validation and real test versions, counts and
   manifest checksums. Confirm 55 unique images, 100 unique images and exact
-  inclusion of the entire 55-image set in the 100-image set.
+  inclusion of the entire 55-image set in the 100-image set. Freeze the same
+  50 synthetic validation images and labels for both runs.
 - The identical B0 checkpoint hash for both runs and fresh optimiser state,
   plus seeds, library versions and device.
 - Same optimiser, learning rate, schedule, effective batch size, input size,
@@ -396,7 +423,7 @@ and 16 for SF100; retain the actual counts in `sampling-exposure.json`. See
 [the shared settings and output records](synthetic-finetuning.md#fixed-training-budget).
 
 Predeclare the primary checkpoint as validation-selected `best.pt`, using
-real-validation AP50-95 under the pinned backend. Both training runs complete
+synthetic-validation AP50-95 under the pinned backend. Both training runs complete
 all 200 updates, while the selected best checkpoints may come from different
 earlier epochs. Report each selected checkpoint's sampling epoch and update
 count. This is a comparison under the same maximum training budget, not a
@@ -422,21 +449,24 @@ comparison; none is required to report its measured results.
 ## 6. Predeclare measurements and the decision
 
 Retain AP50-95 as the primary aggregate detection metric. For this experiment,
-use recall of partial and heavily occluded real ducks as the predeclared target
-metric, at the shared validation-selected confidence threshold and IoU 0.50.
-Report partial and heavy categories separately as well as their combined result.
+use recall on partial- and heavy-occlusion real scenes as the currently supported
+target metric, at a shared predeclared confidence threshold and IoU 0.50. The
+comparison command defaults to confidence 0.25; freeze it before test access.
+Report partial and heavy scene categories separately. Per-object occlusion
+recall requires the reviewed object-condition sidecar described above and
+evaluator support; the current command uses image conditions.
 
 | Measurement | Purpose |
 | --- | --- |
-| Occluded-object recall and counts | Detect the intended improvement, including missed ducks in multi-duck images |
+| Recall and counts on occluded scenes | Detect the intended improvement using the currently available image-condition labels |
 | AP50-95 and AP50 over the full real set | Preserve overall detection and box-quality evidence |
-| Ordinary-object recall and ordinary-scene AP50-95 | Detect harm to common scenes |
+| Ordinary-scene recall | Detect harm to common scenes |
 | Negative-image false-positive rate | Fraction of confirmed no-duck images with at least one duck detection |
 | False-positive boxes per negative image | Reveal repeated false detections hidden by the image-level rate |
 | Multi-duck recall and exact-count accuracy | Reveal missed second ducks and duplicate detections |
-| Counts by object condition, image and capture group | Show where estimates lack sufficient evidence |
+| Counts by image condition, object and capture group | Show where estimates lack sufficient evidence |
 
-For condition recall, match predictions to **all** ground-truth ducks in the
+For the later per-object condition analysis, match predictions to **all** ground-truth ducks in the
 image with the same one-to-one matching policy, then group matched and missed
 ground truths by their object condition. Do not remove clear ducks before
 matching or treat their correct detections as false positives. Any condition AP
@@ -450,9 +480,9 @@ Before final evaluation, fill these fields in the dated experiment record:
 | Minimum worthwhile SF55 minus B0 occluded-recall gain | `PENDING` percentage points |
 | Minimum worthwhile SF100 minus B0 occluded-recall gain | `PENDING` percentage points |
 | Minimum worthwhile SF100 minus SF55 occluded-recall gain | `PENDING` percentage points, fixed before the size comparison |
-| Maximum acceptable ordinary-scene AP50-95 drop versus B0 | `PENDING` percentage points for both fine-tuned models |
+| Maximum acceptable ordinary-scene recall drop versus B0 | `PENDING` percentage points for both fine-tuned models |
 | Maximum acceptable negative-image false-positive-rate increase versus B0 | `PENDING` percentage points for both fine-tuned models |
-| Minimum independent group and occluded-object counts | `PENDING` |
+| Minimum independent group and occluded-scene target counts | `PENDING` |
 | Shared threshold and matching settings | `PENDING`, chosen on validation |
 | Fixed seeds and checkpoint-selection rule | `PENDING` |
 
@@ -479,6 +509,14 @@ data is superior to real data, establishes the best collection size or isolates
 synthetic content from the extra training received by either model versus B0.
 If only synthetic evaluation improves, real-world benefit has not been shown.
 Report null results and harms with the same detail as gains.
+
+The [comparison and report commands](synthetic-finetuning.md) audit completed
+SF55/SF100 run records, evaluate them with B0, and retain raw predictions and
+JSON/CSV tables plus a local report. After successful evaluation, publish the
+consolidated CoreWeave/W&B Report with model and dataset checksums, training
+budgets, synthetic validation results and real-test results. Keep online
+publication separate from evaluation so a connection failure does not require
+another pass over the test set.
 
 ## Why the outcome remains uncertain
 

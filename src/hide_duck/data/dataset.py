@@ -34,7 +34,9 @@ MAX_TOTAL_BYTES = 1024 * 1024 * 1024
 MAX_PIXELS = 24_000_000
 EXPORT_DOCUMENTS = {"annotations.json", "data.yaml", "README.txt", "SPLITS_REQUIRED.txt"}
 PREPARED_DOCUMENTS = {"dataset-manifest.json", "reviews.csv"}
-GENERATED_CACHES = {"labels/train.cache", "labels/val.cache"}
+# Native training/validation/test may create these caches. Audits never read them
+# and always verify the original images and labels against the frozen manifest.
+GENERATED_CACHES = {f"labels/{split}.cache" for split in SPLITS}
 CONDITIONS = {"unassigned", "unobscured", "partial-occlusion", "heavy-occlusion", "no-duck"}
 TAGS = {"clutter", "small-target", "unusual-viewpoint", "distractors"}
 
@@ -194,10 +196,10 @@ class _ExportSource:
 
 def _normalise_required_splits(required_splits: tuple[str, ...]) -> tuple[str, ...]:
     if (not isinstance(required_splits, tuple) or not required_splits
-            or any(not isinstance(split, str) or split not in {"train", "val"}
+            or any(not isinstance(split, str) or split not in SPLITS
                    for split in required_splits)
             or len(set(required_splits)) != len(required_splits)):
-        raise DatasetError("required_splits must be a non-empty tuple of distinct train/val names.")
+        raise DatasetError("required_splits must be a non-empty tuple of distinct train/val/test names.")
     return tuple(split for split in SPLITS if split in required_splits)
 
 
@@ -683,7 +685,7 @@ def main() -> None:
                          help="One or more annotation ZIPs or exported directories")
     prepare.add_argument("--output", type=Path, required=True, help="New or empty dataset directory")
     prepare.add_argument("--source-kind", choices=("real", "synthetic"), default="real")
-    prepare.add_argument("--required-splits", choices=("train", "val"), nargs="+",
+    prepare.add_argument("--required-splits", choices=SPLITS, nargs="+",
                          default=("train", "val"), help="Splits that need images and labelled ducks")
     validate = commands.add_parser("validate", help="Audit a prepared dataset before training")
     validate.add_argument("data_yaml", type=Path)
@@ -692,7 +694,7 @@ def main() -> None:
                           help="Data audit only; cannot be used by the training command")
     validate.add_argument("--allow-synthetic", action="store_true",
                           help="Data audit only; the real-only baseline refuses synthetic data")
-    validate.add_argument("--required-splits", choices=("train", "val"), nargs="+",
+    validate.add_argument("--required-splits", choices=SPLITS, nargs="+",
                           default=("train", "val"), help="Splits that need images and labelled ducks")
     args = parser.parse_args()
     try:

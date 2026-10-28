@@ -175,9 +175,10 @@ Useful issue codes: `missed`, `extra`, `loose`, `tight`, `wrong-target`, `uncert
 ## Grouped splits
 
 For the [current occlusion experiment](occlusion-experiment.md), new real
-photographs are evaluation data only: allocate whole groups to validation or
-sealed test, with no new real training split. Original real training photographs
-may remain generator references; new real validation/test photographs may not.
+photographs are sealed test data only, with no new real training or validation
+split. Original real training photographs may remain generator references;
+new real test photographs may not. The two fine-tuning runs share a separate
+50-image synthetic validation collection.
 The only new training images are the nested approved synthetic collections of
 55 and 100 images described below. Preserve the original pilot's split choices.
 
@@ -192,7 +193,7 @@ Assign complete capture groups, not individual images, to train, validation or t
 The exact split proportions depend on collection volume and the experiment.
 For a collection that includes new real training data, 70/15/15 by groups is a
 possible starting proposal. It does not apply to the current evaluation-only
-real collection. Reserve enough independent validation and test groups for the
+real collection. Reserve enough independent real test groups for the
 planned conditions, and record image, object and group counts for every split.
 
 ### Collection coverage matrix
@@ -240,8 +241,8 @@ Keep negative scene groups under the same split isolation rules. Report negative
 ## Synthetic candidate curation
 
 Generation is offline. It must never receive a hold-out test image, test-derived
-prompt or test result. In the current experiment, new real validation images
-and their results are also excluded from generation and prompt development.
+prompt or test result. Freeze the synthetic validation collection before model
+selection and keep its images and related scene groups outside training.
 
 For every candidate, record generator name and exact checkpoint, licence, seed,
 prompt or conditioning input, sampler settings, generation time, source code
@@ -267,7 +268,7 @@ current experiment compares the unchanged baseline B0, SF55 fine-tuned on
 55 plus 45 more. Both start from exact B0 weights with fresh optimisers. Neither
 training run includes real photographs in batches, replay or augmentation
 sources. Follow [the synthetic fine-tuning guide](synthetic-finetuning.md) to
-prepare training-only synthetic datasets and a separate validation-only real
+prepare training-only synthetic datasets and a separate validation-only synthetic
 dataset. The dedicated trainer requires both independently reviewed inputs;
 exporting labels alone does not establish training readiness.
 
@@ -296,12 +297,21 @@ and four ordinary images. Do not replace early members based on model scores
 or validation performance. Record any data correction and re-freeze both sets
 before relying on subsequent training comparisons.
 
+Generate 75 separate validation candidates and approve 50: 15 partial, 15 heavy,
+ten multi-duck, five no-duck and five ordinary. Use the
+[validation batch workflow](flux2-klein-mac.md#generate-separate-synthetic-validation-images),
+which records different reference image IDs, generated scenes and seeds.
+Keep images, hashes and related generated scene groups separate from all 100
+training images. Different reference IDs do not establish independent real
+capture groups; retain that limitation in the report.
+
 Match the fine-tuning runs by total optimiser updates and effective batch size,
-rather than epochs, and report their different per-image exposures. Keep real
-evaluation exports separate from synthetic training exports. Prepare each with
-the matching single-split option: `--required-splits train --source-kind synthetic`
-for a synthetic collection, or `--required-splits val --source-kind real` for
-real validation. The importer accepts a single-split browser export even when
+rather than epochs, and report their different per-image exposures. Keep the
+synthetic training, synthetic validation and real test exports separate. Prepare
+them with `--required-splits train --source-kind synthetic`,
+`--required-splits val --source-kind synthetic`, and
+`--required-splits test --source-kind real`, respectively.
+The importer accepts a single-split browser export even when
 it contains `SPLITS_REQUIRED.txt`, and creates its own `data.yaml`. Do not
 mislabel images or move them between splits to obtain a configuration. See
 [the commands and review checks](synthetic-finetuning.md#prepare-the-fixed-synthetic-collections).

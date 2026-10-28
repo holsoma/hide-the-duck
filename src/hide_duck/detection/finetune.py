@@ -25,6 +25,7 @@ DEFAULT_CONFIG = ROOT / "configs/synthetic-finetune.yaml"
 DEFAULT_CHECKPOINT = ROOT / "checkpoints/baseline-20261006.pt"
 BASELINE_SHA256 = "bf7ded987be2ebb2c67d2276d4c103ce059d9d1944d4d63452e05bae998cbe3d"
 ULTRALYTICS_VERSION = "8.4.157"
+DEFAULT_VALIDATION_COUNT = 50
 SUBSET_FIELDS = (
     "id", "image_sha256", "label_sha256", "captureGroup", "boxes", "width", "height",
     "mime", "annotationStatus", "condition", "tags",
@@ -73,6 +74,14 @@ def _configuration(path: Path | None) -> dict:
     if type(seed) is not int or not 0 <= seed < 2**32 - 1:
         raise ValueError("seed must be an integer between 0 and 4294967294.")
     validation = effective["validation"]
+    validation.setdefault("source_kind", "synthetic")
+    validation.setdefault("image_count", DEFAULT_VALIDATION_COUNT)
+    if validation["source_kind"] not in {"synthetic", "real"}:
+        raise ValueError("validation.source_kind must be synthetic or real.")
+    if validation["image_count"] is not None:
+        baseline._positive_int(validation["image_count"], "validation.image_count")
+    elif validation["source_kind"] == "synthetic":
+        raise ValueError("Synthetic validation needs a fixed validation.image_count.")
     for field in ("confidence_floor", "nms_iou"):
         if not math.isfinite(float(validation[field])) or not 0 < float(validation[field]) < 1:
             raise ValueError(f"{field} must be finite and between 0 and 1.")
@@ -107,7 +116,7 @@ def _audited_collection(path: Path, kind: str, split: str, count: int | None = N
     if any(record["split"] != split for record in records):
         raise DatasetError(f"The {kind} collection must contain {split} images only: {path}")
     if count is not None and len(records) != count:
-        raise DatasetError(f"Expected exactly {count} approved synthetic images; found {len(records)}.")
+        raise DatasetError(f"Expected exactly {count} approved {kind} images; found {len(records)}.")
     return audit
 
 
@@ -122,11 +131,13 @@ def _check_subset(smaller: dict, larger: dict) -> None:
 
 
 def _check_isolation(training: dict, validation: dict) -> None:
-    for field in ("id", "captureGroup"):
+    for field in ("id", "image_sha256", "captureGroup"):
         train_values = {record[field].strip() for record in training["records"]}
         val_values = {record[field].strip() for record in validation["records"]}
         if train_values & val_values:
-            raise DatasetError(f"Synthetic training and real validation overlap in {field}.")
+            raise DatasetError(
+                f"Synthetic training and {validation['source_kind']} validation overlap in {field}."
+            )
 
 
 def _checkpoint(path: Path) -> Path:
@@ -151,12 +162,22 @@ def _comparison_fingerprint(plan: dict, arguments: dict) -> str:
 def plan_finetuning(
     *, collection_size: int, synthetic_55: Path, validation: Path,
     synthetic_100: Path | None = None, checkpoint: Path = DEFAULT_CHECKPOINT,
-    config: Path | None = None,
+    config: Path | None = None, validation_kind: str | None = None,
 ) -> dict:
     """Audit every input without loading a model, importing Torch or writing output."""
     if type(collection_size) is not int or collection_size not in {55, 100}:
         raise ValueError("collection_size must be 55 or 100.")
     effective = _configuration(config)
+    if validation_kind is not None:
+        if validation_kind not in {"synthetic", "real"}:
+            raise ValueError("validation_kind must be synthetic or real.")
+        effective["validation"]["source_kind"] = validation_kind
+        # The explicit real option preserves the earlier arbitrary-size validation workflow.
+        if validation_kind == "real":
+            effective["validation"]["image_count"] = None
+        elif effective["validation"]["image_count"] is None:
+            effective["validation"]["image_count"] = DEFAULT_VALIDATION_COUNT
+    validation_kind = effective["validation"]["source_kind"]
     starting = _checkpoint(checkpoint)
     if collection_size == 100 and synthetic_100 is None:
         raise ValueError("SF100 also requires --synthetic-100 and the frozen --synthetic-55 set.")
@@ -167,8 +188,10 @@ def plan_finetuning(
     )
     if larger is not None:
         _check_subset(smaller, larger)
-    real_val = _audited_collection(validation, "real", "val")
-    _check_isolation(larger or smaller, real_val)
+    val = _audited_collection(
+        validation, validation_kind, "val", effective["validation"]["image_count"]
+    )
+    _check_isolation(larger or smaller, val)
     selected = larger if collection_size == 100 else smaller
     assert selected is not None
     arguments = _arguments(effective, effective["training"]["device"])
@@ -184,13 +207,14 @@ def plan_finetuning(
     comparison = _canonical_hash({
         "baseline_sha256": BASELINE_SHA256,
         "synthetic_55_fingerprint": smaller["dataset_fingerprint"],
-        "validation_fingerprint": real_val["dataset_fingerprint"],
+        "validation_fingerprint": val["dataset_fingerprint"],
         "training_arguments": arguments, "sampling": sampling,
         "seed": effective["experiment"]["seed"],
     })
     return {
         "status": "planned", "run_name": f"sf{collection_size}",
         "collection_size": collection_size, "starting_checkpoint": str(starting),
+        "validation_source_kind": validation_kind, "validation_image_count": len(val["records"]),
         "starting_checkpoint_sha256": BASELINE_SHA256,
         "test_split_used": False, "resume": False, "fresh_optimiser": True,
         "config": effective, "training_arguments": arguments, "sampling": sampling,
@@ -199,14 +223,15 @@ def plan_finetuning(
             "baseline_sha256": BASELINE_SHA256,
             "synthetic_fingerprint": selected["dataset_fingerprint"],
             "synthetic_55_fingerprint": smaller["dataset_fingerprint"],
-            "validation_fingerprint": real_val["dataset_fingerprint"],
+            "validation_fingerprint": val["dataset_fingerprint"],
             "comparison_fingerprint": comparison,
             "synthetic_image_count": collection_size,
-            "validation_image_count": len(real_val["records"]),
+            "validation_source_kind": validation_kind,
+            "validation_image_count": len(val["records"]),
             "nested_subset_verified": larger is not None,
         },
         "source_audits": {"synthetic_55": smaller, "synthetic_100": larger,
-                          "validation": real_val},
+                          "validation": val},
     }
 
 
@@ -219,7 +244,9 @@ def _combined_audit(plan: dict) -> dict:
                  "review_manifest_sha256"):
         hashes[name] = _canonical_hash({"train": train[name], "val": val[name]})
     return {
-        **hashes, "source_kind": "synthetic-train-real-validation",
+        **hashes, "source_kind": f"synthetic-train-{val['source_kind']}-validation",
+        "validation_source_kind": val["source_kind"],
+        "validation_image_count": len(val["records"]),
         "counts": {"train": train["counts"]["train"], "val": val["counts"]["val"]},
         "conditions": {"train": train["conditions"]["train"],
                        "val": val["conditions"]["val"]},
@@ -231,10 +258,11 @@ def _verify_frozen_inputs(plan: dict) -> None:
     for name, source in plan["source_audits"].items():
         if source is None:
             continue
-        real = name == "validation"
+        validation = name == "validation"
         current = _audited_collection(
-            Path(source["data_yaml"]), "real" if real else "synthetic",
-            "val" if real else "train", None if real else (55 if name == "synthetic_55" else 100),
+            Path(source["data_yaml"]), source["source_kind"],
+            "val" if validation else "train",
+            len(source["records"]) if validation else (55 if name == "synthetic_55" else 100),
         )
         if any(current[key] != source[key] for key in (
             "dataset_fingerprint", "review_fingerprint", "dataset_manifest_sha256",
@@ -352,6 +380,7 @@ def train_finetuning(
     *, collection_size: int, synthetic_55: Path, validation: Path,
     synthetic_100: Path | None = None, checkpoint: Path = DEFAULT_CHECKPOINT,
     config: Path | None = None, device: str | None = None,
+    validation_kind: str | None = None,
     output: Path = Path("outputs/synthetic-finetuning"),
     tracking: str | None = None, wandb_project: str | None = None,
     wandb_entity: str | None = None, model_factory: Callable | None = None,
@@ -361,6 +390,7 @@ def train_finetuning(
     plan = plan_finetuning(
         collection_size=collection_size, synthetic_55=synthetic_55,
         synthetic_100=synthetic_100, validation=validation, checkpoint=checkpoint, config=config,
+        validation_kind=validation_kind,
     )
     if int(os.getenv("WORLD_SIZE", "1")) != 1 or int(os.getenv("LOCAL_RANK", "-1")) != -1:
         raise ValueError("This matched-update command supports one device and process only.")
@@ -385,6 +415,8 @@ def train_finetuning(
     report = {
         "status": "initialising", "stage": "synthetic-finetuning", "run_dir": str(run),
         "run_name": plan["run_name"], "collection_size": collection_size,
+        "validation_source_kind": plan["validation_source_kind"],
+        "validation_image_count": plan["validation_image_count"],
         "started_at": baseline._utc_now(), "test_split_used": False,
         "starting_checkpoint": plan["starting_checkpoint"],
         "starting_checkpoint_sha256": BASELINE_SHA256,
@@ -452,6 +484,12 @@ def train_finetuning(
         report["validation"] = baseline._validate_model(
             factory(str(best)), run, data_yaml, arguments, best
         )
+        report["validation"].update(
+            source_kind=plan["validation_source_kind"],
+            image_count=plan["validation_image_count"],
+            dataset_fingerprint=plan["provenance"]["validation_fingerprint"],
+        )
+        baseline._write_json(run / "validation.json", report["validation"])
         _verify_frozen_inputs(plan)
         report["validation_report"] = str(run / "validation.json")
         report["status"] = "complete"
@@ -482,6 +520,10 @@ def main(argv: list[str] | None = None) -> int:
         command.add_argument("--synthetic-55", type=Path, required=True)
         command.add_argument("--synthetic-100", type=Path)
         command.add_argument("--validation", type=Path, required=True)
+        command.add_argument(
+            "--validation-kind", choices=("synthetic", "real"),
+            help="Validation source kind; defaults to synthetic in the shared configuration.",
+        )
         command.add_argument("--checkpoint", type=Path, default=DEFAULT_CHECKPOINT)
         command.add_argument("--config", type=Path)
         if name == "train":
