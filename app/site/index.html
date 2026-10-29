@@ -3,13 +3,14 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Hide the Duck: a documented experiment in real photographs, synthetic occlusions and object detection.">
+    <meta name="description" content="A diagnostic-led rubber-duck detection project: real-world errors guide synthetic data, human review and planned continual retraining.">
     <meta name="theme-color" content="#13221c">
     <title>Hide the Duck | Project notebook</title>
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
     <link rel="preload" href="assets/fonts/BarlowCondensed-Bold.ttf" as="font" type="font/ttf" crossorigin>
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="gallery.css">
+    <link rel="stylesheet" href="workflow.css">
     <link rel="stylesheet" href="nav.css">
     <script src="site-shell.js" defer></script>
     <script src="gallery.js" defer></script>
@@ -24,7 +25,8 @@
         <button id="nav-menu" class="menu-button small-button nav-menu-button" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="navigation"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><path d="M2 4h12M2 8h12M2 12h12"/></svg>Menu</button>
         <nav id="navigation" class="primary-navigation" aria-label="Main navigation">
           <div class="nav-sections">
-            <a href="index.html" aria-current="page">Notebook</a>
+            <a href="collection-plan.html">Team plan</a>
+            <a href="index.html" aria-current="page">Workflow</a>
             <a href="#training-gallery">Gallery</a>
             <a href="#journal">Experiments</a>
           </div>
@@ -46,37 +48,70 @@
           <div class="hero-meta"><span>Rubber-duck detection research</span><span>AAI3001</span></div>
           <h1 id="project-title">HIDE THE <span class="photo-type">DUCK</span></h1>
           <div class="hero-bottom">
-            <p>Can a reviewed collection of hard examples improve rubber-duck detection in unseen real photographs?</p>
-            <a class="primary-button" href="#process">Explore the process <span aria-hidden="true">↘</span></a>
+            <p>Find detector failures in real scenes. Generate relevant training data. Keep a person in the review loop.</p>
+            <a class="primary-button" href="#feedback-loop">Explore the feedback loop <span aria-hidden="true">↘</span></a>
           </div>
         </div>
       </section>
 
       <div class="intro wrap">
-        <p class="intro-statement">Evaluating <span>synthetic training data for rubber-duck detection.</span></p>
+        <p class="intro-statement">Observe the failures. <span>Improve the data. Evaluate again.</span></p>
         <div class="intro-detail">
-          <p>We collect real photographs, label the visible duck and train a baseline. Selected synthetic images form a reviewed collection of hard examples for detector fine-tuning.</p>
-          <p class="current-status"><span class="status-dot" aria-hidden="true"></span><strong>First baseline:</strong> 55 reviewed photographs from three annotation imports. Explore the dataset and test a locally served duck checkpoint.</p>
+          <p>Our goal is a retraining pipeline driven by changing real-world conditions. Diagnostic images reveal weaknesses; people review the synthetic images proposed to address them before a new model is trained and evaluated.</p>
+          <p class="current-status"><span class="status-dot" aria-hidden="true"></span><strong>Current evidence:</strong> B0 is trained. There are 55 reviewed real photographs and 100 labelled synthetic candidates. B1, the new comparison and automatic operation are planned.</p>
         </div>
       </div>
 
       <nav class="chapter-nav wrap" aria-label="Project chapters">
         <a href="#question"><span>01</span>The question<span aria-hidden="true">↗</span></a>
-        <a href="#process"><span>02</span>The process<span aria-hidden="true">↗</span></a>
+        <a href="#feedback-loop"><span>02</span>The feedback loop<span aria-hidden="true">↗</span></a>
         <a href="#journal"><span>03</span>The experiments<span aria-hidden="true">↗</span></a>
-        <a href="#delivery"><span>04</span>The research phases<span aria-hidden="true">↗</span></a>
+        <a href="collection-plan.html"><span>04</span>The team plan<span aria-hidden="true">↗</span></a>
       </nav>
 
       <section id="question" class="question-section wrap section" aria-labelledby="question-title">
-        <h2 id="question-title">Assessing synthetic image quality</h2>
-        <div class="question-body">
-          <p>A low detector score can mean a useful challenge. It can also mean a malformed duck, an ambiguous label or an impossible scene. Every synthetic example needs a validity check before it becomes training data.</p>
-          <div class="scope-note"><span class="mono">TRAINING APPROACH</span><p>Review and annotate synthetic images, then fine-tune two copies of the saved baseline: one on 55 images and one on 100. Compare both with the unchanged baseline on new real test scenes.</p><a class="text-link" href="#comparison">Explore the training plan <span aria-hidden="true">↗</span></a></div>
+        <h2 id="question-title">Which failures should shape the next training batch?</h2>
+        <div class="question-body"><p>Instead of assuming occlusion is the main weakness, we evaluate the detector on varied real photographs. We count missed ducks, false detections and poor boxes, then investigate recurring conditions across independent scenes.</p>
+          <div class="scope-note"><span class="mono">CURRENT RESEARCH QUESTION</span><p>Does synthetic data selected around observed failures improve detection on unseen real photographs more than an equally sized general synthetic collection?</p><a class="text-link" href="#comparison">See the controlled comparison <span aria-hidden="true">↗</span></a></div>
         </div>
       </section>
 
+      <section id="feedback-loop" class="wrap section" aria-labelledby="loop-title">
+        <div class="section-heading"><h2 id="loop-title">A continuous loop, with human review</h2><p>The end goal is automatic collection updates, evaluation, generation and retraining, with a person deciding whether generated images and annotations are valid.</p></div>
+        <div class="workflow-status"><span><strong>Available:</strong> B0, offline generation, annotation, dataset audits, local inference and run logging</span><span><strong>Planned:</strong> automated triggers, failure analysis, retraining orchestration and promotion</span></div>
+        <figure><div class="sequence-scroll" tabindex="0" role="region" aria-label="Retraining sequence diagram, horizontally scrollable on small screens"><img src="assets/retraining-sequence.svg" width="1160" height="780" alt="Planned sequence: real photographs update versioned diagnostics; detector errors guide synthetic generation; human reviewers reject or approve images and labels; approved data triggers training; real validation decides deployment; new observations start another cycle. The final test remains separate."></div><figcaption class="sequence-caption">Intended pipeline, not a live service. Read left to right along each arrow, then down. Human rejection returns candidates for revision. Failed validation keeps the current model. The assessed final test stays outside this loop.</figcaption></figure>
+        <div class="workflow-principles"><div><h3>Evidence before generation</h3><p>Each condition needs a note: what failed, how often, across which scenes, possible alternative explanations and what to generate next. Low confidence alone is not an error label. Include confident mistakes, zero-box misses and routine successes.</p><button class="text-link" data-document="generation-rationale.md">Read the rationale examples ↗</button></div><div><h3>Changing diagnostics, comparable results</h3><p>Version incoming real data. Evaluate the current and candidate models on the same diagnostic version, retain a fixed ordinary-scene subset and use real validation for model selection. Keep the previous deployed checkpoint so it can be restored.</p><button class="text-link" data-document="diagnostic-workflow.md">Read the full workflow ↗</button></div></div>
+        <div class="workflow-links"><a class="primary-button" href="collection-plan.html">Open the collection and team plan ↗</a><a class="text-link" href="annotator.html">Label and tag images ↗</a></div>
+      </section>
+
+      <section id="comparison" class="comparison-section wrap section" aria-labelledby="comparison-title">
+        <h2 id="comparison-title">Build a real baseline. Test targeted synthetic data.</h2>
+        <p class="section-copy">B1 is a new real-only baseline with broader coverage. Diagnose its remaining weaknesses, then compare two equal training budgets. More data is not a guarantee of a better detector.</p>
+        <div class="comparison-table-container"><table class="comparison-table"><caption class="visually-hidden">Current model roles and planned comparison</caption><thead><tr><th scope="col">Model</th><th scope="col">Training data</th><th scope="col">Purpose and status</th></tr></thead><tbody>
+          <tr><th scope="row">B0 <span>Original baseline</span></th><td>45 real training images; ten real validation images</td><td>Completed. Preserve the checkpoint and its measured pilot results.</td></tr>
+          <tr><th scope="row">B1 <span>Broader real baseline</span></th><td>165 real training images; select on 50 real validation images</td><td>Planned. Establish ordinary detection and diagnose remaining weaknesses.</td></tr>
+          <tr><th scope="row">B1 + general <span>Comparison</span></th><td>Start from B1; fine-tune on 40 reviewed, varied synthetic images</td><td>Planned. Measure the effect of a general synthetic collection.</td></tr>
+          <tr class="key-run"><th scope="row">B1 + targeted <span>Candidate</span></th><td>Start independently from B1; fine-tune on 40 reviewed synthetic images selected around diagnostic failures</td><td>Planned. Test whether failure-guided selection adds value.</td></tr>
+        </tbody></table></div>
+        <div class="comparison-notes"><p><strong>One starting checkpoint, equal budgets.</strong> Both continuations start independently from B1 with matching training updates, settings and the same real validation set. Provisionally use 30 targeted and ten ordinary/negative images in the targeted collection. Freeze the allocation and record any overlap between batches before training.</p><p><strong>Three evaluation roles.</strong> The 80 diagnostic images explain failures. The 50 real validation images select models and settings. The 100 sealed real test images measure the frozen models once. Diagnostic gains alone are not independent evidence of improvement.</p></div>
+        <p class="history-notice"><strong>Earlier plan retained.</strong> The 55-versus-100 synthetic-only experiment and its commands are historical. They require changes before they can run this B1 comparison. No B1 result or synthetic improvement is claimed.</p>
+        <div class="workflow-links"><a class="text-link" href="collection-plan.html#responsibilities-and-completion-evidence">Follow the task order ↗</a><button class="text-link" data-document="diagnostic-workflow.md">Read the current experiment ↗</button><button class="text-link" data-document="occlusion-experiment.md">Read the earlier SF55/SF100 protocol ↗</button></div>
+      </section>
+
+      <section id="delivery" class="delivery-section wrap section" aria-labelledby="delivery-title">
+        <div class="section-heading"><h2 id="delivery-title">One controlled cycle before continuous operation</h2><p>The first cycle uses existing synthetic work honestly, then establishes the evidence and safeguards needed for an automated pipeline.</p></div>
+        <div class="delivery-layout"><aside class="phase-principle"><span class="stage-status">FIRST CYCLE / PLANNED</span><h3>395 real images across four roles</h3><p>Keep the original 55 and collect 340 more across 50 new capture groups. The training mix prioritises ordinary ducks; diagnostics deliberately compare varied conditions.</p><p>Retain all 100 labelled synthetic images as a candidate pool. Review actual content, restore missing metadata and preserve generation dates.</p><a class="text-link" href="collection-plan.html">Shot lists, ownership and completion evidence ↗</a></aside><ol class="research-phases">
+          <li><span class="phase-number">01 / RECORD</span><div><h3>Review the existing pool</h3><p>Tag actual conditions and complete independent review. These images existed before the new diagnostic analysis.</p></div></li>
+          <li><span class="phase-number">02 / OBSERVE</span><div><h3>Collect 80 diagnostic photographs</h3><p>Ten groups, eight photographs each. Evaluate B0 and keep successes as well as failures.</p></div></li>
+          <li><span class="phase-number">03 / TRAIN</span><div><h3>Establish B1 with real data</h3><p>Add 120 training and 40 validation photographs. Train on 165 and select on 50. Reserve separate final-test groups.</p></div></li>
+          <li><span class="phase-number">04 / EXPLAIN</span><div><h3>Diagnose B1 and write the rationale</h3><p>Check which errors remain, their denominators and alternative explanations before choosing one or two target conditions.</p></div></li>
+          <li><span class="phase-number">05 / COMPARE</span><div><h3>Review and fine-tune two candidates</h3><p>Reuse suitable images, generate missing cases and compare general versus targeted 40-image collections under equal budgets.</p></div></li>
+          <li><span class="phase-number">06 / VERIFY</span><div><h3>Freeze, test and connect the loop</h3><p>Evaluate frozen models on 100 sealed real photographs. Then implement the automatic cycle with rejection, validation failure and rollback paths.</p></div></li>
+        </ol></div>
+      </section>
+
       <section id="process" class="process-section wrap section" aria-labelledby="process-title">
-        <div class="section-heading"><h2 id="process-title">From raw image to detection</h2><p>Explore the sample, create a draft annotation and inspect the recorded detector output.</p></div>
+        <div class="section-heading"><h2 id="process-title">The original annotation and detector demonstration</h2><p>Explore the sample, create a draft annotation and inspect the recorded detector output.</p></div>
         <div class="process-workbench">
           <div class="workbench-main">
             <div class="stage-tabs" role="tablist" aria-label="Image workflow">
@@ -125,9 +160,9 @@
       <section class="collection-section wrap section" aria-labelledby="collection-title">
         <h2 id="collection-title">Dataset collection and data splits</h2>
         <div class="collection-grid">
-          <div class="collection-lead"><span class="large-number">55</span><p>Reviewed photographs establish the baseline. New real scenes provide the separate final test.</p><span class="small-copy">55 reviewed photographs: 45 training and 10 validation, imported from three annotation exports.</span></div>
+          <div class="collection-lead"><span class="large-number">55</span><p>Reviewed photographs established B0. The new collection adds separate training, diagnostic, validation and final-test scenes.</p><span class="small-copy">55 reviewed photographs: 45 training and 10 validation, imported from three annotation exports.</span></div>
           <div class="collection-conditions"><h3>Image conditions</h3><div class="condition-list"><span>Clear views</span><span>Partial occlusion</span><span>Clutter</span><span>Small targets</span><span>Unusual viewpoints</span><span>No-duck scenes</span></div><p>Collect different scenes before taking more photographs of one setup. Include yellow non-ducks and duck-like distractors.</p></div>
-          <div class="split-rule"><h3>Training, validation and test splits</h3><p>Keep bursts, near-duplicates and clear/occluded pairs in one split. The new fine-tuning runs share 50 synthetic validation images. Seal independent real test scenes for final evaluation.</p><button class="text-link" data-document="evaluation.md">Read the evaluation protocol <span aria-hidden="true">↗</span></button></div>
+          <div class="split-rule"><h3>Four separate data roles</h3><p>Keep related scenes in one role. Training learns weights; diagnostics explain failures; real validation selects models; the sealed real test evaluates the final result. The collection plan specifies the new targets.</p><button class="text-link" data-document="evaluation.md">Read the evaluation protocol <span aria-hidden="true">↗</span></button></div>
         </div>
         <div id="training-gallery" class="collection-evidence">
           <div class="gallery-header"><h3>Real training photographs</h3></div>
@@ -153,10 +188,12 @@
       </section>
 
       <section id="journal" class="journal-section wrap section" aria-labelledby="journal-title">
-        <div class="section-heading"><h2 id="journal-title">Image generation experiments</h2><p>Generator feasibility is part of the process. Attractive images do not automatically become training examples.</p></div>
+        <div class="section-heading"><h2 id="journal-title">Earlier experiments and retained evidence</h2><p>The earlier trials explain how the project reached its current direction. Their original images, prompts and outcomes remain available.</p></div>
         <div class="experiment-log">
+          <details><summary><span class="experiment-name">FLUX.2 / occlusion collection</span><span class="experiment-state">Label review pending</span><span class="summary-symbol" aria-hidden="true">+</span></summary><div class="experiment-body"><p>The 150-candidate v6 batch supplied 100 distinct images with label files: 107 duck boxes and 15 negatives. This is file evidence, not training approval. The 55-image export has pending independent review; the 45-image export needs annotation metadata restored. Actual head visibility and lighting still need review.</p><p>The earlier 55-versus-100 plan is retained, but no longer leads the project. The separate 75-candidate synthetic validation batch remains supplementary evidence.</p><button class="text-link" data-document="experiments/flux2-occlusion-pilot-20261022-review/results.md">Read the original pilot review ↗</button><button class="text-link" data-document="occlusion-experiment.md">Read the earlier comparison plan ↗</button></div></details>
           <details><summary><span class="experiment-name">LlamaGen / 256 px</span><span class="experiment-state">Stopped</span><span class="summary-symbol" aria-hidden="true">+</span></summary><div class="experiment-body"><p>The recorded trial accepted two of five candidates. The batch was unsuitable for detector training and the method was stopped.</p><button class="text-link" data-document="experiments/week1-llamagen-feasibility/results.md">Read the trial record <span aria-hidden="true">↗</span></button><div class="gallery-header"><h3>The original five candidates</h3><div class="gallery-filters" role="group" aria-label="Filter recorded candidate decisions"><button class="filter-button" data-filter="all" aria-pressed="true">All</button><button class="filter-button" data-filter="accept" aria-pressed="false">Accepted</button><button class="filter-button" data-filter="reject" aria-pressed="false">Rejected</button></div></div><div id="candidate-gallery" class="candidate-gallery"></div><p class="small-copy">Recorded decisions from this trial only. These files remain feasibility evidence and are not approved training data.</p></div></details>
           <details><summary><span class="experiment-name">LlamaGen / 512 px</span><span class="experiment-state">Halted</span><span class="summary-symbol" aria-hidden="true">+</span></summary><div class="experiment-body"><p>Two uploaded batches document the original prompts and revised toy-specific prompts. The five seeds and sampling settings stay the same. Open an image to compare the requested scene with the output.</p><button class="text-link" data-document="experiments/llamagen-512-feasibility/results.md">Read the trial record <span aria-hidden="true">↗</span></button><div id="llamagen512-batches" class="experiment-batches" aria-label="LlamaGen 512 experiment images"><p class="small-copy">Loading the uploaded batches…</p></div></div></details>
+          <details><summary><span class="experiment-name">SDXL / reference-image trials</span><span class="experiment-state">Historical</span><span class="summary-symbol" aria-hidden="true">+</span></summary><div class="experiment-body"><p>The original incomplete attempt and two completed retries remain separate records. They do not establish detector gains.</p><button class="text-link" data-document="experiments/sdxl-image-conditioned-feasibility/results.md">Read the SDXL trial record ↗</button><div id="sdxl-batches" class="experiment-batches" aria-label="SDXL experiment images"></div></div></details>
           <details open id="flux2-evidence">
             <summary><span class="experiment-name">FLUX.2 Klein / 768 px</span><span class="experiment-state">5 outputs</span><span class="summary-symbol" aria-hidden="true">+</span></summary>
             <div class="experiment-body">
@@ -170,23 +207,11 @@
         <p class="evidence-footnote">The ten LlamaGen 512 px candidates and five FLUX.2 outputs are experiment evidence. Independent validity checks and bounding-box annotations are pending; none is approved training data.</p><button class="text-link" data-document="generator-evidence.md">Read the uploaded evidence guide <span aria-hidden="true">↗</span></button>
       </section>
 
-      <section id="comparison" class="comparison-section wrap section" aria-labelledby="comparison-title">
-        <h2 id="comparison-title">Synthetic training, real-image testing</h2>
-        <p class="section-copy">Compare the unchanged baseline with two copies fine-tuned separately on 55 and 100 reviewed synthetic images. Both use the same 50 synthetic validation images during training. Evaluate all three on a sealed real test set covering partial and heavy occlusion, no-duck scenes, multiple ducks and ordinary views.</p>
-        <div class="comparison-table-container"><table class="comparison-table"><caption class="visually-hidden">Saved YOLO11n baseline and two planned synthetic-only fine-tuning runs evaluated on the same new real test photographs</caption><thead><tr><th scope="col">Training approach</th><th scope="col">Starting weights and training data</th><th scope="col">Purpose</th></tr></thead><tbody><tr><th scope="row">A <span>Saved real-image baseline</span></th><td><code>baseline-20261006.pt</code>; no additional training</td><td>Measure the existing detector's performance on the new real test images</td></tr><tr class="key-run"><th scope="row">B <span>Fine-tune on 55 synthetic images</span></th><td>Start from the saved baseline; fine-tune on 55 approved synthetic images only</td><td>Measure the change after synthetic-only fine-tuning, especially for occluded ducks</td></tr><tr><th scope="row">C <span>Fine-tune on 100 synthetic images</span></th><td>Start independently from the same saved baseline; use B's 55 images plus 45 additional approved synthetic images</td><td>Measure the effect of a larger synthetic collection under the same training-step budget</td></tr></tbody></table></div>
-        <div class="comparison-notes"><p><strong>Reviewed synthetic training data.</strong> Generate one pool of 150 candidates on the Mac, varying occlusion, visible body parts, poses, backgrounds, clutter, distractors, edge and corner placement, and target size from extreme close-ups to extreme wide views. Select and freeze 55 images, labels and groups, then add 45 approved images from the same pool for the 100-image set. Keep the first 55 unchanged. A person checks each image, corrects model-assisted boxes and labels missed ducks; 150 candidates do not guarantee 100 approvals. Both fine-tuned models retain the baseline's earlier training; their new training uses synthetic images only.</p><p><strong>Shared validation and real test.</strong> Generate 75 separate candidates and freeze 50 approved synthetic validation images for both fine-tuning runs. Use them for checkpoint and setting choices. Keep new real photographs sealed for the final test of A, B and C. Report full-set detection metrics, recall on occluded scenes and false detections on no-duck images, then consolidate the results in a CoreWeave/W&B Report.</p></div>
-        <p class="evidence-footnote">Both fine-tuning runs start independently from the saved baseline. The commands match training steps and settings and record each image's sampling exposure. A versus B or C measures change after additional synthetic training; B versus C compares collection size. Improvement remains to be measured.</p>
-        <button class="text-link" data-document="occlusion-experiment.md">Read the experiment procedure <span aria-hidden="true">↗</span></button>
-        <button class="text-link" data-document="synthetic-finetuning.md">Run the synthetic fine-tuning commands <span aria-hidden="true">↗</span></button>
-      </section>
 
-      <section id="delivery" class="delivery-section wrap section" aria-labelledby="delivery-title">
-        <div class="section-heading"><h2 id="delivery-title">Research phases and retraining pipeline</h2><p>The work progresses from a real-image baseline to hard-example training and evaluation. The envisioned end product is a CI/CD pipeline that partly automates detector retraining, with human review and annotation.</p></div>
-        <div class="delivery-layout"><aside class="phase-principle"><span class="stage-status">Envisioned end product</span><h3>CI/CD retraining with human review</h3><p>The pipeline will queue images with low duck-detection confidence and images where a person or an existing annotation confirms a missed duck.</p><p>A person will review and annotate the queued images. Approved examples will join the hard-example collection and be used for model fine-tuning.</p><p class="small-copy">The pipeline will record dataset and model versions, validate each candidate checkpoint and deploy it when the validation checks pass.</p><button class="text-link" data-document="research-phases.md">Read the research phases <span aria-hidden="true">↗</span></button></aside><ol class="research-phases"><li><span class="phase-number">PHASE 01</span><div><h3>Real-image baseline</h3><p>Collect and review real photographs, isolate capture groups, train the detector and record validation performance.</p></div></li><li><span class="phase-number">PHASE 02</span><div><h3>Synthetic-only fine-tuning</h3><p>Generate and review synthetic scenes, annotate every visible duck and confirm negatives. Fine-tune two copies of the saved baseline independently on 55 and 100 approved synthetic images, keeping the first 55 as a fixed subset of the 100. Use the same 50 approved synthetic validation images for both runs.</p></div></li><li><span class="phase-number">PHASE 03</span><div><h3>Evaluation on new real photographs</h3><p>Compare the unchanged baseline with the two fine-tuned detectors. Freeze model choices before the held-out real test and report ordinary, occluded, multi-duck and no-duck results, failure cases and generation and review costs.</p></div></li><li><span class="phase-number">PHASE 04</span><div><h3>CI/CD review and retraining cycle</h3><p>Queue low-confidence predictions and confirmed missed ducks for human review and annotation. Add approved images to the collection, trigger fine-tuning, validate the candidate model and record the resulting dataset and checkpoint versions.</p><span class="small-copy">ENVISIONED PIPELINE</span></div></li></ol></div>
-        <details class="rubric-disclosure"><summary>How the deliverables address the rubric <span aria-hidden="true">+</span></summary><div class="rubric-grid"><div><h3>Dataset</h3><p>Own collection, annotations, review log and scene-grouped splits.</p></div><div><h3>Model development</h3><p>Fine-tuning and an evaluated data-selection strategy. Its novelty level needs examiner clarification.</p></div><div><h3>Deployment</h3><p>Working local and cloud inference, with measured optimisation and accuracy checks.</p></div><div><h3>Interface</h3><p>Readable detections, image upload, clear errors and comparison results.</p></div><div><h3>Scalability</h3><p>Configurable classes, datasets and checkpoints, plus documented retraining for another class.</p></div></div></details>
-      </section>
 
-      <section id="documents" class="documents-section wrap section" aria-labelledby="documents-title"><h2 id="documents-title">Project methods and documentation</h2><div class="document-links"><button data-document="research-phases.md"><span>Research phases</span><span>Baseline, hard examples and retraining pipeline</span><span aria-hidden="true">↗</span></button><button data-document="data-guide.md"><span>Data &amp; annotation</span><span>Collection, boxes, review and splits</span><span aria-hidden="true">↗</span></button><button data-document="experiments.md"><span>Training experiments</span><span>Matched runs and reproducibility</span><span aria-hidden="true">↗</span></button><button data-document="evaluation.md"><span>Evaluation protocol</span><span>Validation and sealed real test data</span><span aria-hidden="true">↗</span></button><button data-document="deployment.md"><span>Deployment</span><span>Local, cloud and optimisation checks</span><span aria-hidden="true">↗</span></button><button data-document="related-work.md"><span>Related work</span><span>What the experiment builds on</span><span aria-hidden="true">↗</span></button></div></section>
+
+
+      <section id="documents" class="documents-section wrap section" aria-labelledby="documents-title"><h2 id="documents-title">Project methods and documentation</h2><div class="document-links"><button data-document="diagnostic-workflow.md"><span>Current workflow</span><span>Diagnostic evidence, human review and retraining</span><span aria-hidden="true">↗</span></button><button data-document="collection-plan.md"><span>Collection plan</span><span>Exact counts, shot lists and completion evidence</span><span aria-hidden="true">↗</span></button><button data-document="generation-rationale.md"><span>Generation rationale</span><span>Observations, explanations and decisions</span><span aria-hidden="true">↗</span></button><button data-document="research-phases.md"><span>Research phases</span><span>Baseline, hard examples and retraining pipeline</span><span aria-hidden="true">↗</span></button><button data-document="data-guide.md"><span>Data &amp; annotation</span><span>Collection, boxes, review and splits</span><span aria-hidden="true">↗</span></button><button data-document="experiments.md"><span>Training experiments</span><span>Matched runs and reproducibility</span><span aria-hidden="true">↗</span></button><button data-document="evaluation.md"><span>Evaluation protocol</span><span>Validation and sealed real test data</span><span aria-hidden="true">↗</span></button><button data-document="deployment.md"><span>Deployment</span><span>Local, cloud and optimisation checks</span><span aria-hidden="true">↗</span></button><button data-document="related-work.md"><span>Related work</span><span>What the experiment builds on</span><span aria-hidden="true">↗</span></button></div></section>
     </main>
 
     <footer class="wrap site-footer"><a class="wordmark" href="#main">HIDE THE DUCK</a><p>Rubber-duck detection research.<br>Dataset, experiments and evaluation records.</p><a class="text-link" href="https://github.com/holsoma/hide-the-duck" target="_blank" rel="noreferrer">View source <span aria-hidden="true">↗</span></a></footer>

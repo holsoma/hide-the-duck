@@ -143,6 +143,17 @@ test("browser reload preserves boxes, metadata, saved splits and migrated automa
   assert.equal(reloaded.get("batch-split").value, "train");
 });
 
+test("diagnostic assignment applies to the whole group and survives browser storage", async () => {
+  const first = await workspace([image("1", {tags: ["low-light", "head-occluded"]}), image("2")]);
+  await first.change("batch-split", "diagnostic");
+  const saved = (await first.backup()).records;
+  assert.deepEqual(saved.map(record => record.split), ["diagnostic", "diagnostic"]);
+  assert.deepEqual(saved[0].tags, ["low-light", "head-occluded"]);
+  const reloaded = await workspace([...first.state.values()], Object.fromEntries(first.local));
+  assert.equal(reloaded.get("batch-split").value, "diagnostic");
+  assert.deepEqual((await reloaded.backup()).records, saved);
+});
+
 test("typing an annotator once carries the name across imports and image navigation", async () => {
   const app = await workspace();
   app.get("batch-annotator").value = "AL"; await app.get("batch-annotator").emit("input");

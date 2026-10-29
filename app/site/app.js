@@ -438,7 +438,7 @@ function renderExperimentBatch(batch) {
   return section;
 }
 async function loadExperiments() {
-  const families = { llamagen512: byId("llamagen512-batches") };
+  const families = { llamagen512: byId("llamagen512-batches"), sdxl: byId("sdxl-batches") };
   try {
     const response = await fetch(siteUrl(staticSite ? "experiment-evidence.json" : "api/experiments"));
     if (!response.ok) throw new Error("unavailable");
@@ -506,7 +506,7 @@ async function loadFluxEvidence() {
 const documentLabels = {
   "occlusion-experiment.md": "Synthetic-only training and real-image evaluation",
   "synthetic-finetuning.md": "Fine-tune on 55 and 100 synthetic images",
-  "research-phases.md": "Research phases", "data-guide.md": "Data and annotation guide",
+  "diagnostic-workflow.md": "Diagnostic-led retraining", "collection-plan.md": "Collection and execution plan", "generation-rationale.md": "Generation rationale", "research-phases.md": "Research phases", "data-guide.md": "Data and annotation guide",
   "experiments.md": "Training experiment procedure", "evaluation.md": "Evaluation protocol",
   "deployment.md": "Deployment plan", "related-work.md": "Related work",
   "generator-evidence.md": "Uploaded generator evidence",

@@ -12,6 +12,25 @@ function image(id = "1", changes = {}) {
     condition: "unobscured", tags: [], annotator: "AL", notes: "", ...changes };
 }
 const suggestedAt = "2026-10-22T08:00:00.000Z", acceptedAt = "2026-10-22T08:01:00.000Z";
+
+test("diagnostic roles and new scene tags survive backups without entering training paths", () => {
+  const diagnostic = image("3", {captureGroup: "diagnostic-1", split: "diagnostic",
+    tags: ["low-light", "head-occluded", "body-occluded", "multiple-ducks", "ordinary"]});
+  const restored = core.validateProject(core.project([diagnostic]));
+  assert.equal(restored[0].split, "diagnostic");
+  assert.deepEqual(restored[0].tags, diagnostic.tags);
+  const diagnosticOnly = core.prepareExport(restored);
+  assert.equal(diagnosticOnly.ready, false);
+  assert.equal(diagnosticOnly.files.some(file => file.name === "data.yaml"), false);
+  assert.match(diagnosticOnly.images[0].name, /^images\/diagnostic\//);
+  const mixed = core.prepareExport([image(), image("2", {captureGroup: "val-1", split: "val"}), diagnostic]);
+  const yaml = mixed.files.find(file => file.name === "data.yaml").text;
+  assert.match(yaml, /^train: images\/train$/m);
+  assert.match(yaml, /^val: images\/val$/m);
+  assert.match(yaml, /^diagnostic: images\/diagnostic$/m);
+  assert.throws(() => core.validateProject(core.project([diagnostic,
+    image("4", {captureGroup: "diagnostic-1", split: "train"})])), /more than one split/);
+});
 function prediction(changes = {}) {
   return {checkpoint: "baseline-20261006.pt", version: `sha256:${"a".repeat(64)}`,
     settings: {confidence: 0.1, iou: 0.7, image_size: 640}, input_sha256: "1".repeat(64),

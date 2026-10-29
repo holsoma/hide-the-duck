@@ -74,6 +74,34 @@ def _zip(source: Path, target: Path) -> Path:
     return target
 
 
+def test_diagnostic_export_has_an_explicit_role_and_cannot_be_used_as_training(tmp_path: Path) -> None:
+    source = _export(tmp_path)
+    diagnostic = tmp_path / "diagnostic-export"
+    diagnostic.mkdir()
+    manifest = _manifest(source)
+    manifest["records"] = [record for record in manifest["records"] if record["split"] == "val"]
+    for record in manifest["records"]:
+        record["split"] = "diagnostic"
+        record["tags"] = ["low-light", "head-occluded"]
+        for key in ("imagePath", "labelPath"):
+            old_path = record[key]
+            record[key] = old_path.replace("/val/", "/diagnostic/")
+            target = diagnostic / record[key]
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes((source / old_path).read_bytes())
+    _write_manifest(diagnostic, manifest)
+    output = tmp_path / "prepared-diagnostic"
+    report = prepare_dataset(diagnostic, output, required_splits=("diagnostic",))
+    assert report["counts"]["diagnostic"]["images"] == len(manifest["records"])
+    assert set(report["split_paths"]) == {"diagnostic"}
+    assert report["records"][0]["tags"] == ["low-light", "head-occluded"]
+    config = yaml.safe_load((output / "data.yaml").read_text(encoding="utf-8"))
+    assert config["diagnostic"] == "images/diagnostic"
+    assert not any(split in config for split in ("train", "val", "test"))
+    with pytest.raises(DatasetError):
+        validate_dataset(output / "data.yaml", require_review=False)
+
+
 def _approve(output: Path, *, reviewer: str = "Sarah") -> None:
     path = output / "reviews.csv"
     with path.open(encoding="utf-8", newline="") as stream:

@@ -1,5 +1,7 @@
 # Experiment procedure
 
+> Historical plan or procedure. On 29 October 2026 the main project direction changed to [diagnostic-led retraining](diagnostic-workflow.md). Use the [collection and execution plan](collection-plan.md) for current work. The records and older commands below are retained; SF55/SF100 commands do not implement the new B1 comparison.
+
 For the next experiment, use the concrete
 [occluded-duck experiment protocol](occlusion-experiment.md). It covers the new
 real evaluation collection, offline FLUX.2 generation, assisted annotation,
@@ -38,6 +40,15 @@ three-model experiment.
 Start with seed 42. Repeat key comparisons only after dataset, interface, deployments and final protocol are secure. A single seed cannot establish stability, so state that limitation.
 
 ## Build the hard-example collection
+
+Record why each generation condition was chosen using the
+[generation rationale guide](generation-rationale.md) and
+[experiment note template](../experiments/template/generation-rationale.md).
+Link real development observations, counts, alternative explanations and the
+proposed generation response. Existing occlusion quotas are a planned recipe;
+they do not establish a measured detector weakness. Label unsupported choices
+as exploratory hypotheses. Keep generator feasibility findings separate from
+detector failures, and keep sealed-test results out of the reasoning.
 
 Generate candidates on the Mac using original real training references only.
 Keep the new real test photographs out of generator inputs and

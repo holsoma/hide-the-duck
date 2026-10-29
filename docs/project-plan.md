@@ -1,5 +1,7 @@
 # Project plan
 
+> Historical plan or procedure. On 29 October 2026 the main project direction changed to [diagnostic-led retraining](diagnostic-workflow.md). Use the [collection and execution plan](collection-plan.md) for current work. The records and older commands below are retained; SF55/SF100 commands do not implement the new B1 comparison.
+
 ## Aim and hypothesis
 
 Measure whether continuing a baseline detector with real images plus manually curated synthetic hard examples improves detection on unseen real rubber-duck photographs, compared with an equally budgeted real-only continuation.

@@ -1,5 +1,7 @@
 # Occluded-duck fine-tuning experiment
 
+> Historical plan or procedure. On 29 October 2026 the main project direction changed to [diagnostic-led retraining](diagnostic-workflow.md). Use the [collection and execution plan](collection-plan.md) for current work. The records and older commands below are retained; SF55/SF100 commands do not implement the new B1 comparison.
+
 Test whether reviewed synthetic training images improve detection of occluded
 physical rubber ducks in new real photographs. Improvement is a hypothesis. A
 valid result may show benefit, no clear effect, or harm.

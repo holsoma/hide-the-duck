@@ -1,5 +1,31 @@
 # Data guide
 
+## Current diagnostic-led collection
+
+Follow the [collection plan](collection-plan.md): 165 real training, 80 diagnostic,
+50 real validation and 100 sealed final-test images. The previous SF55/SF100
+sections below describe historical preparation and must not determine the new
+roles or counts. Preserve original train/val membership.
+
+The annotator now supports the `diagnostic` role and image-level `ordinary`,
+`low-light`, `head-occluded`, `body-occluded` and `multiple-ducks` tags alongside
+the existing tags. Capture groups still have one role and old project backups
+remain readable. For mixed multi-duck visibility, keep reviewed per-object
+records or indexed notes; image-level tags cannot establish object-level recall.
+
+Diagnostic exports use `images/diagnostic` and `labels/diagnostic`. They are never
+included in the train, val or test paths. Prepare a separate reviewed diagnostic
+dataset with `hide-duck-data prepare EXPORT --output data/diagnostic-v1
+--source-kind real --required-splits diagnostic` (one command line), then validate
+using the same required split. This stores an explicit `diagnostic` key in the
+prepared YAML, not a training or validation alias. The automatic diagnostic
+evaluation runner remains planned; do not pass this YAML directly to YOLO as
+a training dataset. Independent review still applies.
+
+Use [generation rationales](generation-rationale.md) and preserve generation
+dates when selecting from the existing synthetic pool. The final test remains
+outside generation, routine inference and retraining.
+
 This page owns data collection, bounding-box rules, review, splits, synthetic curation and versioning. Evaluation access rules are in [evaluation](evaluation.md).
 
 ## Real-image collection

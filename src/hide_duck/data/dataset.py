@@ -25,7 +25,7 @@ from typing import Any
 
 import yaml
 
-SPLITS = ("train", "val", "test")
+SPLITS = ("train", "val", "test", "diagnostic")
 MAX_RECORDS = 2000
 MAX_IMAGE_BYTES = 16 * 1024 * 1024
 MAX_MANIFEST_BYTES = 8 * 1024 * 1024
@@ -38,7 +38,8 @@ PREPARED_DOCUMENTS = {"dataset-manifest.json", "reviews.csv"}
 # and always verify the original images and labels against the frozen manifest.
 GENERATED_CACHES = {f"labels/{split}.cache" for split in SPLITS}
 CONDITIONS = {"unassigned", "unobscured", "partial-occlusion", "heavy-occlusion", "no-duck"}
-TAGS = {"clutter", "small-target", "unusual-viewpoint", "distractors"}
+TAGS = {"clutter", "small-target", "unusual-viewpoint", "distractors",
+        "ordinary", "low-light", "head-occluded", "body-occluded", "multiple-ducks"}
 
 
 class DatasetError(ValueError):
@@ -151,8 +152,8 @@ class _ExportSource:
             raise DatasetError("The export contains too many files.")
         for name, path in self.paths.items():
             is_payload = re.fullmatch(
-                r"(?:images/(?:train|val|test|unassigned)/duck_[a-f0-9]{16}\.(?:jpg|png)"
-                r"|labels/(?:train|val|test|unassigned)/duck_[a-f0-9]{16}\.txt)", name)
+                r"(?:images/(?:train|val|test|diagnostic|unassigned)/duck_[a-f0-9]{16}\.(?:jpg|png)"
+                r"|labels/(?:train|val|test|diagnostic|unassigned)/duck_[a-f0-9]{16}\.txt)", name)
             documents = EXPORT_DOCUMENTS | (
                 PREPARED_DOCUMENTS | GENERATED_CACHES if prepared else set())
             if name not in documents and not is_payload:
@@ -199,7 +200,8 @@ def _normalise_required_splits(required_splits: tuple[str, ...]) -> tuple[str, .
             or any(not isinstance(split, str) or split not in SPLITS
                    for split in required_splits)
             or len(set(required_splits)) != len(required_splits)):
-        raise DatasetError("required_splits must be a non-empty tuple of distinct train/val/test names.")
+        raise DatasetError("required_splits must be a non-empty tuple of distinct "
+                           "train/val/test/diagnostic names.")
     return tuple(split for split in SPLITS if split in required_splits)
 
 
@@ -535,7 +537,7 @@ def _dataset_yaml(path: Path, required_splits: tuple[str, ...]) -> tuple[dict[st
             or any(type(key) not in {int, str} for key in names)
             or names not in ({0: "duck"}, {"0": "duck"})):
         raise DatasetError("The baseline dataset YAML must define exactly class 0: duck.")
-    if set(config) - {"path", "train", "val", "test", "names", "nc"}:
+    if set(config) - {"path", *SPLITS, "names", "nc"}:
         raise DatasetError("The baseline YAML contains unsupported dataset settings.")
     if "nc" in config and (type(config["nc"]) is not int or config["nc"] != 1):
         raise DatasetError("The baseline dataset must have exactly one class.")
@@ -650,6 +652,8 @@ def validate_dataset(dataset_yaml: Path, reviews: Path | None = None,
     split_paths: dict[str, str] = {}
     for split in SPLITS:
         members = [record for record in audited if record["split"] == split]
+        if split == "diagnostic" and not members:
+            continue
         counts[split] = {"images": len(members), "objects": sum(len(r["boxes"]) for r in members),
                          "groups": len({r["captureGroup"].strip() for r in members}),
                          "negatives": sum(r["annotationStatus"] == "negative" for r in members)}

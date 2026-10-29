@@ -1,5 +1,7 @@
 # Two-week completion plan
 
+> Historical plan or procedure. On 29 October 2026 the main project direction changed to [diagnostic-led retraining](diagnostic-workflow.md). Use the [collection and execution plan](collection-plan.md) for current work. The records and older commands below are retained; SF55/SF100 commands do not implement the new B1 comparison.
+
 This is the current delivery schedule for Hide the Duck. It supersedes the timing and four-person allocation in the [eight-week plan](weekly-plan.md), while retaining the dataset and evaluation rules in the existing guides.
 
 Planning starts on 6 October 2026. The dates below assume the check-in is on 9 October and submission is on 20 October, based on three days and two weeks remaining. Confirm the actual course dates at the check-in.

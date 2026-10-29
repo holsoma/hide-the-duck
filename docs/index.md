@@ -2,16 +2,15 @@
 
 Use this page to find the next task. Project-wide status stays in the [README](../README.md).
 
-Start with the [current occluded-duck experiment protocol](occlusion-experiment.md).
-It supersedes the comparison design in the earlier completion, weekly and project
-plans. The [local documentation site](../app/README.md) presents the project goal
-and the raw-image, annotation and baseline stages.
+Start with the [diagnostic-led workflow](diagnostic-workflow.md) and the
+[collection and execution plan](collection-plan.md). The website's separate
+[team plan](../app/site/collection-plan.html) includes shot lists and an exportable
+personal checklist. B0 is completed; B1, the general/targeted 40-image comparison
+and automatic retraining remain planned.
 
-The site's [research phases](research-phases.md) describe B0, fine-tuning on 55
-approved synthetic images (SF55), fine-tuning on 100 (SF100), real
-evaluation and the intended retraining pipeline without deadlines. Both
-fine-tuning runs start independently from B0; the 55 images stay fixed within
-the 100-image collection.
+The earlier [occlusion experiment](occlusion-experiment.md) and its SF55/SF100
+commands remain available as historical work. They require adaptation before
+the new experiment. The old instructions below are retained for those records.
 
 ## Join or set up the project
 
@@ -26,7 +25,13 @@ the 100-image collection.
 - Understand when validation and hold-out test data may be used: [evaluation](evaluation.md)
 - Log exact dataset versions: [W&B](wandb.md)
 
-## Run an experiment
+## Earlier experiment commands
+
+Document why each synthetic condition is needed with the
+[generation rationale guide](generation-rationale.md) and
+[note template](../experiments/template/generation-rationale.md). These connect
+observed real detector errors to generation choices and distinguish measured
+weaknesses from exploratory hypotheses.
 
 Generate the offline synthetic collection with the
 [FLUX.2 Mac batch workflow](flux2-klein-mac.md#generate-the-occlusion-experiment-collection):
@@ -53,7 +58,7 @@ same pool for the 100-image collection. The default `--stage full` is a dry run;
 - Intended semi-automatic CI/CD retraining pipeline, from human review to checkpoint promotion: [project plan](project-plan.md#intended-retraining-pipeline)
 - Evidence supporting the project rationale: [related work](related-work.md)
 
-## Scope guardrails
+## Earlier SF55/SF100 scope
 
 - Bounding boxes only. Do not add segmentation work.
 - Generate candidates offline, never inside an inference request.

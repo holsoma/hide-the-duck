@@ -163,7 +163,7 @@
   function groupName(id) { return id.startsWith("capture-") ? `Group ${id.slice(-8)}` : id; }
   function refreshGroups() {
     const groups = [...new Set(records.map(record => record.captureGroup.trim()).filter(Boolean))];
-    const splitNames = { train: "Training", val: "Validation", test: "Test", unassigned: "Not assigned" };
+    const splitNames = { train: "Training", diagnostic: "Diagnostic", val: "Validation", test: "Test", unassigned: "Not assigned" };
     ["batch-group", "batch-import-group", "batch-selected-group"].forEach(id => {
       const select = $(id), previous = select.value; select.replaceChildren();
       if (id !== "batch-group") select.append(new Option(id === "batch-import-group" ? "New automatic group" : "Choose an existing group", ""));

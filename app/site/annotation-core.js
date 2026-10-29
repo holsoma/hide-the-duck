@@ -6,10 +6,11 @@
   else root.DuckAnnotation = api;
 })(typeof globalThis === "object" ? globalThis : this, function () {
   "use strict";
-  const splits = ["unassigned", "train", "val", "test"];
+  const splits = ["unassigned", "train", "diagnostic", "val", "test"];
   const statuses = ["unlabelled", "labelled", "negative", "excluded"];
   const conditions = ["unassigned", "unobscured", "partial-occlusion", "heavy-occlusion", "no-duck"];
-  const tags = ["clutter", "small-target", "unusual-viewpoint", "distractors"];
+  const tags = ["clutter", "small-target", "unusual-viewpoint", "distractors",
+    "ordinary", "low-light", "head-occluded", "body-occluded", "multiple-ducks"];
   function validBox(box, width, height) {
     return Array.isArray(box) && box.length === 4 && box.every(Number.isInteger)
       && box[0] >= 0 && box[1] >= 0 && box[2] <= width && box[3] <= height
@@ -260,7 +261,9 @@
       && images.some(image => image.split === "train") && images.some(image => image.split === "val");
     if (ready) {
       files.push({ name: "data.yaml", text: "# Set path to the extracted dataset directory before training.\npath: .\ntrain: images/train\nval: images/val\n"
-        + (images.some(image => image.split === "test") ? "test: images/test\n" : "") + "names:\n  0: duck\n" });
+        + (images.some(image => image.split === "test") ? "test: images/test\n" : "")
+        + (images.some(image => image.split === "diagnostic") ? "# Diagnostic images are excluded from train, val and test.\ndiagnostic: images/diagnostic\n" : "")
+        + "names:\n  0: duck\n" });
     } else {
       files.push({ name: "SPLITS_REQUIRED.txt", text: "No training configuration was created. Assign complete capture groups to splits and include both training and validation images. Unassigned files are not training-ready.\n" });
     }

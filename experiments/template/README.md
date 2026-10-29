@@ -23,7 +23,11 @@ State one falsifiable question and the comparison that answers it.
 ## Procedure
 
 1. Confirm that the question and stopping rule are fixed.
-2. Validate the configuration and exact input artefact versions.
-3. Run training or evaluation.
-4. Record results in [`results.md`](results.md), including failed runs.
+2. For generation work, complete [`generation-rationale.md`](generation-rationale.md)
+   for each proposed condition. Link detector errors to the generation decision,
+   or label the condition as an exploratory hypothesis when evidence is missing.
+3. Validate the configuration and exact input artefact versions.
+4. Run training or evaluation.
+5. Record results in [`results.md`](results.md), including failed runs, and append
+   the outcome to each generation rationale.
 

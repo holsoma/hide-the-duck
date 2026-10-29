@@ -1,5 +1,7 @@
 # Fine-tune the baseline on 55 and 100 synthetic images
 
+> Historical plan or procedure. On 29 October 2026 the main project direction changed to [diagnostic-led retraining](diagnostic-workflow.md). Use the [collection and execution plan](collection-plan.md) for current work. The records and older commands below are retained; SF55/SF100 commands do not implement the new B1 comparison.
+
 These commands run the [occlusion experiment](occlusion-experiment.md):
 
 | Run | Starting weights | Training images |

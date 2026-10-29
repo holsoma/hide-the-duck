@@ -1,5 +1,7 @@
 # Eight-week plan
 
+> Historical plan or procedure. On 29 October 2026 the main project direction changed to [diagnostic-led retraining](diagnostic-workflow.md). Use the [collection and execution plan](collection-plan.md) for current work. The records and older commands below are retained; SF55/SF100 commands do not implement the new B1 comparison.
+
 Assumption: four contributors use the roles in the [project plan](project-plan.md). Hours are active person-hours and exclude unattended compute. Reassign named roles if availability changes, but keep each output owned and reviewed.
 
 The assessed sequence establishes a real-data baseline, a versioned hard-example collection and matched real-only and hard-example continuations. The intended end product is a semi-automatic CI/CD retraining pipeline connecting review and annotation, approved collection updates, fine-tuning, validation, run logging and checkpoint promotion. Build those connections after the assessed outputs work; their inclusion in this plan does not imply they are implemented.
