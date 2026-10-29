@@ -1,6 +1,6 @@
 # First-cycle collection and execution plan
 
-Current targets as of 29 October 2026. Follow the
+Collection plan and progress updated on 30 October 2026. Follow the
 [diagnostic workflow](diagnostic-workflow.md). The main comparison is now B1
 with general versus targeted synthetic fine-tuning; SF55/SF100 is historical.
 
@@ -121,24 +121,23 @@ missing examples only after recording a reason. Existing images were generated
 before the diagnostic analysis; describe this first cycle as retrospective
 selection rather than inventing an earlier failure-discovery step.
 
-## Responsibilities and completion evidence
+## Current team progress
 
-Assign a named owner to each task in the team checklist. Suggested roles are
-coordination roles, not claims that a teammate has accepted an assignment.
+Last updated: 30 October 2026. This overview reflects recorded project evidence
+and is updated with the website as the team publishes new collections, model
+runs and results. The collection numbers above remain planning targets until
+supporting records are available.
 
-| Order | Suggested owner | Work | Completion evidence |
+| Stage | Current status | Available evidence | Next step |
 | --- | --- | --- | --- |
-| 1 | Synthetic/data lead | Review and tag the existing 100 synthetic images | Source mapping, actual-condition tags, review decisions and corrected labels |
-| 2 | Data lead | Collect and review 80 diagnostic photographs; evaluate B0 | Ten-group manifest, reviewed labels, predictions and condition error table |
-| 3 | Model/data leads | Add 120 training and 40 validation images; prepare 100 sealed test images; train B1 | Reviewed split manifests, B1 checkpoint, settings and real validation results |
-| 4 | Evaluation lead | Diagnose B1 using the frozen diagnostic version | Error counts with denominators, examples and one or two generation rationales |
-| 5 | Synthetic/model leads | Freeze two 40-image batches and run matched continuations | Reviews, selection rules, matching training budgets, checkpoints and validation results |
-| 6 | Evaluation lead | Freeze all choices and run the final real test | Same-test prediction records, condition counts, uncertainty and report |
-| 7 | Pipeline lead | Connect monitored data, generation, human review, retraining and promotion | Demonstrated cycle, rejected-candidate path, failed-validation path and rollback |
+| B0 and the original real dataset | Available | B0 is trained on 45 real photographs and was selected using ten real validation photographs. The original 55 images have reviewed labels. | Preserve B0 and use it to establish performance on the new diagnostic collection. |
+| Existing synthetic collection | Review pending | 100 distinct synthetic images have label files, with 107 duck boxes and 15 negatives. File identity and label-format checks passed. Independent review remains pending; the 45-image export needs annotation metadata restored. | Review actual conditions and labels, restore the missing metadata and preserve generation dates. |
+| Real diagnostic collection | Next focus | The collection plan specifies 80 images across ten new capture groups. A reviewed collection and B0 diagnostic results are not yet recorded on this site. | Collect the eight-shot sequence in each group, review annotations and save B0 predictions with a condition error table. |
+| Broader real baseline B1 | Planned | B1 is planned with 165 real training images and 50 real validation images. No B1 checkpoint or evaluation result is recorded yet. | Add 120 training and 40 validation photographs, train B1 and repeat the diagnostic analysis. |
+| General versus targeted synthetic training | Planned | The comparison uses two 40-image synthetic collections, starting independently from B1 under matching training settings. It depends on the B1 diagnostic findings and reviewed synthetic data. | Record the generation rationale, freeze both collections, adapt the earlier runners and compare their real validation results. |
+| Independent final evaluation | Planned | 100 real photographs across 20 new capture groups are reserved in the collection plan. No final-test result is recorded yet. | Collect and review the groups, keep predictions sealed during development, then evaluate the frozen models on the same test version. |
+| Automatic retraining with human review | Planned | Offline generation, annotation, dataset audits, local inference and experiment logging are available. The automatic feedback loop is not yet implemented. | Connect versioned diagnostics, generation, human approval, retraining, real validation and deployment, including rejection and rollback paths. |
 
-Current progress: B0 and the original 55 reviewed real images are available;
-100 synthetic images have label files but still need the checks above. New
-real collections, B1, the 40-image comparisons and automatic operation remain
-planned. Personal checklist changes on the website stay in that browser.
-Export a dated checklist JSON to share progress; the page is not a shared task
-database and a completion tick is not experimental evidence.
+The immediate focus is reviewing the existing synthetic conditions and
+collecting the 80 real diagnostic photographs. Publish dated progress updates
+and links to reviewed manifests, predictions and reports as the work advances.

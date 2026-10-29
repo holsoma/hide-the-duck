@@ -36,8 +36,8 @@ be described as having been generated in response to later diagnostic findings.
 
 The project covers bounding-box detection only. The browser annotator supports
 separate diagnostic exports and condition tags. The website presents the
-workflow and a local checklist; it does not provide a shared task database or
-host automatic training. GitHub Actions exports and deploys website changes
+workflow, collection details and current team progress. Progress is updated
+through website publications; automatic training remains planned. GitHub Actions exports and deploys website changes
 from main. See [the site guide](app/README.md).
 
 ## Quick start

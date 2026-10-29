@@ -4,8 +4,9 @@
 
 The homepage explains diagnostic-led retraining with human review and a rendered
 SVG sequence diagram. `collection-plan.html` contains exact collection targets,
-shot lists, task order and a local checklist with JSON import/export. Checklist
-state is browser-local and does not change published experiment status.
+shot lists and a published overview of team progress, supporting evidence and
+next steps. Update the progress section with the website as project evidence
+becomes available.
 
 The original baseline, training gallery and LlamaGen/SDXL/FLUX.2 evidence remain
 on the homepage. SF55/SF100 is labelled historical. B1, the 40-image comparison
