@@ -114,17 +114,16 @@ test("menus close on Escape, outside clicks, links and desktop resizing without 
   }
 });
 
-test("page navigation distinguishes notebook sections from tools and keeps accessible icon controls", () => {
+test("page navigation starts at Workflow and keeps page sections out of the global navigation", () => {
   for (const page of pages) {
     const app = shell(page), base = `https://holsoma.github.io/hide-the-duck/${page}`;
     const links = app.navigation.children.map(link => link.attributes);
     const current = links.filter(link => link["aria-current"] === "page");
     assert.equal(current.length, 1);
     assert.equal(current[0].href, page);
-    for (const section of ["training-gallery", "journal"]) {
-      const link = links.find(link => link.href.endsWith(`#${section}`));
-      assert.equal(new URL(link.href, base).href, `https://holsoma.github.io/hide-the-duck/index.html#${section}`);
-    }
+    assert.equal(links[0].href, "index.html", "Workflow is the first page destination");
+    assert.equal(links[1].href, "collection-plan.html");
+    assert.ok(links.every(link => !link.href.includes("#")), "Global navigation contains pages, not page sections");
     for (const tool of ["annotator.html", "detector.html"]) {
       const link = links.find(link => link.href === tool);
       assert.equal(link.target, undefined);
@@ -141,4 +140,10 @@ test("page navigation distinguishes notebook sections from tools and keeps acces
     const styles = [...app.html.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map(match => match[1]);
     assert.equal(styles.at(-1), "nav.css");
   }
+  const home = shell("index.html");
+  const contents = home.html.match(/<nav class="workflow-contents wrap"[\s\S]*?<\/nav>/)?.[0];
+  assert.ok(contents, "Workflow exposes its own section navigation");
+  assert.match(contents, /aria-label="On this page"/);
+  assert.match(contents, /href="#training-gallery">Gallery/);
+  assert.match(contents, /href="#journal">Experiments/);
 });
