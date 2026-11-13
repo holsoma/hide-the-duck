@@ -17,6 +17,30 @@ from hide_duck.detection import baseline, compare, finetune
 from hide_duck.tracking import comparison_report as reporting
 
 
+def test_primary_categories_partition_photos_while_tags_overlap():
+    records = [
+        {"id": "a", "captureGroup": "one", "condition": "unobscured",
+         "primaryCategory": "low-light", "tags": ["small-target", "clutter"],
+         "boxes": [[0, 0, 10, 10]]},
+        {"id": "b", "captureGroup": "one", "condition": "unobscured",
+         "primaryCategory": "small-target", "tags": ["clutter"], "boxes": [[0, 0, 10, 10]]},
+        {"id": "c", "captureGroup": "two", "condition": "no-duck",
+         "primaryCategory": "negative", "tags": ["distractors"], "boxes": []},
+        {"id": "d", "captureGroup": "older", "condition": "unobscured",
+         "boxes": [[0, 0, 10, 10]]},
+    ]
+    predictions = [{"image_id": record["id"], "detections": []} for record in records]
+    result = compare.fixed_metrics(records, predictions, 0.25)
+    assert sum(row["images"] for row in result["by_category"].values()) == 4
+    assert result["by_category"]["low-light"]["fn"] == 1
+    assert result["by_category"]["small-target"]["images"] == 1
+    assert result["by_category"]["unassigned"]["images"] == 1
+    assert result["by_category"]["negative"]["negative_image_false_positive_rate"] == 0
+    assert result["by_tag"]["clutter"]["images"] == 2
+    assert result["by_tag"]["small-target"]["images"] == 1
+    assert result["by_category"]["head-occluded"]["recall"] is None
+
+
 def make_inputs(root: Path, monkeypatch) -> dict:
     """Prepared tiny-colour fixtures with reviewed labels, never real test photographs."""
     checkpoint = root / "baseline-20261006.pt"
@@ -325,6 +349,9 @@ def test_all_three_use_identical_test_settings_and_save_predictions_before_metri
     public = (path.parent / "comparison-public.json").read_text()
     assert "test-scene-" not in public and str(path.parent) not in public
     assert '"per_image"' not in public and "originalName" not in public
+    assert '"by_category"' in public and '"by_tag"' in public
+    markdown = (path.parent / "report.md").read_text()
+    assert "Primary photo categories" in markdown and "Additional condition tags" in markdown
 
 
 def test_failed_second_model_retains_first_predictions_and_never_has_complete_report(

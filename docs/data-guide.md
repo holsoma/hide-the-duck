@@ -114,6 +114,62 @@ exports, checks files and grouped splits, and creates a pending `reviews.csv`.
 A second reviewer signs off there before the training command accepts the data.
 Complete the annotator and visibility fields before exporting a baseline batch.
 
+### Photo categories and collection tracking
+
+Choose one **Primary photo category** for each photograph: ordinary, low lighting,
+head obscured, body obscured, small target, clutter, multiple ducks or negative.
+Use the main collection purpose, then record overlapping conditions with
+**Additional condition tags**. Keep **Visibility condition** separate: it records
+whether the duck is unobscured, partially occluded or heavily occluded.
+The detector still has one class, `0 = duck`.
+
+For a new real capture group, set **Collection tracking for this group** to
+**New real collection**. This applies to all loaded group members and later imports
+into that group. Leave older real photographs and synthetic candidates outside
+this plan. Group membership still describes a physical setup, not a category.
+
+Assign **Shot number in this group** using the role-specific labels:
+
+- Diagnostic and new validation: 01 ordinary clear view, 02 ordinary other
+  viewpoint, 03 low lighting, 04 head obscured, 05 body obscured, 06 small target,
+  07 clutter or exactly two ducks, 08 negative with distractors.
+- New training: 01–04 ordinary, 05 low lighting, 06 head or body obscured,
+  07 small target or clutter/multiple ducks, 08 negative.
+- Final test: 01 ordinary, 02 negative, 03–05 challenging photographs. Follow
+  the category allocation for your test group in the collection plan. The tool
+  does not infer a T01–T20 allocation from an automatically generated group ID.
+
+**Check this group's shots** lists missing, duplicate, unfinished and mismatched
+slots. Exclude rejected retakes so they do not fill a slot. The check cannot verify
+viewpoint, illumination or distractors from pixels; inspect those conditions.
+
+**New real-photo collection counts** compares finished photos in loaded, tracked
+groups against the new-photo targets: 120 training, 80 diagnostic, 40 validation
+and 100 final-test photos. Each photo counts in one primary category. Additional
+tags do not fill extra quotas. Drafts and excluded images do not count. Counts are
+local to the loaded batch, are not shared team progress and do not establish review
+approval. Unassigned finished photos are reported separately. The 200-image browser
+limit means the whole collection cannot be loaded at once.
+
+The category and annotation-status filters affect navigation and **Select visible**.
+Changing a filter clears the queue selection. Filters do not restrict backups,
+YOLO exports or collection counts. The current photo stays open if an edit makes
+it fall outside the filter. All exported annotations still need independent review.
+
+Project JSON and `annotations.json` retain `primaryCategory`, `shotNumber` (1–8 or
+null) and `collectionPlan` (`none` or `first-cycle-real`). Version 1 backups without
+these fields remain readable: category defaults to `unassigned`, shot to null and
+plan to `none`. Existing boxes, tags and roles are retained; categories are not
+guessed. Use this updated annotator when restoring backups containing these fields.
+Changing a labelled photo's category reopens it for confirmation. **Mark no duck**
+sets the Negative category; selecting the category alone does not confirm a negative.
+
+The Python importer validates these fields and reports primary-category and tag
+counts. Evaluation produces separate `by_category` and `by_tag` metrics, preserving
+the existing visibility breakdown. Category rows partition the photos; tag rows
+can overlap. Older records appear under `unassigned`. These are image-level results,
+so they do not establish per-duck visibility performance in mixed scenes.
+
 ### Baseline box suggestions
 
 Install the [baseline dependencies](baseline.md#install-on-the-mac), then start

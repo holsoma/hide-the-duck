@@ -11,6 +11,82 @@
   const conditions = ["unassigned", "unobscured", "partial-occlusion", "heavy-occlusion", "no-duck"];
   const tags = ["clutter", "small-target", "unusual-viewpoint", "distractors",
     "ordinary", "low-light", "head-occluded", "body-occluded", "multiple-ducks"];
+  const categories = { unassigned: "Not assigned", ordinary: "Ordinary", "low-light": "Low lighting",
+    "head-occluded": "Head obscured", "body-occluded": "Body obscured", "small-target": "Small target",
+    clutter: "Clutter", "multiple-ducks": "Multiple ducks", negative: "Negative (no duck)" };
+  const collectionTargets = {
+    train: { groups: 15, images: 120, ordinary: 60, "low-light": 15, "head-occluded": 8, "body-occluded": 7, "small-target": 10, "clutter/multiple-ducks": 5, negative: 15 },
+    diagnostic: { groups: 10, images: 80, ordinary: 20, "low-light": 10, "head-occluded": 10, "body-occluded": 10, "small-target": 10, clutter: 5, "multiple-ducks": 5, negative: 10 },
+    val: { groups: 5, images: 40, ordinary: 10, "low-light": 5, "head-occluded": 5, "body-occluded": 5, "small-target": 5, clutter: 3, "multiple-ducks": 2, negative: 5 },
+    test: { groups: 20, images: 100, ordinary: 20, "low-light": 15, "head-occluded": 15, "body-occluded": 10, "small-target": 10, clutter: 5, "multiple-ducks": 5, negative: 20 },
+  };
+  function collectionMetadata(record) {
+    const primaryCategory = record.primaryCategory === undefined ? "unassigned" : record.primaryCategory;
+    const shotNumber = record.shotNumber === undefined ? null : record.shotNumber;
+    const collectionPlan = record.collectionPlan === undefined ? "none" : record.collectionPlan;
+    if (!Object.hasOwn(categories, primaryCategory) || typeof primaryCategory !== "string"
+      || !(shotNumber === null || Number.isInteger(shotNumber) && shotNumber >= 1 && shotNumber <= 8)
+      || !["none", "first-cycle-real"].includes(collectionPlan)) {
+      throw new Error("Invalid photo category, shot number or collection plan.");
+    }
+    return { primaryCategory, shotNumber, collectionPlan };
+  }
+  function categoryIssue(record) {
+    const category = record.primaryCategory || "unassigned";
+    if (category === "unassigned") return ""; // Older labels remain usable without guessed categories.
+    if (category === "negative" && record.boxes.length) return "A negative photo cannot contain duck boxes.";
+    if (record.annotationStatus === "negative" && category !== "negative") return "A no-duck photo needs the Negative category.";
+    if (record.annotationStatus !== "labelled") return "";
+    if (category === "negative") return "Use Mark no duck to confirm a negative photo.";
+    if (category === "ordinary" && record.condition !== "unobscured") return "An ordinary photo must be unobscured.";
+    if (["head-occluded", "body-occluded"].includes(category) && !["partial-occlusion", "heavy-occlusion"].includes(record.condition)) return "An obscured category needs partial or heavy occlusion.";
+    if (category === "multiple-ducks" && record.boxes.length < 2) return "A multiple-duck photo needs at least two duck boxes.";
+    return "";
+  }
+  function shotRecipe(split) {
+    const slot = (label, ...allowed) => ({label, allowed});
+    if (split === "train") return [1, 2, 3, 4].map(() => slot("Ordinary", "ordinary")).concat([
+      slot("Low lighting", "low-light"), slot("Head or body obscured", "head-occluded", "body-occluded"),
+      slot("Small target, clutter or multiple ducks", "small-target", "clutter", "multiple-ducks"), slot("Negative", "negative")]);
+    if (split === "diagnostic" || split === "val") return [slot("Ordinary clear view", "ordinary"),
+      slot("Ordinary other viewpoint", "ordinary"), slot("Low lighting", "low-light"), slot("Head obscured", "head-occluded"),
+      slot("Body obscured", "body-occluded"), slot("Small target", "small-target"), slot("Clutter or exactly two ducks", "clutter", "multiple-ducks"), slot("Negative with distractors", "negative")];
+    if (split === "test") return [slot("Ordinary", "ordinary"), slot("Negative", "negative"), ...[3, 4, 5].map(() =>
+      slot("Challenging photo", "low-light", "head-occluded", "body-occluded", "small-target", "clutter", "multiple-ducks"))];
+    return [];
+  }
+  function groupCoverage(records, group) {
+    const members = records.filter(record => record.captureGroup.trim() === group.trim());
+    const split = members.find(record => record.split !== "unassigned")?.split || "unassigned";
+    const tracked = members.some(record => record.collectionPlan === "first-cycle-real");
+    const usable = members.filter(record => record.annotationStatus !== "excluded");
+    const slots = shotRecipe(split).map((shot, index) => {
+      const matches = usable.filter(record => record.shotNumber === index + 1);
+      const record = matches[0];
+      const state = !matches.length ? "missing" : matches.length > 1 ? "duplicate"
+        : !shot.allowed.includes(record.primaryCategory) || categoryIssue(record)
+          || (record.primaryCategory === "multiple-ducks" && record.boxes.length !== 2 && ["diagnostic", "val"].includes(split))
+          || (split === "test" && index >= 2 && usable.some(other => other !== record && other.shotNumber >= 3 && other.shotNumber <= 5 && other.primaryCategory === record.primaryCategory)) ? "check category/boxes"
+          : !["labelled", "negative"].includes(record.annotationStatus) ? "unfinished" : "finished";
+      return {number: index + 1, ...shot, state};
+    });
+    return {group, split, tracked, slots,
+      unnumbered: usable.filter(record => !record.shotNumber).length,
+      outOfRange: usable.filter(record => record.shotNumber > slots.length).length};
+  }
+  function collectionCoverage(records, split) {
+    const members = records.filter(record => record.split === split && record.collectionPlan === "first-cycle-real");
+    const finished = members.filter(record => ["labelled", "negative"].includes(record.annotationStatus) && !categoryIssue(record));
+    const counts = Object.fromEntries(Object.keys(categories).map(category => [category, finished.filter(record => (record.primaryCategory || "unassigned") === category).length]));
+    counts["clutter/multiple-ducks"] = counts.clutter + counts["multiple-ducks"];
+    return { counts, images: finished.length, groups: [...new Set(members.map(record => record.captureGroup.trim()).filter(Boolean))].map(group => groupCoverage(members, group)) };
+  }
+  function setCollectionPlan(records, record, plan) {
+    if (!records.includes(record) || !["none", "first-cycle-real"].includes(plan)) throw new Error("Choose a loaded capture group and collection plan.");
+    const changed = records.filter(other => other.captureGroup.trim() === record.captureGroup.trim());
+    changed.forEach(other => { other.collectionPlan = plan; });
+    return changed;
+  }
   function validBox(box, width, height) {
     return Array.isArray(box) && box.length === 4 && box.every(Number.isInteger)
       && box[0] >= 0 && box[1] >= 0 && box[2] <= width && box[3] <= height
@@ -112,6 +188,7 @@
     record.annotationStatus = "unlabelled";
     record.reviewStatus = "pending";
     if (entry.acceptedIndices.length && record.condition === "no-duck") record.condition = "unassigned";
+    if (entry.acceptedIndices.length && record.primaryCategory === "negative") record.primaryCategory = "unassigned";
     record.modelAssistance = [...history.slice(-99), entry];
     return entry;
   }
@@ -122,6 +199,7 @@
       annotationStatus: record.annotationStatus, reviewStatus: "pending",
       captureGroup: record.captureGroup, split: record.split, condition: record.condition,
       tags: record.tags.slice(), annotator: record.annotator || "", notes: record.notes || "",
+      ...collectionMetadata(record),
     };
     const assistance = modelAssistanceHistory(record);
     if (assistance !== undefined) metadata.modelAssistance = assistance;
@@ -157,6 +235,8 @@
         throw new Error("The project contains an invalid image, box or annotation status. Nothing was restored.");
       }
       ids.add(record.id);
+      collectionMetadata(record);
+      if (categoryIssue(record)) throw new Error(categoryIssue(record));
       return imageMetadata(record);
     });
     checkGroups(result);
@@ -164,7 +244,11 @@
   }
   function checkGroups(records) {
     const groups = new Map();
+    const plans = new Map();
     records.forEach(record => {
+      const group = record.captureGroup.trim(), plan = record.collectionPlan || "none";
+      if (group && plans.has(group) && plans.get(group) !== plan) throw new Error(`Capture group “${group}” has different collection plans.`);
+      if (group) plans.set(group, plan);
       if (!record.captureGroup.trim() || record.split === "unassigned") return;
       const previous = groups.get(record.captureGroup.trim());
       if (previous && previous !== record.split) throw new Error(`Capture group “${record.captureGroup}” is assigned to more than one split.`);
@@ -215,9 +299,11 @@
     const split = assigned.size ? assigned.values().next().value
       : selectedSplits.size === 1 ? selectedSplits.values().next().value : "unassigned";
     const members = new Set([...selected, ...existing]);
-    checkGroups(records.map(record => members.has(record) ? { ...record, captureGroup: group, split } : record));
-    const changed = records.filter(record => members.has(record) && (record.captureGroup !== group || record.split !== split));
-    changed.forEach(record => { record.captureGroup = group; record.split = split; });
+    const sourcePlans = new Set(selectedRecords.map(record => record.collectionPlan || "none"));
+    const collectionPlan = existing.length ? existing[0].collectionPlan || "none" : sourcePlans.size === 1 ? [...sourcePlans][0] : "none";
+    checkGroups(records.map(record => members.has(record) ? { ...record, captureGroup: group, split, collectionPlan } : record));
+    const changed = records.filter(record => members.has(record) && (record.captureGroup !== group || record.split !== split || (record.collectionPlan || "none") !== collectionPlan));
+    changed.forEach(record => { record.captureGroup = group; record.split = split; record.collectionPlan = collectionPlan; });
     return changed;
   }
   function setCaptureGroup(records, record, groupId) {
@@ -244,6 +330,8 @@
     if (!completed.length) throw new Error("Finish at least one image, or explicitly mark a no-duck image, before exporting.");
     const images = [], files = [], used = new Set();
     completed.forEach(record => {
+      collectionMetadata(record);
+      if (categoryIssue(record)) throw new Error(categoryIssue(record));
       if (!record.boxes.every(box => validBox(box, record.width, record.height))
         || (record.annotationStatus === "labelled" && !record.boxes.length)
         || (record.annotationStatus === "negative" && record.boxes.length)) throw new Error("A completed annotation is invalid. Correct it before exporting.");
@@ -313,6 +401,7 @@
     return [...local, ...central, end];
   }
   return { validBox, yoloLine, createModelAssistance, acceptModelSuggestions, imageMetadata, project, validateProject, checkGroups, makeCaptureGroupId,
+    categories, collectionTargets, collectionMetadata, categoryIssue, shotRecipe, groupCoverage, collectionCoverage, setCollectionPlan,
     assignMissingCaptureGroup, ensureCaptureGroups, assignCaptureGroup, setCaptureGroup, setGroupSplit,
     setAnnotator, prepareExport, zipParts, crc32 };
 });

@@ -14,6 +14,50 @@
   let modelNotice = "Check the local model, then request suggestions for one image. Review every duck, including ones the model misses.";
   try { sharedAnnotator = localStorage.getItem("hide-duck-annotator") || ""; } catch { /* Optional name memory. */ }
   $("batch-annotator").value = sharedAnnotator;
+  Object.entries(core.categories).forEach(([value, label]) => {
+    $("batch-category").append(new Option(label, value));
+    $("batch-filter-category").append(new Option(label, value));
+  });
+  function visibleRecords() {
+    return records.filter(record => ($("batch-filter-category").value === "all" || (record.primaryCategory || "unassigned") === $("batch-filter-category").value)
+      && ($("batch-filter-status").value === "all" || record.annotationStatus === $("batch-filter-status").value));
+  }
+  function refreshCollection() {
+    const record = current(), split = $("batch-coverage-split").value;
+    const target = core.collectionTargets[split], coverage = core.collectionCoverage(records, split);
+    $("batch-coverage-total").textContent = `${coverage.images} / ${target.images} finished photos; ${coverage.groups.length} / ${target.groups} groups loaded. ${coverage.counts.unassigned} finished photos have no primary category.`;
+    const body = $("batch-coverage-counts"); body.replaceChildren();
+    Object.entries(target).filter(([key]) => !["groups", "images"].includes(key)).forEach(([category, goal]) => {
+      const row = document.createElement("tr"), count = coverage.counts[category];
+      [core.categories[category] || "Clutter / multiple ducks", `${count} / ${goal}`, count > goal ? `${count - goal} over target` : String(goal - count)].forEach(value => {
+        const cell = document.createElement("td"); cell.textContent = value; row.append(cell);
+      }); body.append(row);
+    });
+    const groups = $("batch-coverage-groups"); groups.replaceChildren();
+    coverage.groups.forEach(group => {
+      const item = document.createElement("li"), issues = group.slots.filter(slot => slot.state !== "finished");
+      item.textContent = `${groupName(group.group)}: ${issues.length ? issues.map(slot => `${String(slot.number).padStart(2, "0")} ${slot.state}`).join(", ") : "all numbered shots finished"}`
+        + (group.unnumbered ? `; ${group.unnumbered} unnumbered` : "") + (group.outOfRange ? `; ${group.outOfRange} outside this recipe` : "");
+      groups.append(item);
+    });
+    $("batch-category").value = record?.primaryCategory || "unassigned";
+    $("batch-plan").value = record?.collectionPlan || "none";
+    const recipe = core.shotRecipe(record?.split), shot = $("batch-shot");
+    shot.replaceChildren(new Option("Not assigned", ""));
+    for (let number = 1; number <= 8; number++) shot.append(new Option(`${String(number).padStart(2, "0")}${recipe[number - 1] ? ` · ${recipe[number - 1].label}` : ""}`, String(number)));
+    shot.value = record?.shotNumber ? String(record.shotNumber) : "";
+    $("batch-shot-help").textContent = record?.collectionPlan === "first-cycle-real"
+      ? record.split === "test" ? "Use shots 01–05. Follow the planned challenging categories for your test group."
+        : "Match the shot to the actual photo. Excluded retakes do not fill a slot." : "Optional. Enable collection tracking to check this group's required shots.";
+    const list = $("batch-shot-list"); list.replaceChildren();
+    const group = record ? core.groupCoverage(records, record.captureGroup) : null;
+    $("batch-group-coverage").textContent = !group?.tracked ? "This group is outside the new real collection." : !recipe.length ? "Choose the group's dataset split to see its recipe."
+      : `${group.unnumbered} unnumbered photos; ${group.outOfRange} outside this recipe. Finished labels still need review.`;
+    if (group?.tracked) group.slots.forEach(slot => {
+      const item = document.createElement("li"); item.dataset.state = slot.state;
+      item.textContent = `${String(slot.number).padStart(2, "0")} ${slot.label}: ${slot.state}`; list.append(item);
+    });
+  }
   function current() { return records.find(record => record.id === activeId); }
   function message(text) { $("batch-message").textContent = text; }
   function refreshAssistance() {
@@ -149,6 +193,7 @@
       const added = record.boxes.length - count;
       clearProposals(); selectedBox = added ? count : selectedBox;
       $("batch-condition").value = record.condition;
+      $("batch-category").value = record.primaryCategory || "unassigned";
       persist([record]); renderBoxes(); updateStatus();
       modelMessage(`${added} suggested ${added === 1 ? "box" : "boxes"} added to the draft. Check their visible extent, draw missed ducks, then mark labelled. Independent review stays pending.`);
     } catch (error) { modelMessage(error.message); }
@@ -180,7 +225,7 @@
   function refreshSelection() {
     const count = selectedImages.size;
     $("batch-selection-count").textContent = count ? `${count} photographs selected` : "No photographs selected";
-    $("batch-select-all").disabled = importing || !records.length;
+    $("batch-select-all").disabled = importing || !visibleRecords().length;
     $("batch-select-none").disabled = importing || !count;
     $("batch-new-group").disabled = importing || !count;
     $("batch-selected-group").disabled = importing || !count;
@@ -220,21 +265,27 @@
     return saving;
   }
   function refreshQueue() {
+    const visible = visibleRecords();
+    const visibleIds = new Set(visible.map(record => record.id));
+    for (const id of selectedImages) if (!visibleIds.has(id)) selectedImages.delete(id);
     const completed = records.filter(record => ["labelled", "negative"].includes(record.annotationStatus)).length;
     const excluded = records.filter(record => record.annotationStatus === "excluded").length;
     $("batch-count").textContent = records.length ? `${completed} / ${records.length} finished · ${excluded} excluded · reviews pending` : "No photographs loaded";
-    $("batch-queue-empty").hidden = records.length > 0;
+    $("batch-queue-empty").hidden = visible.length > 0;
+    $("batch-queue-empty").textContent = records.length ? "No photos match these filters. Change the filters to see more." : "Add several images to start. Duplicate files are detected by their content.";
+    $("batch-filter-count").textContent = `${visible.length} / ${records.length} photos shown${current() && !visible.includes(current()) ? "; current photo is outside the filters" : ""}. Filters do not change exports or counts.`;
     $("batch-export").disabled = importing || !completed;
     $("batch-backup").disabled = importing || !records.length;
     $("batch-clear").disabled = importing || !records.length;
     $("batch-fields").disabled = importing || !current();
     $("batch-add-box").disabled = importing || !current();
-    const index = records.findIndex(record => record.id === activeId);
+    const index = visible.findIndex(record => record.id === activeId);
     $("batch-previous").disabled = importing || index <= 0;
-    $("batch-next").disabled = importing || index < 0 || index >= records.length - 1;
+    $("batch-next").disabled = importing || !visible.length || index >= visible.length - 1;
     const queue = $("batch-queue-list"), select = $("batch-select");
-    queue.replaceChildren(); select.replaceChildren(); select.disabled = !records.length || importing;
-    records.forEach((record, index) => {
+    queue.replaceChildren(); select.replaceChildren(); select.disabled = !visible.length || importing;
+    visible.forEach(record => {
+      const index = records.indexOf(record);
       const item = document.createElement("li"), button = document.createElement("button");
       const checkbox = document.createElement("input"); checkbox.type = "checkbox"; checkbox.className = "batch-photo-check";
       checkbox.checked = selectedImages.has(record.id); checkbox.disabled = importing;
@@ -243,15 +294,17 @@
       button.type = "button"; button.textContent = `${index + 1}. ${record.originalName}`;
       button.disabled = importing;
       button.setAttribute("aria-current", String(record.id === activeId));
-      const status = document.createElement("span"); status.textContent = `${record.annotationStatus} / ${record.boxes.length} boxes / ${record.split} / ${groupName(record.captureGroup)}`;
+      const status = document.createElement("span"); status.textContent = `${record.annotationStatus} / ${record.boxes.length} boxes / ${record.split} / ${groupName(record.captureGroup)} / ${core.categories[record.primaryCategory || "unassigned"]}${record.shotNumber ? ` / shot ${record.shotNumber}` : ""}`;
       button.append(status); button.addEventListener("click", () => selectImage(record.id)); item.append(checkbox, button); queue.append(item);
       const option = document.createElement("option"); option.value = record.id;
       option.textContent = `${index + 1}/${records.length} · ${record.originalName} · ${record.annotationStatus}`; select.append(option);
     });
-    if (!records.length) { const option = document.createElement("option"); option.textContent = "No images"; select.append(option); }
-    else select.value = activeId;
+    if (current() && !visible.includes(current())) select.append(new Option(`${current().originalName} (current, outside filters)`, activeId));
+    if (!visible.length && !current()) select.append(new Option("No matching images", ""));
+    select.value = activeId || "";
     refreshGroups(); refreshSelection();
     refreshAssistance();
+    refreshCollection();
   }
   function fitImage() {
     const record = current(); if (!record) return;
@@ -375,6 +428,7 @@
           const importSplit = records.find(record => record.captureGroup.trim() === importGroup && record.split !== "unassigned")?.split || "unassigned";
           const record = { id, originalName: file.name, mime: file.type, ...size, boxes: [],
             annotationStatus: "unlabelled", captureGroup: importGroup, split: importSplit, condition: "unassigned",
+            primaryCategory: "unassigned", shotNumber: null, collectionPlan: records.find(record => record.captureGroup.trim() === importGroup)?.collectionPlan || "none",
             tags: [], annotator: sharedAnnotator, notes: "", blob: file };
           records.push(record); totalBytes += file.size; added++; await persist([record]);
         } catch (error) { skipped.push(`${file.name}: ${error.message}`); }
@@ -385,8 +439,14 @@
     finally { workspaceBusy(false); }
   });
   $("batch-select").addEventListener("change", event => selectImage(event.target.value));
-  $("batch-previous").addEventListener("click", () => { const index = records.findIndex(record => record.id === activeId); if (index > 0) selectImage(records[index - 1].id); });
-  $("batch-next").addEventListener("click", () => { const index = records.findIndex(record => record.id === activeId); if (index < records.length - 1) selectImage(records[index + 1].id); });
+  $("batch-previous").addEventListener("click", () => { const visible = visibleRecords(), index = visible.findIndex(record => record.id === activeId); if (index > 0) selectImage(visible[index - 1].id); });
+  $("batch-next").addEventListener("click", () => { const visible = visibleRecords(), index = visible.findIndex(record => record.id === activeId); if (index < visible.length - 1) selectImage(visible[index + 1].id); });
+  ["batch-filter-category", "batch-filter-status"].forEach(id => $(id).addEventListener("change", () => {
+    selectedImages.clear(); refreshQueue();
+    const visible = visibleRecords();
+    if (visible.length && !visible.includes(current())) selectImage(visible[0].id);
+  }));
+  $("batch-coverage-split").addEventListener("change", refreshCollection);
   $("batch-box-select").addEventListener("change", event => {
     const next = Number(event.target.value);
     if (coordinateDraft && !applyCoordinates()) { event.target.value = String(selectedBox); return; }
@@ -425,6 +485,7 @@
       record.boxes.pop(); selectedBox = pointer.oldSelected; message("Drawing cancelled or too small. Existing boxes were kept.");
     } else {
       if (record.condition === "no-duck") { record.condition = "unassigned"; $("batch-condition").value = "unassigned"; }
+      if (record.primaryCategory === "negative") record.primaryCategory = "unassigned";
       record.annotationStatus = "unlabelled"; persist([record]);
       message(`Added duck box ${selectedBox + 1}. Add any other ducks, then mark the image labelled.`);
     }
@@ -473,7 +534,7 @@
     $("batch-current-annotator").textContent = sharedAnnotator ? `Annotator: ${sharedAnnotator}` : "Annotator not set. Enter a name above the workspace.";
   });
   $("batch-selected-group").addEventListener("change", refreshSelection);
-  $("batch-select-all").addEventListener("click", () => { records.forEach(record => selectedImages.add(record.id)); refreshQueue(); });
+  $("batch-select-all").addEventListener("click", () => { visibleRecords().forEach(record => selectedImages.add(record.id)); refreshQueue(); });
   $("batch-select-none").addEventListener("click", () => { selectedImages.clear(); refreshQueue(); });
   function groupSelected(group) {
     if (!selectedImages.size || importing) return;
@@ -487,6 +548,27 @@
   }
   $("batch-new-group").addEventListener("click", () => groupSelected(core.makeCaptureGroupId(records)));
   $("batch-assign-group").addEventListener("click", () => { if ($("batch-selected-group").value) groupSelected($("batch-selected-group").value); });
+  $("batch-plan").addEventListener("change", () => {
+    const record = current(); if (!record) return;
+    persist(core.setCollectionPlan(records, record, $("batch-plan").value)); refreshQueue();
+    message("Collection tracking updated for every loaded photo in this group.");
+  });
+  $("batch-category").addEventListener("change", () => {
+    const record = current(); if (!record) return;
+    const category = $("batch-category").value;
+    if (category === "negative" && record.boxes.length || record.annotationStatus === "negative" && !["negative", "unassigned"].includes(category)) {
+      refreshCollection(); message("Reopen a no-duck annotation before changing it to a duck category. Negative photos cannot contain boxes."); return;
+    }
+    record.primaryCategory = category;
+    if (record.annotationStatus === "labelled") record.annotationStatus = "unlabelled";
+    persist([record]); updateStatus();
+    message("Category saved. Check the visibility and boxes, then finish the annotation. Additional tags are kept.");
+  });
+  $("batch-shot").addEventListener("change", () => {
+    const record = current(); if (!record) return;
+    record.shotNumber = $("batch-shot").value ? Number($("batch-shot").value) : null;
+    persist([record]); refreshQueue();
+  });
   ["batch-condition", "batch-notes"].forEach(id => $(id).addEventListener(id === "batch-condition" ? "change" : "input", () => {
     const record = current(); if (!record) return;
     const key = { "batch-condition": "condition", "batch-annotator": "annotator", "batch-notes": "notes" }[id];
@@ -496,7 +578,9 @@
     if (key === "condition" && record.annotationStatus === "negative" && $(id).value !== "no-duck") {
       $(id).value = "no-duck"; message("Reopen the negative annotation before changing its visibility condition."); return;
     }
-    record[key] = $(id).value; persist([record]);
+    record[key] = $(id).value;
+    if (key === "condition" && record.annotationStatus === "labelled" && core.categoryIssue(record)) record.annotationStatus = "unlabelled";
+    persist([record]); if (key === "condition") updateStatus();
   }));
   document.querySelectorAll(".batch-tags input").forEach(input => input.addEventListener("change", () => {
     const record = current(); if (!record) return;
@@ -507,9 +591,13 @@
     if (coordinateDraft && !applyCoordinates()) return;
     if (status === "labelled" && (!record.boxes.length || !record.boxes.every(box => core.validBox(box, record.width, record.height)))) { message("Add valid boxes around every duck before marking labelled."); return; }
     if (status === "negative" && record.boxes.length) { message("Delete all boxes before marking this as a no-duck image."); return; }
+    if (status === "labelled") {
+      const issue = core.categoryIssue({...record, annotationStatus: status});
+      if (issue) { message(issue); return; }
+    }
     stopDrawing(); record.annotationStatus = status;
     if (status === "labelled" && record.condition === "no-duck") { record.condition = "unassigned"; $("batch-condition").value = "unassigned"; }
-    if (status === "negative") { record.condition = "no-duck"; $("batch-condition").value = "no-duck"; }
+    if (status === "negative") { record.condition = "no-duck"; record.primaryCategory = "negative"; $("batch-condition").value = "no-duck"; }
     persist([record]); renderBoxes(); updateStatus();
     message(status === "excluded" ? "Image excluded from the YOLO export. Notes and boxes remain in your project backup."
       : status === "unlabelled" ? "Annotation reopened. It will be omitted from the YOLO ZIP until finished."

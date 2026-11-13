@@ -74,7 +74,9 @@ def public_summary(record: dict) -> dict:
             "checkpoint_sha256": model["checkpoint_sha256"],
             "prediction_sha256": model["prediction_sha256"],
             "ap": model["ap"],
-            "fixed": {key: model["fixed"][key] for key in ("overall", "by_scene")},
+            "fixed": {key: model["fixed"][key]
+                      for key in ("overall", "by_scene", "by_category", "by_tag")
+                      if key in model["fixed"]},
             "training": {
                 "images": training["images"],
                 "source_kind": training["source_kind"],
@@ -155,6 +157,24 @@ def _markdown(summary: dict) -> str:
                 f"| {role} | {scene} | {metrics['images']} | {metrics['objects']} | "
                 f"{metrics['groups']} | {_number(metrics['recall'])} |"
             )
+    for key, title, note in (
+        ("by_category", "Primary photo categories",
+         "Each photo appears once. Unassigned includes older records without a primary category."),
+        ("by_tag", "Additional condition tags",
+         "Tag subsets overlap. These are image conditions, not per-duck visibility measurements."),
+    ):
+        if not any(key in summary["models"][role]["fixed"] for role in ROLES):
+            continue
+        lines.extend(["", f"## {title}", "", note, "",
+                      "| Model | Category | Images | Objects | Groups | Recall | Missed ducks | False boxes | Negative-image false-positive rate |",
+                      "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"])
+        for role in ROLES:
+            for category, metrics in summary["models"][role]["fixed"].get(key, {}).items():
+                lines.append(
+                    f"| {role} | {category} | {metrics['images']} | {metrics['objects']} | "
+                    f"{metrics['groups']} | {_number(metrics['recall'])} | {metrics['fn']} | "
+                    f"{metrics['fp']} | {_number(metrics['negative_image_false_positive_rate'])} |"
+                )
     lines.extend(
         [
             "",

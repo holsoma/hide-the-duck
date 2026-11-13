@@ -74,6 +74,38 @@ def _zip(source: Path, target: Path) -> Path:
     return target
 
 
+def test_collection_metadata_survives_preparation_and_category_counts_are_disjoint(tmp_path: Path):
+    source = _export(tmp_path)
+    manifest = _manifest(source)
+    for record in manifest["records"]:
+        record.update(primaryCategory="negative" if record["annotationStatus"] == "negative"
+                      else "low-light", shotNumber=3, collectionPlan="first-cycle-real")
+        record["tags"] = ["small-target", "clutter"]
+    _write_manifest(source, manifest)
+    output = tmp_path / "prepared"
+    report = prepare_dataset(source, output)
+    audit = validate_dataset(output / "data.yaml", require_review=False)
+    assert audit["dataset_fingerprint"] == report["dataset_fingerprint"]
+    assert audit["primary_categories"]["train"] == {"low-light": 1, "negative": 1}
+    assert audit["scene_tags"]["train"] == {"small-target": 2, "clutter": 2}
+    assert all(record["shotNumber"] == 3 for record in audit["records"])
+    assert all(record["collectionPlan"] == "first-cycle-real" for record in audit["records"])
+
+
+@pytest.mark.parametrize("fields", [
+    {"primaryCategory": "unknown"}, {"primaryCategory": "negative"},
+    {"primaryCategory": "ordinary"}, {"shotNumber": True}, {"shotNumber": "3"},
+    {"shotNumber": 9}, {"collectionPlan": "unknown"},
+])
+def test_collection_metadata_rejects_invalid_values(tmp_path: Path, fields: dict):
+    source = _export(tmp_path)
+    manifest = _manifest(source)
+    manifest["records"][0].update(fields)
+    _write_manifest(source, manifest)
+    with pytest.raises(DatasetError):
+        prepare_dataset(source, tmp_path / "prepared")
+
+
 def test_diagnostic_export_has_an_explicit_role_and_cannot_be_used_as_training(tmp_path: Path) -> None:
     source = _export(tmp_path)
     diagnostic = tmp_path / "diagnostic-export"

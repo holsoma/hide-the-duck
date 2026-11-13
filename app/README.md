@@ -61,8 +61,17 @@ Drafts and excluded images never become empty negative labels. Every exported
 record has pending independent review. No shared or cloud annotation service is
 implemented. See the [data guide](../docs/data-guide.md#browser-batch-annotation).
 
-The batch workspace also provides **Baseline box suggestions** when the local
-server is running with `checkpoints/baseline-20261006.pt`. Choose **Check model**,
+The annotator also provides one primary photo category, separate visibility and
+additional tags, role-specific shot numbers, category/status filters and counts
+against the new real-photo targets. Enable **New real collection** for each new
+real capture group; older and synthetic groups are outside the plan by default.
+Counts cover only the loaded batch, not shared team progress. Missing, duplicate,
+unfinished and mismatched shots are listed for tracked groups. Version 1 backups
+without the new fields still load without guessed categories. See the
+[category and collection guide](../docs/data-guide.md#photo-categories-and-collection-tracking).
+
+For **Baseline box suggestions**, run the local
+server with `checkpoints/baseline-20261006.pt`. Choose **Check model**,
 then **Suggest boxes for current image**. Review the proposals and choose **Add
 selected suggestions** before editing boxes and drawing missed ducks. Existing
 labels remain. A zero-detection result never confirms a negative, and adding

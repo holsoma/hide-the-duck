@@ -17,7 +17,7 @@ from typing import Any
 
 import yaml
 
-from hide_duck.data.dataset import DatasetError, _canonical_hash, validate_dataset
+from hide_duck.data.dataset import CATEGORIES, TAGS, DatasetError, _canonical_hash, validate_dataset
 from hide_duck.detection import baseline, finetune
 
 ROLES = ("B0", "SF55", "SF100")
@@ -327,6 +327,8 @@ def fixed_metrics(records: list[dict], predictions: list[dict], confidence: floa
             "image_id": r["id"],
             "capture_group": r["captureGroup"],
             "condition": r["condition"],
+            "primary_category": r.get("primaryCategory", "unassigned"),
+            "tags": list(r.get("tags", [])),
             "multiple": len(r["boxes"]) > 1,
             **_match(r["boxes"], by_id[r["id"]], confidence),
         }
@@ -337,7 +339,13 @@ def fixed_metrics(records: list[dict], predictions: list[dict], confidence: floa
         for condition in ("unobscured", "partial-occlusion", "heavy-occlusion", "no-duck")
     }
     scenes["multiple-duck"] = _aggregate([row for row in rows if row["multiple"]])
-    return {"overall": _aggregate(rows), "by_scene": scenes, "per_image": rows}
+    categories = {
+        category: _aggregate([row for row in rows if row["primary_category"] == category])
+        for category in CATEGORIES
+    }
+    tags = {tag: _aggregate([row for row in rows if tag in row["tags"]]) for tag in sorted(TAGS)}
+    return {"overall": _aggregate(rows), "by_scene": scenes, "by_category": categories,
+            "by_tag": tags, "per_image": rows}
 
 
 def _predictions(model: Any, audit: dict, settings: dict, device: str) -> list[dict]:

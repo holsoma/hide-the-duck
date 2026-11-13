@@ -40,6 +40,31 @@ GENERATED_CACHES = {f"labels/{split}.cache" for split in SPLITS}
 CONDITIONS = {"unassigned", "unobscured", "partial-occlusion", "heavy-occlusion", "no-duck"}
 TAGS = {"clutter", "small-target", "unusual-viewpoint", "distractors",
         "ordinary", "low-light", "head-occluded", "body-occluded", "multiple-ducks"}
+CATEGORIES = ("unassigned", "ordinary", "low-light", "head-occluded", "body-occluded",
+              "small-target", "clutter", "multiple-ducks", "negative")
+
+
+def _collection_metadata(record: dict[str, Any]) -> None:
+    """Validate optional collection fields without rewriting historical manifests."""
+    category = record.get("primaryCategory", "unassigned")
+    shot = record.get("shotNumber")
+    plan = record.get("collectionPlan", "none")
+    if (not isinstance(category, str) or category not in CATEGORIES
+            or (shot is not None and (type(shot) is not int or not 1 <= shot <= 8))
+            or not isinstance(plan, str) or plan not in {"none", "first-cycle-real"}):
+        raise DatasetError("Invalid photo category, shot number or collection plan.")
+    if category == "unassigned":
+        return
+    negative = record["annotationStatus"] == "negative"
+    if negative != (category == "negative"):
+        raise DatasetError("The primary photo category disagrees with the no-duck annotation.")
+    if category == "ordinary" and record["condition"] != "unobscured":
+        raise DatasetError("An ordinary photo must be unobscured.")
+    if (category in {"head-occluded", "body-occluded"}
+            and record["condition"] not in {"partial-occlusion", "heavy-occlusion"}):
+        raise DatasetError("An obscured photo category needs partial or heavy occlusion.")
+    if category == "multiple-ducks" and len(record["boxes"]) < 2:
+        raise DatasetError("A multiple-duck photo needs at least two duck boxes.")
 
 
 class DatasetError(ValueError):
@@ -220,6 +245,7 @@ def _records(annotations: dict[str, Any], *, require_coverage: bool = True,
     seen_ids: set[str] = set()
     seen_paths: set[str] = set()
     groups: dict[str, str] = {}
+    group_plans: dict[str, str] = {}
     for record in records:
         if not isinstance(record, dict):
             raise DatasetError("Each annotation record must be an object.")
@@ -273,6 +299,11 @@ def _records(annotations: dict[str, Any], *, require_coverage: bool = True,
         if (not isinstance(record.get("tags"), list)
                 or any(not isinstance(tag, str) or tag not in TAGS for tag in record["tags"])):
             raise DatasetError(f"Invalid difficulty tags for {image_id[:16]}.")
+        _collection_metadata(record)
+        plan = record.get("collectionPlan", "none")
+        if group in group_plans and group_plans[group] != plan:
+            raise DatasetError(f"Capture group has different collection plans: {group}")
+        group_plans[group] = plan
         extension = "png" if record["mime"] == "image/png" else "jpg"
         image_path = f"images/{split}/duck_{image_id[:16]}.{extension}"
         label_path = f"labels/{split}/duck_{image_id[:16]}.txt"
@@ -649,6 +680,8 @@ def validate_dataset(dataset_yaml: Path, reviews: Path | None = None,
     review_report = _reviews(review_path, audited, require_review)
     counts: dict[str, dict[str, int]] = {}
     conditions: dict[str, dict[str, int]] = {}
+    categories: dict[str, dict[str, int]] = {}
+    scene_tags: dict[str, dict[str, int]] = {}
     split_paths: dict[str, str] = {}
     for split in SPLITS:
         members = [record for record in audited if record["split"] == split]
@@ -658,6 +691,8 @@ def validate_dataset(dataset_yaml: Path, reviews: Path | None = None,
                          "groups": len({r["captureGroup"].strip() for r in members}),
                          "negatives": sum(r["annotationStatus"] == "negative" for r in members)}
         conditions[split] = dict(Counter(record["condition"] for record in members))
+        categories[split] = dict(Counter(r.get("primaryCategory", "unassigned") for r in members))
+        scene_tags[split] = dict(Counter(tag for r in members for tag in set(r["tags"])))
         if members:
             split_paths[split] = str(root / "images" / split)
     audit_warnings = [("Exact hashes and capture groups cannot detect visual near-duplicates. "
@@ -674,6 +709,7 @@ def validate_dataset(dataset_yaml: Path, reviews: Path | None = None,
                               "small pilot dataset, not strong evidence of generalisation.")
     return {"data_yaml": str(data_yaml), "dataset_root": str(root), "source_kind": source_kind,
             "dataset_fingerprint": fingerprint, "counts": counts, "conditions": conditions,
+            "primary_categories": categories, "scene_tags": scene_tags,
             "required_splits": list(required_splits), "records": copy.deepcopy(audited),
             "split_paths": split_paths, "warnings": audit_warnings,
             "dataset_manifest_sha256": _sha(raw_manifest),

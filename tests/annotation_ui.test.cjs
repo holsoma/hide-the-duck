@@ -128,6 +128,58 @@ async function workspace(stored = [], localValues = {}, options = {}) {
   };
 }
 
+test("category and shot controls persist, filters select only visible photos, and counts ignore drafts", async () => {
+  const app = await workspace([image("1", {split: "diagnostic"}), image("2", {split: "diagnostic"})]);
+  await app.change("batch-plan", "first-cycle-real");
+  await app.change("batch-category", "low-light");
+  await app.change("batch-shot", "3");
+  assert.match(app.get("batch-coverage-total").textContent, /1 \/ 80 finished/); // Other finished, uncategorised photo.
+  await app.click("batch-finish");
+  const saved = (await app.backup()).records;
+  assert.equal(saved[0].primaryCategory, "low-light");
+  assert.equal(saved[0].shotNumber, 3);
+  assert.deepEqual(saved.map(record => record.collectionPlan), ["first-cycle-real", "first-cycle-real"]);
+  await app.change("batch-filter-category", "low-light");
+  assert.equal(app.get("batch-queue-list").children.length, 1);
+  await app.click("batch-select-all");
+  assert.match(app.get("batch-selection-count").textContent, /^1 photographs/);
+  assert.equal((await app.backup()).records.length, 2);
+  await app.change("batch-filter-category", "ordinary");
+  assert.equal(app.get("batch-queue-list").children.length, 0);
+  assert.match(app.get("batch-filter-count").textContent, /current photo is outside/);
+  const reload = await workspace([...app.state.values()]);
+  assert.equal(reload.get("batch-category").value, "low-light");
+  assert.equal(reload.get("batch-shot").value, "3");
+  const legacy = core.project(saved);
+  legacy.records.forEach(record => { delete record.primaryCategory; delete record.shotNumber; delete record.collectionPlan; });
+  await reload.restore(legacy);
+  assert.equal(reload.get("batch-category").value, "unassigned");
+  assert.equal(reload.get("batch-shot").value, "");
+  assert.equal(reload.get("batch-plan").value, "none");
+});
+
+test("completion rejects contradictory categories and no-duck confirmation sets Negative", async () => {
+  const app = await workspace([image("1")]);
+  await app.change("batch-category", "head-occluded");
+  await app.click("batch-finish");
+  assert.match(app.get("batch-message").textContent, /partial or heavy/);
+  assert.equal((await app.backup()).records[0].annotationStatus, "unlabelled");
+  await app.change("batch-condition", "partial-occlusion");
+  await app.click("batch-finish");
+  assert.equal((await app.backup()).records[0].annotationStatus, "labelled");
+  await app.click("batch-delete-box");
+  await app.click("batch-negative");
+  assert.equal((await app.backup()).records[0].primaryCategory, "negative");
+  assert.equal(app.get("batch-category").value, "negative");
+});
+
+test("new imports inherit a tracked group's plan", async () => {
+  const app = await workspace([image("1", {collectionPlan: "first-cycle-real"})]);
+  await app.change("batch-import-group", "scene-1");
+  await app.import(photo("extra.jpg", "another photo"));
+  assert.deepEqual((await app.backup()).records.map(record => record.collectionPlan), ["first-cycle-real", "first-cycle-real"]);
+});
+
 test("browser reload preserves boxes, metadata, saved splits and migrated automatic IDs", async () => {
   const records = [image("1", {captureGroup: ""}), image("2", {captureGroup: "", split: "val"})];
   const first = await workspace(records);

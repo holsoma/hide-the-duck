@@ -13,6 +13,64 @@ function image(id = "1", changes = {}) {
 }
 const suggestedAt = "2026-10-22T08:00:00.000Z", acceptedAt = "2026-10-22T08:01:00.000Z";
 
+test("primary categories and shot tracking round-trip without changing YOLO classes or legacy labels", () => {
+  const record = image("1", {primaryCategory: "low-light", shotNumber: 3, collectionPlan: "first-cycle-real", tags: ["small-target"]});
+  const restored = core.validateProject(core.project([record]));
+  assert.equal(restored[0].primaryCategory, "low-light");
+  assert.equal(restored[0].shotNumber, 3);
+  const exported = core.prepareExport(restored);
+  const manifest = JSON.parse(exported.files.find(file => file.name === "annotations.json").text);
+  assert.deepEqual(manifest.classes, {0: "duck"});
+  assert.equal(manifest.records[0].collectionPlan, "first-cycle-real");
+  assert.deepEqual(manifest.records[0].tags, ["small-target"]);
+  const old = core.project([image()]);
+  for (const key of ["primaryCategory", "shotNumber", "collectionPlan"]) delete old.records[0][key];
+  const legacy = core.validateProject(old)[0];
+  assert.equal(legacy.primaryCategory, "unassigned");
+  assert.equal(legacy.shotNumber, null);
+  assert.equal(legacy.collectionPlan, "none");
+  assert.deepEqual(legacy.boxes, old.records[0].boxes);
+  for (const fields of [{primaryCategory: "unknown"}, {shotNumber: "3"}, {shotNumber: 9}, {collectionPlan: "synthetic"}]) {
+    const bad = structuredClone(old); Object.assign(bad.records[0], fields);
+    assert.throws(() => core.validateProject(bad), /Invalid photo/);
+  }
+  for (const fields of [{primaryCategory: "negative"}, {primaryCategory: "head-occluded"}, {primaryCategory: "multiple-ducks"}]) {
+    assert.throws(() => core.prepareExport([image("2", fields)]));
+  }
+});
+
+test("collection counts exclude older groups, drafts and exclusions and never count additional tags twice", () => {
+  const records = [image("1", {split: "diagnostic", primaryCategory: "low-light", tags: ["small-target", "clutter"], collectionPlan: "first-cycle-real", shotNumber: 3}),
+    image("2", {split: "diagnostic", collectionPlan: "first-cycle-real", annotationStatus: "unlabelled", primaryCategory: "ordinary", shotNumber: 1}),
+    image("3", {split: "diagnostic", collectionPlan: "first-cycle-real", annotationStatus: "excluded", primaryCategory: "ordinary", shotNumber: 1}),
+    image("4", {split: "diagnostic", captureGroup: "older", primaryCategory: "ordinary"})];
+  const coverage = core.collectionCoverage(records, "diagnostic");
+  assert.equal(coverage.images, 1);
+  assert.equal(coverage.counts["low-light"], 1);
+  assert.equal(coverage.counts["small-target"], 0);
+  assert.equal(coverage.counts.ordinary, 0);
+  assert.equal(coverage.groups.length, 1);
+  assert.deepEqual(coverage.groups[0].slots.slice(0, 3).map(slot => slot.state), ["unfinished", "missing", "finished"]);
+  records[2].annotationStatus = "labelled";
+  assert.equal(core.groupCoverage(records, records[0].captureGroup).slots[0].state, "duplicate");
+  records[0].primaryCategory = "small-target";
+  assert.equal(core.groupCoverage(records, records[0].captureGroup).slots[2].state, "check category/boxes");
+  assert.equal(core.shotRecipe("train").length, 8);
+  assert.equal(core.shotRecipe("val").length, 8);
+  assert.equal(core.shotRecipe("test").length, 5);
+});
+
+test("regrouping inherits collection tracking and mixed plans cannot be restored", () => {
+  const first = image("1", {captureGroup: "new", collectionPlan: "first-cycle-real"});
+  const second = image("2", {captureGroup: "older"});
+  core.assignCaptureGroup([first, second], [second], "new");
+  assert.equal(second.collectionPlan, "first-cycle-real");
+  core.setCollectionPlan([first, second], first, "none");
+  assert.equal(second.collectionPlan, "none");
+  second.collectionPlan = "first-cycle-real";
+  assert.throws(() => core.validateProject(core.project([first, second])), /different collection plans/);
+});
+
 test("diagnostic roles and new scene tags survive backups without entering training paths", () => {
   const diagnostic = image("3", {captureGroup: "diagnostic-1", split: "diagnostic",
     tags: ["low-light", "head-occluded", "body-occluded", "multiple-ducks", "ordinary"]});
