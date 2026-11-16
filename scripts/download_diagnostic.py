@@ -1,16 +1,17 @@
-"""Download and verify the public diagnostic release into data/diagnostic/v1."""
+"""Download and verify the authenticated diagnostic release into data/diagnostic/v1."""
 
 from __future__ import annotations
 
 import hashlib
+import shutil
+import subprocess
 import sys
-import urllib.request
 import zipfile
 from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parents[1]
 TAG = "diagnostic-80-v1"
-BASE = f"https://github.com/holsoma/hide-the-duck/releases/download/{TAG}"
+REPOSITORY = "holsoma/hide-the-duck"
 
 
 def main() -> None:
@@ -19,12 +20,19 @@ def main() -> None:
         raise SystemExit("data/diagnostic/v1 already exists. Audit it; do not overwrite it.")
     downloads = ROOT / "outputs/downloads" / TAG
     downloads.mkdir(parents=True, exist_ok=True)
-    checksum = urllib.request.urlopen(BASE + "/SHA256SUMS.txt", timeout=60).read().decode()
+    gh = shutil.which("gh")
+    if gh is None:
+        raise SystemExit("Install the GitHub CLI, then run gh auth login with repository access.")
+    # This repository is private. Let gh use its credential store, never pass tokens
+    # in arguments or write them to files. Only this script's download cache is replaced.
+    subprocess.run([gh, "release", "download", TAG, "--repo", REPOSITORY,
+                    "--pattern", "SHA256SUMS.txt", "--pattern", TAG + ".zip",
+                    "--dir", str(downloads), "--clobber"], check=True)
+    checksum = (downloads / "SHA256SUMS.txt").read_text("utf-8")
     expected, filename = checksum.strip().split()
     if filename != TAG + ".zip" or len(expected) != 64:
         raise ValueError("Unexpected release checksum record.")
     archive = downloads / filename
-    urllib.request.urlretrieve(BASE + "/" + filename, archive)
     with archive.open("rb") as stream:
         digest = hashlib.file_digest(stream, "sha256").hexdigest()
     if digest != expected:

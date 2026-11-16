@@ -40,4 +40,6 @@ report with aggregate results and training history.
 Dataset fingerprint:
 `2cc4100107f6dc62bcbc28e235743697f416e04cac874ab25688b0acf7aab7ca`.
 Verify the dataset ZIP using `SHA256SUMS.txt`. Extract it into
-`data/diagnostic/`, or run `python3.11 scripts/download_diagnostic.py`.
+`data/diagnostic/`, or use the latest `main` checkout and run
+`python3.11 scripts/download_diagnostic.py`. The repository is private:
+install GitHub CLI and use `gh auth login` with repository access first.

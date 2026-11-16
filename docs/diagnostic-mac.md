@@ -20,11 +20,15 @@ Use Python 3.11 on macOS. From an updated repository checkout:
 ```bash
 git pull --ff-only
 bash scripts/run_diagnostic_mac.sh setup
+gh auth login
 python3.11 scripts/download_diagnostic.py
 bash scripts/run_diagnostic_mac.sh audit --allow-pending-review
 bash scripts/run_diagnostic_mac.sh b0 --allow-pending-review
 ```
 
+The repository is private. Install the GitHub CLI if needed and sign in with
+an account that has access; the downloader uses its existing credential store.
+Skip `gh auth login` if already signed in. Repository visibility is unchanged.
 Skip the download if `data/diagnostic/v1` is already present. The downloader
 checks the release ZIP's SHA-256 and refuses to overwrite an existing dataset.
 The original 55-image dataset and B0 checkpoint are already tracked in the
