@@ -22,6 +22,7 @@ SPEC.loader.exec_module(evidence)
 PUBLIC_DOCUMENTS = (
     "research-phases.md",
     "diagnostic-workflow.md",
+    "diagnostic-mac.md",
     "collection-plan.md",
     "generation-rationale.md",
     "evaluation-sf55-sf100.md",

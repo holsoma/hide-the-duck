@@ -6,7 +6,7 @@ const path = require("node:path");
 const vm = require("node:vm");
 const site = path.resolve(__dirname, "../app/site");
 const script = fs.readFileSync(path.join(site, "site-shell.js"), "utf8");
-const pages = ["index.html", "annotator.html", "detector.html", "collection-plan.html"];
+const pages = ["index.html", "annotator.html", "detector.html", "collection-plan.html", "diagnostic.html"];
 
 class Element {
   constructor(attributes = {}) {

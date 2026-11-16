@@ -1,0 +1,358 @@
+{
+  "format": "hide-the-duck-diagnostic-inventory",
+  "version": 1,
+  "dataset_fingerprint": "2cc4100107f6dc62bcbc28e235743697f416e04cac874ab25688b0acf7aab7ca",
+  "counts": {
+    "images": 80,
+    "objects": 75,
+    "groups": 10,
+    "negatives": 10
+  },
+  "primary_categories": {
+    "negative": 10,
+    "body-occluded": 10,
+    "low-light": 10,
+    "multiple-ducks": 5,
+    "clutter": 5,
+    "head-occluded": 10,
+    "ordinary": 20,
+    "small-target": 10
+  },
+  "conditions": {
+    "no-duck": 10,
+    "heavy-occlusion": 12,
+    "unobscured": 44,
+    "partial-occlusion": 14
+  },
+  "review_counts": {
+    "pending": 80
+  },
+  "annotator_review": {
+    "format": "hide-the-duck-annotation-review-attestation",
+    "version": 1,
+    "date": "2026-11-16",
+    "reviewer": "Amos",
+    "role": "original annotator",
+    "images_checked": 80,
+    "statement": "I have checked all 80 annotations",
+    "source": "User confirmation in the diagnostic preparation chat",
+    "source_dataset_fingerprint": "b7795a70bb567953a6b03d90c2d2e22582c26410abd547b825ae466ff7ad2453",
+    "dataset_fingerprint": "2cc4100107f6dc62bcbc28e235743697f416e04cac874ab25688b0acf7aab7ca",
+    "independent_review": false,
+    "note": "The original annotator confirms all supplied boxes and negatives were checked. Historical draft notes are retained. This attestation does not invent a second reviewer or change image pixels, labels or groups."
+  },
+  "baseline_isolation_verified": true,
+  "groups": [
+    {
+      "capture_group": "capture-14e1a2aa-cb93-4802-a2be-7e2bee53db5e",
+      "images": 8,
+      "shots": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ]
+    },
+    {
+      "capture_group": "capture-16c7710c-56fd-4f68-a272-a8a35a2d0881",
+      "images": 8,
+      "shots": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ]
+    },
+    {
+      "capture_group": "capture-3e787950-e1c3-494b-b680-4929c7b93faa",
+      "images": 8,
+      "shots": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ]
+    },
+    {
+      "capture_group": "capture-46c5bb17-339a-4c1d-999b-b9825ef4102b",
+      "images": 8,
+      "shots": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ]
+    },
+    {
+      "capture_group": "capture-53b6d344-d538-42e9-97d8-e993fed9412f",
+      "images": 8,
+      "shots": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ]
+    },
+    {
+      "capture_group": "capture-65953bab-dd1d-40c7-99cc-fec8c421ec5f",
+      "images": 8,
+      "shots": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ]
+    },
+    {
+      "capture_group": "capture-6768d3f7-2217-4738-95d1-a7dafe88d2d6",
+      "images": 8,
+      "shots": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ]
+    },
+    {
+      "capture_group": "capture-9247c51f-f4cb-4b3c-bc44-6df62b1d4463",
+      "images": 8,
+      "shots": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ]
+    },
+    {
+      "capture_group": "capture-b998c5d4-e6bb-449c-b37e-b72d624e034d",
+      "images": 8,
+      "shots": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ]
+    },
+    {
+      "capture_group": "capture-e3e24457-e518-4225-96fe-5f63170281e9",
+      "images": 8,
+      "shots": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ]
+    }
+  ],
+  "note_flag_counts": {
+    "reflection_exception": 1,
+    "uncertain_identity": 7,
+    "category_recipe": 2,
+    "group_setup": 10
+  },
+  "annotation_flags": [
+    {
+      "image_id": "0b5d73a8d28bf7827b89581d5fe7d75e871242780ce76847aae05adbedbd0572",
+      "capture_group": "capture-53b6d344-d538-42e9-97d8-e993fed9412f",
+      "shot": 7,
+      "reasons": [
+        "reflection_exception"
+      ],
+      "notes": "cg3-toilet_amos: TWO labelled duck instances at Amos's explicit request. Duck 1 is the physical duck on the tap. Duck 2 is its mirror reflection. This image is a user-requested exception to the physical-duck-only annotation rule; it does not contain two physical ducks. AI draft; Amos box review pending."
+    },
+    {
+      "image_id": "0c402c5b3503612292f39b2f330fefd68ec236a1377c9acec853c6f6011fa85d",
+      "capture_group": "capture-46c5bb17-339a-4c1d-999b-b9825ef4102b",
+      "shot": 4,
+      "reasons": [
+        "uncertain_identity"
+      ],
+      "notes": "cg2-desk_amos: UNCERTAIN target identity from exposed shape alone. Provisional visible-region box for review; head and bill hidden."
+    },
+    {
+      "image_id": "0cbb2839cf154099a76a06f5a4de247e6ce6fbd4c2806dd919a29bbbc1ace80e",
+      "capture_group": "capture-53b6d344-d538-42e9-97d8-e993fed9412f",
+      "shot": 4,
+      "reasons": [
+        "uncertain_identity"
+      ],
+      "notes": "cg3-toilet_amos: UNCERTAIN target identity from the yellow segment behind the pipe. Provisional visible-region box retained"
+    },
+    {
+      "image_id": "15e39045cc289e95fa64fd6794e3482037dc1db865c821962c4136e1e9b720dd",
+      "capture_group": "capture-e3e24457-e518-4225-96fe-5f63170281e9",
+      "shot": 4,
+      "reasons": [
+        "category_recipe"
+      ],
+      "notes": "cg5-darts_amos: fan partly hides the head, but an eye and orange bill remain visible. Identifiable duck; this does not fully satisfy the head-and-bill-hidden capture recipe. AI draft; Amos box review pending."
+    },
+    {
+      "image_id": "1cbdb6f87328c91301d86917315a388b5d977de649f9b1f08822535f72956b5c",
+      "capture_group": "capture-14e1a2aa-cb93-4802-a2be-7e2bee53db5e",
+      "shot": 5,
+      "reasons": [
+        "group_setup"
+      ],
+      "notes": "CG10 shot 5. Head, bill and small back section visible above mouse. Cafe table setup overlaps other groups. AI draft; Amos box review pending."
+    },
+    {
+      "image_id": "2c1708bf1fac83c41407fd2635b4f1a43163426090db153b9954ecf5742cac94",
+      "capture_group": "capture-14e1a2aa-cb93-4802-a2be-7e2bee53db5e",
+      "shot": 3,
+      "reasons": [
+        "group_setup"
+      ],
+      "notes": "CG10 shot 3. Very dark, noisy and blurred, but eyes, bill and body remain discernible. Soft box edges need close review. Floor setup differs from ordinary restaurant views. AI draft; Amos box review pending."
+    },
+    {
+      "image_id": "4ebc54d299b28cbca1f091e6acd92503fea0ba4cf235a5bc3337e60ff43032f0",
+      "capture_group": "capture-3e787950-e1c3-494b-b680-4929c7b93faa",
+      "shot": 4,
+      "reasons": [
+        "uncertain_identity",
+        "group_setup"
+      ],
+      "notes": "CG9 shot 4. Foreground object hides head and bill. Only curved yellow base and logo visible; identity depends strongly on known object. Provisional visible-region box retained for review. Different setup from ordinary shots."
+    },
+    {
+      "image_id": "5ace41538740d32a545c1bba042c3a5ece19abd252d2979d1819e5fd4ee6ea03",
+      "capture_group": "capture-3e787950-e1c3-494b-b680-4929c7b93faa",
+      "shot": 3,
+      "reasons": [
+        "uncertain_identity",
+        "group_setup"
+      ],
+      "notes": "CG9 shot 3. Strong darkness and blur prevent reliable independent duck identification or precise edges. Provisional visible-region box retained for review. Floor-and-curtain setup differs from ordinary shots."
+    },
+    {
+      "image_id": "616c794bb680c2a91d474781026878e3c5adf6706c433f3c1bfd7a4b61566458",
+      "capture_group": "capture-65953bab-dd1d-40c7-99cc-fec8c421ec5f",
+      "shot": 7,
+      "reasons": [
+        "group_setup"
+      ],
+      "notes": "CG8 shot 7. Two physical ducks on counter. Glass reflections deliberately unlabelled as instructed by Amos. Scene differs from cafe table. AI draft; Amos box review pending."
+    },
+    {
+      "image_id": "694e91b4efe02ef199ce53a4105ae116483eeb416773df17903592dab437d80c",
+      "capture_group": "capture-3e787950-e1c3-494b-b680-4929c7b93faa",
+      "shot": 7,
+      "reasons": [
+        "group_setup"
+      ],
+      "notes": "CG9 shot 7. One rear-view duck among electronics and packaging; sleeve partly obscures body. Cafe table setup overlaps other groups. AI draft; Amos box review pending."
+    },
+    {
+      "image_id": "70e8449c0d15e1e9a40b971e33d5ed8d82607e1fd1efc36965dffbf660bf0b27",
+      "capture_group": "capture-65953bab-dd1d-40c7-99cc-fec8c421ec5f",
+      "shot": 3,
+      "reasons": [
+        "group_setup"
+      ],
+      "notes": "CG8 shot 3. Small dim duck viewed from above beside curtain. Soft edges and weak facial detail need close review. Different setup from cafe table. Exact duplicate of CG10 photo_2026-11-12 01.28.02.jpeg, which importer skipped. AI draft; Amos box review pending."
+    },
+    {
+      "image_id": "77ca9a7a6f1f2457a85f99f56bf58758b22565c470abd2d735e13f6c8a9c0982",
+      "capture_group": "capture-65953bab-dd1d-40c7-99cc-fec8c421ec5f",
+      "shot": 4,
+      "reasons": [
+        "uncertain_identity",
+        "group_setup"
+      ],
+      "notes": "CG8 shot 4. Head and bill not visible; only side/base body held in a hand. Weak duck outline, although wing moulding is visible. Provisional box retained for review. Scene differs from cafe table. AI draft"
+    },
+    {
+      "image_id": "8f7ae3c4667386da609d76a6054b7081fa7039ec15a6786478915fd8c95abbb4",
+      "capture_group": "capture-14e1a2aa-cb93-4802-a2be-7e2bee53db5e",
+      "shot": 4,
+      "reasons": [
+        "group_setup"
+      ],
+      "notes": "CG10 shot 4. Sleeve hides head and bill; curved body, wing moulding and raised tail remain identifiable. Box covers visible extent only. Cafe table setup overlaps other groups. AI draft; Amos box review pending."
+    },
+    {
+      "image_id": "a9fbb7938d815d304ae46f3b3d18ac0395e13cffffee1ae4ed260acd0e33993f",
+      "capture_group": "capture-9247c51f-f4cb-4b3c-bc44-6df62b1d4463",
+      "shot": 4,
+      "reasons": [
+        "category_recipe"
+      ],
+      "notes": "CG6 shot 4. Leaf hides much of the head, but part of the bill remains visible. Does not fully meet a head-and-bill-hidden shot. AI draft; Amos box review pending."
+    },
+    {
+      "image_id": "b2cb1efebe139ad2283dbf86140df070c3f18888274ff6da6e115fed990b6385",
+      "capture_group": "capture-65953bab-dd1d-40c7-99cc-fec8c421ec5f",
+      "shot": 8,
+      "reasons": [
+        "group_setup"
+      ],
+      "notes": "CG8 shot 8. No duck. Yellow helmets, signs and barriers are distractors. Scene differs from the cafe table. AI draft; Amos box review pending."
+    },
+    {
+      "image_id": "b97ed19649a428b2dce79abd6b647bd59d5cdf915696cda7de00fc492e08ad3a",
+      "capture_group": "capture-6768d3f7-2217-4738-95d1-a7dafe88d2d6",
+      "shot": 4,
+      "reasons": [
+        "uncertain_identity"
+      ],
+      "notes": "CG7 shot 4. Only a blurred yellow body fragment is visible between poles. Duck identity is not independently clear. Provisional visible-region box retained for review. AI draft"
+    },
+    {
+      "image_id": "c4f74fa66e53657c96fe19aaef7cf8a71fb4ec2de00c7dd6770bda570a16b9ae",
+      "capture_group": "capture-16c7710c-56fd-4f68-a272-a8a35a2d0881",
+      "shot": 4,
+      "reasons": [
+        "uncertain_identity"
+      ],
+      "notes": "cg4-bike_amos: UNCERTAIN target identity. Only a yellow strip remains beneath the handlebar cover; provisional visible-region box retained."
+    }
+  ],
+  "limitations": [
+    "Ten recorded group IDs do not establish ten independent physical setups.",
+    "Notes identify reused cafe setups, uncertain identities and one reflection exception.",
+    "Conditions describe images, not individual ducks; categories are not isolated causes.",
+    "Pending reviews remain pending. File validation is not human annotation approval.",
+    "This is development data, not a sealed final test or deployment-frequency sample."
+  ]
+}

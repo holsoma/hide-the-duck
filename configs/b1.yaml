@@ -1,0 +1,51 @@
+# B1 starts from generic YOLO11n, using 165 real training and 50 real validation images.
+experiment:
+  name: b1-real-165
+  stage: b1-real
+  seed: 42
+data:
+  synthetic_sampling_ratio: 0.0
+model:
+  architecture: yolo11n
+  starting_checkpoint: yolo11n.pt
+  image_size: 640
+training:
+  device: auto
+  epochs: 50
+  patience: 15
+  batch_size: 8
+  workers: 0
+  optimiser: AdamW
+  learning_rate: 0.001
+  final_learning_rate_fraction: 0.01
+  weight_decay: 0.0005
+  warmup_epochs: 3.0
+  warmup_bias_learning_rate: 0.0
+  deterministic: true
+  amp: false
+  ordinary_augmentation:
+    hsv_h: 0.015
+    hsv_s: 0.4
+    hsv_v: 0.4
+    degrees: 0.0
+    translate: 0.1
+    scale: 0.3
+    shear: 0.0
+    perspective: 0.0
+    flipud: 0.0
+    fliplr: 0.5
+    mosaic: 0.0
+    mixup: 0.0
+    copy_paste: 0.0
+    close_mosaic: 0
+validation:
+  confidence_floor: 0.001
+  nms_iou: 0.7
+  max_detections: 100
+tracking:
+  mode: online
+  tags:
+  - b1
+  - real-only
+  - seed-42
+  - diagnostic-v1

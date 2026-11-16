@@ -1,5 +1,10 @@
 # W&B conventions
 
+For the current B0/B1 diagnostic workflow, use the
+[Mac diagnostic instructions](diagnostic-mac.md). The runner records aggregate
+diagnostic errors and B1 real-validation training curves in the project's
+CoreWeave W&B report. The SF55/SF100 instructions below are historical.
+
 W&B is the run and large-artefact record. Git remains the record for code, configurations and concise result reports.
 
 ## Synthetic comparison and final CoreWeave report

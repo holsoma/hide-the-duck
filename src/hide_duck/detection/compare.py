@@ -348,7 +348,8 @@ def fixed_metrics(records: list[dict], predictions: list[dict], confidence: floa
             "by_tag": tags, "per_image": rows}
 
 
-def _predictions(model: Any, audit: dict, settings: dict, device: str) -> list[dict]:
+def _predictions(model: Any, audit: dict, settings: dict, device: str, *,
+                 skip_degenerate: bool = False) -> list[dict]:
     output = []
     for record in audit["records"]:
         path = Path(audit["dataset_root"]) / record["imagePath"]
@@ -371,6 +372,7 @@ def _predictions(model: Any, audit: dict, settings: dict, device: str) -> list[d
         if tuple(result.orig_shape) != (record["height"], record["width"]):
             raise RuntimeError("Prediction image dimensions differ from the audited image.")
         detections = []
+        discarded = 0
         for box, score, class_id in zip(
             result.boxes.xyxy.cpu().tolist(),
             result.boxes.conf.cpu().tolist(),
@@ -382,12 +384,19 @@ def _predictions(model: Any, audit: dict, settings: dict, device: str) -> list[d
                 or not all(math.isfinite(x) for x in box)
                 or not math.isfinite(score)
                 or not 0 <= score <= 1
-                or not 0 <= box[0] < box[2] <= record["width"]
-                or not 0 <= box[1] < box[3] <= record["height"]
+                or not 0 <= box[0] <= box[2] <= record["width"]
+                or not 0 <= box[1] <= box[3] <= record["height"]
             ):
                 raise RuntimeError("Detector returned an invalid duck box, score or class.")
+            if box[0] == box[2] or box[1] == box[3]:
+                if not skip_degenerate:
+                    raise RuntimeError("Detector returned a zero-area box.")
+                discarded += 1
+                continue
             detections.append({"box": box, "confidence": score, "class_id": 0})
         output.append({"image_id": record["id"], "detections": detections})
+        if skip_degenerate:
+            output[-1]["discarded_zero_area_boxes"] = discarded
     return output
 
 

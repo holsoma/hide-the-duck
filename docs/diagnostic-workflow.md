@@ -1,5 +1,14 @@
 # Diagnostic-led retraining
 
+Progress on 16 November 2026: the 80-image diagnostic collection is prepared
+and B0 has been evaluated. The collection contains ten recorded groups,
+75 labelled instances and ten negatives. Amos confirmed checking all 80
+annotations; independent review remains pending. At confidence 0.25, B0 detects
+44 instances and misses 31. Small targets and head/body occlusion have the most
+misses. Shared setups and a reflection exception are documented limitations.
+Use the [Mac diagnostic and B1 runner](diagnostic-mac.md) for the current
+evaluation commands and CoreWeave reporting. B1 remains untrained.
+
 Current project direction, agreed on 29 October 2026. This replaces the
 55-versus-100 synthetic-image comparison as the main experiment. The earlier
 [occlusion protocol](occlusion-experiment.md), generation trials, annotations

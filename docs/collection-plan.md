@@ -1,8 +1,15 @@
 # First-cycle collection and execution plan
 
-Collection plan and progress updated on 30 October 2026. Follow the
+Collection plan and progress updated on 16 November 2026. Follow the
 [diagnostic workflow](diagnostic-workflow.md). The main comparison is now B1
 with general versus targeted synthetic fine-tuning; SF55/SF100 is historical.
+
+80 diagnostic photographs are now collected and evaluated with B0. All 80 have
+matching labels; Amos confirmed checking them. Independent review remains pending.
+There are ten recorded groups, with documented setup overlap. B0 detects 44/75
+labelled instances at confidence 0.25. See [the Mac guide](diagnostic-mac.md)
+and [the website results](https://holsoma.github.io/hide-the-duck/diagnostic.html).
+The tables below retain the original collection targets.
 
 ## Collection totals
 

@@ -1,5 +1,12 @@
 # Hide the Duck
 
+Diagnostic progress, 16 November 2026: 80 photographs and matching labels are
+verified across ten recorded groups. Amos has checked all annotations; independent
+review remains pending. B0 detects 44/75 labelled instances at confidence 0.25.
+See the [Mac B0/B1 instructions](docs/diagnostic-mac.md),
+[diagnostic results](https://holsoma.github.io/hide-the-duck/diagnostic.html) and
+[diagnostic release](https://github.com/holsoma/hide-the-duck/releases/tag/diagnostic-80-v1).
+
 Hide the Duck investigates diagnostic-led retraining for rubber-duck detection.
 Changing real-world images reveal detector weaknesses. Those findings guide
 synthetic image selection and generation; people review the images and labels

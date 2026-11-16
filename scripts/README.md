@@ -1,5 +1,9 @@
 # Scripts
 
+For the current B0/B1 diagnostic workflow, use `run_diagnostic_mac.sh` and
+`download_diagnostic.py`. See [the Mac guide](../docs/diagnostic-mac.md).
+The older SF55/SF100 instructions below remain historical.
+
 Keep thin command-line wrappers here. Reusable logic belongs in `src/hide_duck/`.
 Scripts that require project environment settings must load `.env` explicitly
 through `hide_duck.config.load_environment` or `load_config`.

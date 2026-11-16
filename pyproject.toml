@@ -32,6 +32,7 @@ hide-duck-data = "hide_duck.data.dataset:main"
 hide-duck-baseline = "hide_duck.detection.baseline:main"
 hide-duck-finetune = "hide_duck.detection.finetune:main"
 hide-duck-compare = "hide_duck.detection.compare:main"
+hide-duck-diagnostic = "hide_duck.detection.diagnostic:main"
 hide-duck-predict = "hide_duck.detection.predict:main"
 hide-duck-flux2 = "hide_duck.generation.flux2_mac:main"
 

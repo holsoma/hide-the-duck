@@ -1,0 +1,14 @@
+{
+  "format": "hide-the-duck-annotation-review-attestation",
+  "version": 1,
+  "date": "2026-11-16",
+  "reviewer": "Amos",
+  "role": "original annotator",
+  "images_checked": 80,
+  "statement": "I have checked all 80 annotations",
+  "source": "User confirmation in the diagnostic preparation chat",
+  "source_dataset_fingerprint": "b7795a70bb567953a6b03d90c2d2e22582c26410abd547b825ae466ff7ad2453",
+  "dataset_fingerprint": "2cc4100107f6dc62bcbc28e235743697f416e04cac874ab25688b0acf7aab7ca",
+  "independent_review": false,
+  "note": "The original annotator confirms all supplied boxes and negatives were checked. Historical draft notes are retained. This attestation does not invent a second reviewer or change image pixels, labels or groups."
+}

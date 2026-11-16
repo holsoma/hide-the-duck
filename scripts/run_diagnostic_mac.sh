@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Run from any directory. Keeps detector packages separate from FLUX/MLX.
+set -euo pipefail
+project_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$project_dir"
+if [[ "$(uname -s)" != "Darwin" ]]; then
+  echo "This wrapper is for macOS. Elsewhere use python -m hide_duck.detection.diagnostic." >&2
+  exit 1
+fi
+mode="${1:-b0}"
+if [[ $# -gt 0 ]]; then shift; fi
+case "$mode" in
+  setup)
+    "${PYTHON:-python3.11}" -m venv .venv-diagnostic
+    .venv-diagnostic/bin/python -m pip install -e '.[baseline,reports]'
+    .venv-diagnostic/bin/python -m pip check
+    exit 0
+    ;;
+  b0|b1|report|audit) ;;
+  *) echo "Usage: bash scripts/run_diagnostic_mac.sh setup|audit|b0|b1|report [arguments]" >&2; exit 2 ;;
+esac
+python_bin="$project_dir/.venv-diagnostic/bin/python"
+if [[ ! -x "$python_bin" ]]; then
+  echo "First run: bash scripts/run_diagnostic_mac.sh setup" >&2
+  exit 1
+fi
+export PYTORCH_ENABLE_MPS_FALLBACK=1
+case "$mode" in
+  audit) exec "$python_bin" -m hide_duck.detection.diagnostic audit "$@" ;;
+  b0) exec "$python_bin" -m hide_duck.detection.diagnostic evaluate --role B0 "$@" ;;
+  b1) exec "$python_bin" -m hide_duck.detection.diagnostic train-b1 "$@" ;;
+  report) exec "$python_bin" -m hide_duck.detection.diagnostic report "$@" ;;
+esac
