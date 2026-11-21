@@ -14,8 +14,9 @@ Current project direction, agreed on 29 October 2026. This replaces the
 [occlusion protocol](occlusion-experiment.md), generation trials, annotations
 and saved B0 checkpoint remain historical evidence.
 
-The end goal is an automated retraining pipeline with human review of generated
-images and labels. New real photographs update a diagnostic collection. Measured
+The final iteration will deliver a semi-automated retraining pipeline with human
+review of generated images and labels. The [final research phase](research-phases.md#6-build-and-demonstrate-the-semi-automated-retraining-pipeline)
+defines the end-to-end demonstration. New real photographs update a diagnostic collection. Measured
 detector failures guide synthetic image selection and generation. Only reviewed
 synthetic images enter a versioned training collection. A candidate model must
 pass real validation and deployment checks before replacing the deployed model.

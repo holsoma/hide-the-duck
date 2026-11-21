@@ -1,7 +1,7 @@
 # Research phases
 
-The end goal is an automated retraining pipeline with human review of generated
-images. The [current workflow](diagnostic-workflow.md) replaces SF55/SF100 as
+The final deliverable is a semi-automated pipeline for synthetic image generation,
+review and detector retraining. The [current workflow](diagnostic-workflow.md) replaces SF55/SF100 as
 the main study. The [earlier protocol](occlusion-experiment.md) and generation
 trials remain historical evidence. Detailed counts and responsibilities are in
 the [collection plan](collection-plan.md).
@@ -38,10 +38,30 @@ Compare the frozen models on the same sealed real test, including ordinary
 performance, targeted conditions, negatives, sample counts and uncertainty.
 No synthetic improvement is assumed in advance.
 
-## 6. Connect continuous operation
+## 6. Build and demonstrate the semi-automated retraining pipeline
 
-Version incoming real diagnostics, automate evaluation and generation proposals,
-require human image and label review, then trigger recorded retraining. Promote
-only when real validation and deployment checks pass. Reject invalid images,
-keep the current model when checks fail and retain a rollback checkpoint.
-Automation remains planned; the website does not run this pipeline.
+Use the working generation and training steps from phase 4 to build a local
+command that can pause for review and resume the same run. Demonstrate one
+cycle on a versioned set of labelled real diagnostic photographs.
+
+1. Run the current detector and report misses, false detections and the physical
+   setups affected. A reviewer chooses a recurring condition to investigate.
+   Where useful, attach a Week 8 Grad-CAM example and a controlled occlusion
+   check to explain the choice.
+2. Given the approved condition, select reviewed synthetic images and generate
+   candidates for any gaps. In the demonstration, generate at least one new
+   candidate. Record its prompt, seed and any training-image reference.
+3. Pause while a person checks the images, corrects duck boxes and accepts or
+   rejects each example. On resume, verify the approved files and train a
+   candidate from the recorded starting weights.
+4. Compare the candidate with the current detector on the same fixed real
+   validation set. Report targeted misses, ordinary-scene recall and false
+   detections on duck-free photos. Apply acceptance criteria written before
+   training. A reviewer decides whether to release a passing candidate.
+
+The demonstration is complete when a run produces a new image, records review
+decisions, trains from the approved batch and saves a validation comparison
+and a release or retain decision. A candidate can fail validation and still
+demonstrate a working pipeline. Save the dataset versions, both checkpoints
+and the run record so the decision can be traced and a release reversed.
+Keep the sealed final test outside this loop.
