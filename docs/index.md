@@ -23,6 +23,13 @@ the new experiment. The old instructions below are retained for those records.
 - Understand when validation and hold-out test data may be used: [evaluation](evaluation.md)
 - Log exact dataset versions: [W&B](wandb.md)
 
+## Generate reference edits
+
+- [ComfyUI blue-duck experiment and setup](../experiments/2026-10-22-comfyui-blue-duck/README.md)
+  provides the importable workflow and pinned model downloads.
+- [B1 diagnostic workflow](diagnostic-workflow.md#order-of-work) describes when
+  to select or generate images for detector failure cases.
+
 ## Earlier experiment commands
 
 Document why each synthetic condition is needed with the
