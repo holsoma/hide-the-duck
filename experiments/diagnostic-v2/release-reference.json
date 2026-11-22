@@ -1,0 +1,22 @@
+{
+  "url": "https://github.com/holsoma/hide-the-duck/releases/tag/diagnostic-80-v2",
+  "tag": "diagnostic-80-v2",
+  "dataset_fingerprint": "00c966c23261a676ed29be078ca08cfa6e93f696b3f6e8f8f03fcb5e98308d4c",
+  "assets": [
+    {
+      "name": "b0-diagnostic-report-v2.zip",
+      "sha256": "36c65ba0d9fe871e9a29625413664eb081585a2f919100caf374e9db0e3b8f68",
+      "bytes": 6447971
+    },
+    {
+      "name": "diagnostic-80-v2.zip",
+      "sha256": "bc79dbb4ac413e05dabb49f52d8a3055f3479b481f962350aa2e237ddde7c317",
+      "bytes": 391401376
+    },
+    {
+      "name": "SHA256SUMS.txt",
+      "sha256": "19878cf906e89bf79cf000786ca7c93e68ce83fa23f263757a5dc05f68966b15",
+      "bytes": 88
+    }
+  ]
+}

@@ -14,13 +14,15 @@ Use Python 3.11 on macOS. From an updated repository checkout:
 ```bash
 git pull --ff-only
 bash scripts/run_diagnostic_mac.sh setup
-python3.11 scripts/download_diagnostic.py --archive /path/to/diagnostic-80-v2.zip
+python3.11 scripts/download_diagnostic.py
 bash scripts/run_diagnostic_mac.sh audit --allow-pending-review
 bash scripts/run_diagnostic_mac.sh b0 --allow-pending-review
 ```
 
-Use the v2 ZIP from the project workspace at
-`outputs/releases/diagnostic-80-v2/diagnostic-80-v2.zip`.
+The script uses the local release ZIP if present. Otherwise it downloads from the
+private GitHub release using GitHub CLI. Sign in with `gh auth login` using an
+account with repository access. To use a supplied copy, pass
+`--archive /path/to/diagnostic-80-v2.zip`.
 Skip extraction if `data/diagnostic/v2` already exists. The script checks the
 ZIP against the SHA-256 in the repository before extracting it.
 The original 55-image dataset and B0 checkpoint are already tracked in the

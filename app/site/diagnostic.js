@@ -21,6 +21,11 @@
       }
     }
     if (data.report_url) byId("diagnostic-report").href = data.report_url;
+    if (data.release_url) {
+      const download = byId("diagnostic-download");
+      download.querySelector("a").href = data.release_url;
+      download.hidden = false;
+    }
     const roles = Object.keys(data.models).filter(key => ["B0","B1"].includes(key));
     const modelName = role => role === "B0" ? "Pilot archive" : role;
     for (const role of roles) model.add(new Option(modelName(role), role));

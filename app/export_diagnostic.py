@@ -15,8 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 RELEASE_BASE = "https://github.com/holsoma/hide-the-duck/releases/tag/diagnostic-80-"
 
 
-def export(results: list[Path], report_url: str | None = None, data_root: Path | None = None,
-           release_url: str | None = None) -> Path:
+def export(results: list[Path], report_url: str | None = None, data_root: Path | None = None) -> Path:
     records = load_results(results)
     site = ROOT / "app/site"
     directory = site / "assets/diagnostic"
@@ -55,16 +54,23 @@ def export(results: list[Path], report_url: str | None = None, data_root: Path |
                 (target / (row["image_id"][:16] + ".jpg")).unlink(missing_ok=True)
     first = records[0]
     version = first["inventory"].get("release_version", "v1")
+    experiment = ROOT / f"experiments/diagnostic-{version}"
+    release_url = RELEASE_BASE + "v1" if version == "v1" else None
+    release_reference = experiment / "release-reference.json"
+    if release_reference.is_file():
+        release = json.loads(release_reference.read_text("utf-8"))
+        if release["dataset_fingerprint"] == first["dataset_fingerprint"]:
+            release_url = release["url"]
     summary = {"dataset_fingerprint": first["dataset_fingerprint"], "counts": first["counts"],
                "release_version": version,
                "colour_edited_images": first["inventory"].get("colour_edited_images", []),
                "settings": first["settings"], "review_counts": first["review_counts"],
                "annotator_review": first["inventory"].get("annotator_review"), "models": models,
-               "report_url": report_url, "release_url": release_url or (RELEASE_BASE + "v1" if version == "v1" else None),
+               "report_url": report_url, "release_url": release_url,
                "limitations": first["inventory"]["limitations"]}
     (directory / "summary.json").write_text(json.dumps(summary, indent=2) + "\n", "utf-8")
     if report_url:
-        receipt_path = ROOT / f"experiments/diagnostic-{version}/report-reference.json"
+        receipt_path = experiment / "report-reference.json"
         receipt = json.loads(receipt_path.read_text("utf-8")) if receipt_path.is_file() else {}
         if receipt.get("report_url") == report_url and receipt.get("completed_at"):
             register_report(site, report_url, receipt["completed_at"], list(models), version)
@@ -85,7 +91,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--results", nargs="+", type=Path, required=True)
     parser.add_argument("--report-url")
-    parser.add_argument("--release-url", help="URL of an already published dataset release")
     parser.add_argument("--data-root", type=Path, help="Photograph directory for a relocated legacy run")
     args = parser.parse_args()
-    print(export(args.results, args.report_url, args.data_root, args.release_url))
+    print(export(args.results, args.report_url, args.data_root))
