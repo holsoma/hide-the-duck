@@ -33,7 +33,7 @@ def run(tmp_path, monkeypatch):
     config.write_text(json.dumps(cfg))
     def audit(path, *, required_splits, require_review, require_real):
         split = required_splits[0]
-        assert require_real and require_review == (split == "val")
+        assert require_real == require_review == (split == "val")
         records = []
         for i in range(50 if split == "val" else 80):
             category = ["ordinary", "head-occluded", "negative"][i % 3]

@@ -75,6 +75,7 @@ class DemoRuns:
     def _audit(self, stage):
         import yaml
         from hide_duck.data.dataset import validate_dataset
+        from hide_duck.data.diagnostic import diagnostic_release_version
         spec = self.config[stage]
         path = self.root / spec["data"]
         split = "val" if stage == "validation" else "diagnostic"
@@ -83,7 +84,10 @@ class DemoRuns:
         allowed = ({"val"}, {"train", "val"}) if split == "val" else ({"diagnostic"},)
         if roles not in allowed:
             raise ValueError("Dataset roles do not match the selected scoring stage.")
-        audit = validate_dataset(path, required_splits=(split,), require_real=True, require_review=split == "val")
+        audit = validate_dataset(path, required_splits=(split,), require_real=split == "val",
+                                 require_review=split == "val")
+        if split == "diagnostic":
+            diagnostic_release_version(audit)
         if audit["dataset_fingerprint"] != spec["fingerprint"]:
             raise ValueError("The dataset differs from the registered version.")
         records = [r for r in audit["records"] if r["split"] == split]

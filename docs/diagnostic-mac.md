@@ -1,17 +1,11 @@
 # Run B0 and B1 diagnostics on a Mac
 
-The diagnostic v1 release contains 80 photographs, 80 matching YOLO labels,
-75 labelled instances and ten negatives. There are ten recorded groups, each
-with shots 1 to 8. Amos confirmed checking all 80 annotations on 16 November
-2026. The independent-review CSV remains pending; the original draft notes
-are retained as history. Use `--allow-pending-review` for this explicitly
-provisional independent-review status. It never approves training data.
-
-The release removes GPS and camera metadata, retains orientation and copies
-the compressed image data without recompression. Padding after the JPEG end
-marker is removed. Decoded, oriented pixels and YOLO label bytes are verified
-unchanged. `sourceImageSha256` maps released images to their original files.
-The model is evaluated on the exact released image bytes.
+Diagnostic v2 contains 80 images, 75 labelled instances and ten duck-free controls.
+The seven approved Library 1 edits are full-resolution PNGs. Their records identify the
+original capture and v1 image hashes. Shot 8 and the other 72 photographs retain their v1
+bytes. All 80 YOLO labels retain their v1 bytes. Amos checked the original annotations
+on 16 November 2026. Independent review is pending. Use `--allow-pending-review`
+to run the diagnostic evaluation on these provisional labels.
 
 ## Set up and run B0
 
@@ -29,7 +23,7 @@ bash scripts/run_diagnostic_mac.sh b0 --allow-pending-review
 The repository is private. Install the GitHub CLI if needed and sign in with
 an account that has access; the downloader uses its existing credential store.
 Skip `gh auth login` if already signed in. Repository visibility is unchanged.
-Skip the download if `data/diagnostic/v1` is already present. The downloader
+Skip the download if `data/diagnostic/v2` is already present. The downloader
 checks the release ZIP's SHA-256 and refuses to overwrite an existing dataset.
 The original 55-image dataset and B0 checkpoint are already tracked in the
 repository. The audit checks the frozen files, labels, 80/10 counts, shot
@@ -75,7 +69,7 @@ generic pretrained `yolo11n.pt`, uses seed 42 and the original baseline
 settings, and selects `best.pt` using the 50 real validation images. Training
 logs to the existing W&B project. After training, the command evaluates both
 B0 and B1 on the same diagnostic version, writes the paired report and updates
-the report identified in `experiments/diagnostic-v1/report-reference.json`.
+the report identified in `experiments/diagnostic-v2/report-reference.json`.
 The report includes B1 settings, validation curves, checkpoint hashes,
 category failures and paired improvements/regressions. It does not use the
 sealed final test. B1 has not been trained by the present setup work.

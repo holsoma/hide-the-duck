@@ -159,7 +159,7 @@ def evaluate(*, data: Path = DEFAULT_DATA, role: str = "B0", checkpoint: Path | 
     if importlib.metadata.version("ultralytics") != finetune.ULTRALYTICS_VERSION:
         raise RuntimeError("Install the pinned baseline dependencies: pip install -e '.[baseline]'.")
     selected_device = baseline.select_device(device)
-    run = baseline._new_run(output, f"{role.lower()}-diagnostic-v1")
+    run = baseline._new_run(output, f"{role.lower()}-diagnostic-{audit['release_version']}")
     record = {
         "format": "hide-the-duck-diagnostic-evaluation", "version": 1,
         "status": "evaluating", "role": role, "started_at": baseline._utc_now(),
@@ -268,7 +268,7 @@ def main() -> None:
             sub.add_argument("--b1-data", type=Path, required=True)
             sub.add_argument("--tracking", choices=("online", "offline", "disabled"), default="online")
         if command == "release":
-            sub.add_argument("--output", type=Path, default=Path("outputs/releases/diagnostic-80-v1"))
+            sub.add_argument("--output", type=Path)
     sub = commands.add_parser("report")
     sub.add_argument("--results", nargs="+", type=Path, required=True)
     sub.add_argument("--output", type=Path, default=Path("outputs/diagnostic/report"))
@@ -288,7 +288,8 @@ def main() -> None:
     if args.command == "audit":
         print(json.dumps(inventory(audit), indent=2))
     elif args.command == "release":
-        print(package_release(audit, args.output))
+        destination = args.output or Path("outputs/releases") / f"diagnostic-80-{audit['release_version']}"
+        print(package_release(audit, destination))
     else:
         check_b1_data(args.b1_data, audit)
         # The diagnostic audit and isolation checks precede weight downloads and training.

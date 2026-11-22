@@ -9,7 +9,11 @@
     const url = new URL(latest.url);
     if (url.protocol !== "https:" || !["wandb.ai","forge.coreweave.com"].includes(url.host) || !url.pathname.includes("/reports/") || url.username || url.password) return;
     document.getElementById("report-title").textContent = latest.title;
-    document.getElementById("report-date").textContent = latest.published.slice(0,10);
+    const reportDate = document.getElementById("report-date");
+    reportDate.dateTime = latest.published;
+    reportDate.textContent = new Intl.DateTimeFormat("en-GB", {
+      day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Singapore"
+    }).format(new Date(latest.published));
     document.getElementById("report-link").href = url.href;
     url.searchParams.set("view","embed");
     document.getElementById("report-frame").src = url.href;

@@ -1,4 +1,4 @@
-"""Download and verify the authenticated diagnostic release into data/diagnostic/v1."""
+"""Download and verify the authenticated diagnostic release into data/diagnostic/v2."""
 
 from __future__ import annotations
 
@@ -10,14 +10,14 @@ import zipfile
 from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parents[1]
-TAG = "diagnostic-80-v1"
+TAG = "diagnostic-80-v2"
 REPOSITORY = "holsoma/hide-the-duck"
 
 
 def main() -> None:
     destination = ROOT / "data/diagnostic"
-    if (destination / "v1").exists():
-        raise SystemExit("data/diagnostic/v1 already exists. Audit it; do not overwrite it.")
+    if (destination / "v2").exists():
+        raise SystemExit("data/diagnostic/v2 already exists. Run the diagnostic audit.")
     downloads = ROOT / "outputs/downloads" / TAG
     downloads.mkdir(parents=True, exist_ok=True)
     gh = shutil.which("gh")
@@ -41,15 +41,15 @@ def main() -> None:
         for entry in source.infolist():
             path = PurePosixPath(entry.filename)
             if (path.is_absolute() or ".." in path.parts or "\\" in entry.filename
-                    or ":" in entry.filename or entry.file_size > 20 * 1024 * 1024):
+                    or ":" in entry.filename or entry.file_size > 32 * 1024 * 1024):
                 raise ValueError("Unsafe release member.")
-            if not (entry.filename.startswith("v1/") or entry.filename in
+            if not (entry.filename.startswith("v2/") or entry.filename in
                     {"README.md", "diagnostic-inventory.json", "review-attestation.json"}):
                 raise ValueError("Unexpected release member.")
         if sum(e.file_size for e in source.infolist()) > 1024**3:
             raise ValueError("Diagnostic release exceeds 1 GiB.")
-        source.extractall(destination)
-    print(f"Verified and extracted {filename}: {destination / 'v1/data.yaml'}")
+        source.extractall(destination, members=[name for name in source.namelist() if name.startswith("v2/")])
+    print(f"Verified and extracted {filename}: {destination / 'v2/data.yaml'}")
     print("Run the diagnostic audit before inference. Annotation review status is retained.")
 
 

@@ -90,6 +90,20 @@ def test_pending_review_requires_explicit_provisional_option(monkeypatch):
     assert result["baseline_isolation_verified"] is True
 
 
+def test_mixed_diagnostics_require_the_seven_library_edits():
+    audit = _audit()
+    audit["source_kind"] = "mixed"
+    group = audit["records"][:8]
+    for record in group:
+        record["captureGroup"] = data_tools.LIBRARY_GROUP
+    for record in group[:7]:
+        record["colourEdit"] = "yellow-to-blue"
+    assert data_tools.diagnostic_release_version(audit) == "v2"
+    group[7]["colourEdit"] = "yellow-to-blue"
+    with pytest.raises(DatasetError, match="Library 1"):
+        data_tools.diagnostic_release_version(audit)
+
+
 @pytest.mark.parametrize("kind", ["missing", "duplicate-shot", "category", "wrong-role", "rejected",
                                   "source-overlap", "group-overlap"])
 def test_diagnostic_audit_rejects_invalid_collections(monkeypatch, kind):

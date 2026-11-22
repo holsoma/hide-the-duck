@@ -12,7 +12,7 @@ from hide_duck.detection.diagnostic import OVERLAY_STYLE, write_examples
 from hide_duck.tracking.diagnostic_report import load_results
 
 ROOT = Path(__file__).resolve().parents[1]
-RELEASE = "https://github.com/holsoma/hide-the-duck/releases/tag/diagnostic-80-v1"
+RELEASE_BASE = "https://github.com/holsoma/hide-the-duck/releases/tag/diagnostic-80-"
 
 
 def export(results: list[Path], report_url: str | None = None, data_root: Path | None = None) -> Path:
@@ -20,6 +20,8 @@ def export(results: list[Path], report_url: str | None = None, data_root: Path |
     site = ROOT / "app/site"
     directory = site / "assets/diagnostic"
     directory.mkdir(parents=True, exist_ok=True)
+    previous = directory / "summary.json"
+    previous_models = json.loads(previous.read_text("utf-8"))["models"] if previous.exists() else {}
     models = {}
     for source, result in zip(results, records):
         role = result["role"]
@@ -46,27 +48,34 @@ def export(results: list[Path], report_url: str | None = None, data_root: Path |
             predictions = json.loads((source.parent / "predictions.json").read_text("utf-8"))
             write_examples(target, {**audit, "dataset_root": str(root)}, predictions["images"],
                            result["errors"], result["settings"]["confidence"])
+        current = {r["image_id"] for r in result["fixed"]["per_image"]}
+        for row in previous_models.get(role, {}).get("fixed", {}).get("per_image", []):
+            if row["image_id"] not in current:
+                (target / (row["image_id"][:16] + ".jpg")).unlink(missing_ok=True)
     first = records[0]
+    version = first["inventory"].get("release_version", "v1")
     summary = {"dataset_fingerprint": first["dataset_fingerprint"], "counts": first["counts"],
+               "release_version": version,
+               "colour_edited_images": first["inventory"].get("colour_edited_images", []),
                "settings": first["settings"], "review_counts": first["review_counts"],
                "annotator_review": first["inventory"].get("annotator_review"), "models": models,
-               "report_url": report_url, "release_url": RELEASE,
+               "report_url": report_url, "release_url": RELEASE_BASE + version,
                "limitations": first["inventory"]["limitations"]}
     (directory / "summary.json").write_text(json.dumps(summary, indent=2) + "\n", "utf-8")
     if report_url:
-        receipt_path = ROOT / "experiments/diagnostic-v1/report-reference.json"
+        receipt_path = ROOT / f"experiments/diagnostic-{version}/report-reference.json"
         receipt = json.loads(receipt_path.read_text("utf-8")) if receipt_path.is_file() else {}
         if receipt.get("report_url") == report_url and receipt.get("completed_at"):
-            register_report(site, report_url, receipt["completed_at"], list(models))
+            register_report(site, report_url, receipt["completed_at"], list(models), version)
     return site / "diagnostic.html"
 
 
-def register_report(site: Path, url: str, published: str, roles: list[str]) -> None:
+def register_report(site: Path, url: str, published: str, roles: list[str], version: str = "v1") -> None:
     path = site / "assets/reports.json"
     reports = json.loads(path.read_text("utf-8")) if path.is_file() else []
     reports = [record for record in reports if record["url"] != url]
     names = ["pilot detector" if role == "B0" else role for role in roles]
-    reports.append({"title": "Diagnostic v1 · " + " and ".join(names),
+    reports.append({"title": f"Diagnostic {version} · " + " and ".join(names),
                     "url": url, "published": published})
     path.write_text(json.dumps(reports, indent=2, ensure_ascii=False) + "\n", "utf-8")
 

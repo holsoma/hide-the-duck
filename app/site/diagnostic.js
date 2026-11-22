@@ -8,6 +8,19 @@
     const response = await fetch("assets/diagnostic/summary.json");
     if (!response.ok) throw Error();
     const data = await response.json();
+    const edited = new Set(data.colour_edited_images || []);
+    const pilot = data.models.B0;
+    if (pilot) {
+      const counts = pilot.fixed.overall;
+      const confidence = data.settings.confidence;
+      byId("diagnostic-result").textContent = `At confidence ${confidence}, B0 detected ${counts.tp} of ${counts.objects} labelled ducks, missed ${counts.fn} and returned ${counts.fp} false boxes. Precision was ${(100 * counts.precision).toFixed(1)}% and recall was ${(100 * counts.recall).toFixed(1)}%.`;
+      const blue = pilot.fixed.per_image.filter(row => edited.has(row.image_id));
+      if (blue.length) {
+        const matched = blue.reduce((total, row) => total + row.tp, 0);
+        byId("library-result").textContent = `B0 found ${matched} of the ${blue.length} blue ducks. It found 6 of 7 in the original yellow photographs.`;
+      }
+    }
+    if (data.report_url) byId("diagnostic-report").href = data.report_url;
     const roles = Object.keys(data.models).filter(key => ["B0","B1"].includes(key));
     const modelName = role => role === "B0" ? "Pilot archive" : role;
     for (const role of roles) model.add(new Option(modelName(role), role));
@@ -29,7 +42,7 @@
       tiles.replaceChildren();
       for (const row of filtered.slice(0, limit)) {
         const button = document.createElement("button"), photo = new Image(), caption = document.createElement("span");
-        const title = label(row.primary_category);
+        const title = label(row.primary_category) + (edited.has(row.image_id) ? " · Library 1 blue duck" : "");
         const detail = modelName(role) + " · " + row.tp + " detected · " + row.fn + " missed · " + row.fp + " false";
         photo.src = "assets/diagnostic/" + role.toLowerCase() + "/" + row.image_id.slice(0,16) + ".jpg";
         photo.alt = title + " photograph with detector and annotation overlay";

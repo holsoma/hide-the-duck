@@ -1,11 +1,11 @@
 # Diagnostic-led retraining
 
-Progress on 16 November 2026: the 80-image diagnostic collection is prepared
-and B0 has been evaluated. The collection contains ten recorded groups,
-75 labelled instances and ten negatives. Amos confirmed checking all 80
-annotations; independent review remains pending. At confidence 0.25, B0 detects
-44 instances and misses 31. Small targets and head/body occlusion have the most
-misses. Shared setups and a reflection exception are documented limitations.
+On 23 November 2026 B0 detected 41 of 75 labelled ducks and missed 34 at confidence
+0.25 on diagnostic v2. The 80 images include ten duck-free controls across ten
+recorded groups. Seven Library 1 photographs contain digitally recoloured ducks.
+B0 detected 3 of these 7, compared with 6 before the edits. The other 73 images
+produced identical predictions on both runs. Independent annotation review is pending.
+Some groups share a setup and one label covers a reflection.
 Use the [Mac diagnostic and B1 runner](diagnostic-mac.md) for the current
 evaluation commands and CoreWeave reporting. B1 remains untrained.
 

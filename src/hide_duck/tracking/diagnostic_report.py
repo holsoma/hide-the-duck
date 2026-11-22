@@ -11,6 +11,7 @@ from pathlib import Path
 
 from hide_duck.config import load_environment
 from hide_duck.data.dataset import _canonical_hash
+from hide_duck.data.diagnostic import LIBRARY_GROUP
 from hide_duck.detection import baseline, compare
 
 
@@ -56,6 +57,19 @@ def markdown(summary: dict) -> str:
         lines.append(f"| {role} | {_number(m['map50'])} | {_number(m['map50_95'])} | "
                      f"{_number(m['precision'])} | {_number(m['recall'])} | {m['fn']} | "
                      f"{m['fp']} | {m['false_positive_negative_images']}/{m['negative_images']} |")
+    if summary.get("release_version") == "v2":
+        lines += ["", "## Library 1 blue ducks", "",
+                  "Seven Library 1 photographs contain digitally recoloured ducks. Shot 8 is "
+                  "the original empty shelf. The other nine groups contain 72 original images. "
+                  "All 80 labels come from v1. Independent annotation review is pending.", ""]
+        for role, result in summary["models"].items():
+            group = result["fixed"]["by_group"][LIBRARY_GROUP]
+            boxes = "box" if group["fp"] == 1 else "boxes"
+            lines.append(f"{role} detected {group['tp']} of the {group['objects']} labelled blue ducks "
+                         f"at confidence 0.25. It missed {group['fn']} and produced {group['fp']} "
+                         f"false {boxes} across the eight Library 1 images.")
+        lines += ["", "On v1, B0 detected 6 of the 7 yellow ducks in Library 1 and 44 of 75 "
+                  "labelled ducks overall at the same threshold. The colour comparison covers one capture group."]
     lines += ["", "## Failure points by primary category", "",
               ("Each image has one primary category. Additional conditions can overlap. "
               "These differences do not isolate lighting, scale or occlusion as causes."), "",
@@ -115,6 +129,7 @@ def write_report(paths: list[Path], output: Path) -> dict:
         "dataset_fingerprint", "review_fingerprint", "review_counts", "settings", "counts",
         "threshold_basis", "test_split_used")}
     summary.update(format="hide-the-duck-diagnostic-report", version=1,
+                   release_version=first["inventory"].get("release_version", "v1"),
                    provisional=any(r["provisional"] for r in records),
                    annotator_review=first["inventory"].get("annotator_review"),
                    limitations=first["inventory"]["limitations"], models={})
@@ -181,7 +196,10 @@ def publish_report(output: Path, *, sdk=None, reports_sdk=None) -> dict:
     summary = compare._read(output / "summary.json")
     digest = _canonical_hash(summary)
     receipt_path = output / "publication.json"
-    reference_path = baseline.ROOT / "experiments/diagnostic-v1/report-reference.json"
+    version = summary.get("release_version", "v1")
+    reference_path = baseline.ROOT / f"experiments/diagnostic-{version}/report-reference.json"
+    if not reference_path.exists():
+        reference_path = baseline.ROOT / "experiments/diagnostic-v1/report-reference.json"
     previous = (compare._read(receipt_path) if receipt_path.exists() else
                 compare._read(reference_path) if reference_path.exists() else {})
     if previous.get("status") == "published" and previous.get("summary_sha256") == digest:
@@ -234,12 +252,16 @@ def publish_report(output: Path, *, sdk=None, reports_sdk=None) -> dict:
         # predictions and review notes stay in local evidence and the separate release.
         aggregate = {k: summary[k] for k in ("dataset_fingerprint", "review_counts", "settings",
                                              "counts", "provisional", "test_split_used")}
+        aggregate["release_version"] = version
         aggregate["models"] = {
             role: {"checkpoint_sha256": model["checkpoint_sha256"], "ap": model["ap"],
                    "fixed": {key: model["fixed"][key] for key in
                              ("overall", "by_category", "by_scene", "by_tag")},
                    "training": model.get("training")}
             for role, model in summary["models"].items()}
+        if version == "v2":
+            for role, model in summary["models"].items():
+                aggregate["models"][role]["library_1"] = model["fixed"]["by_group"][LIBRARY_GROUP]
         baseline._write_json(output / "aggregate-summary.json", aggregate)
         for name in ("aggregate-summary.json", "report.md"):
             artefact.add_file(str(output / name), name=name)

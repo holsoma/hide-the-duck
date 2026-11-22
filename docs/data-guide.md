@@ -14,13 +14,11 @@ remain readable. For mixed multi-duck visibility, keep reviewed per-object
 records or indexed notes; image-level tags cannot establish object-level recall.
 
 Diagnostic exports use `images/diagnostic` and `labels/diagnostic`. They are never
-included in the train, val or test paths. Prepare a separate reviewed diagnostic
-dataset with `hide-duck-data prepare EXPORT --output data/diagnostic-v1
---source-kind real --required-splits diagnostic` (one command line), then validate
-using the same required split. This stores an explicit `diagnostic` key in the
-prepared YAML, not a training or validation alias. The automatic diagnostic
-evaluation runner remains planned; do not pass this YAML directly to YOLO as
-a training dataset. Independent review still applies.
+included in the train, val or test paths. The current collection is
+`data/diagnostic/v2/data.yaml`. Its manifest records mixed provenance because
+seven Library 1 images contain digitally recoloured ducks. The other 73
+images are the original released photographs. Use the [diagnostic runner](diagnostic-mac.md)
+to audit the release and reproduce the B0 evaluation.
 
 Use [generation rationales](generation-rationale.md) and preserve generation
 dates when selecting from the existing synthetic pool. The final test remains

@@ -1,13 +1,12 @@
 # First-cycle collection and execution plan
 
-Collection plan and progress updated on 16 November 2026. Follow the
+Collection plan and progress updated on 23 November 2026. Follow the
 [diagnostic workflow](diagnostic-workflow.md). The main comparison is now B1
 with general versus targeted synthetic fine-tuning; SF55/SF100 is historical.
 
-80 diagnostic photographs are now collected and evaluated with B0. All 80 have
-matching labels; Amos confirmed checking them. Independent review remains pending.
-There are ten recorded groups, with documented setup overlap. B0 detects 44/75
-labelled instances at confidence 0.25. See [the Mac guide](diagnostic-mac.md)
+Diagnostic v2 contains 80 images in ten recorded groups. Library 1 includes seven
+digitally recoloured ducks and its original duck-free control. B0 detected 41 of 75
+labelled ducks at confidence 0.25. Independent review is pending. See [the Mac guide](diagnostic-mac.md)
 and [the website results](https://holsoma.github.io/hide-the-duck/diagnostic.html).
 The tables below retain the original collection targets.
 
@@ -130,21 +129,17 @@ selection rather than inventing an earlier failure-discovery step.
 
 ## Current team progress
 
-Last updated: 30 October 2026. This overview reflects recorded project evidence
-and is updated with the website as the team publishes new collections, model
-runs and results. The collection numbers above remain planning targets until
-supporting records are available.
+Updated on 23 November 2026.
 
 | Stage | Current status | Available evidence | Next step |
 | --- | --- | --- | --- |
 | B0 and the original real dataset | Available | B0 is trained on 45 real photographs and was selected using ten real validation photographs. The original 55 images have reviewed labels. | Preserve B0 and use it to establish performance on the new diagnostic collection. |
 | Existing synthetic collection | Review pending | 100 distinct synthetic images have label files, with 107 duck boxes and 15 negatives. File identity and label-format checks passed. Independent review remains pending; the 45-image export needs annotation metadata restored. | Review actual conditions and labels, restore the missing metadata and preserve generation dates. |
-| Real diagnostic collection | Next focus | The collection plan specifies 80 images across ten new capture groups. A reviewed collection and B0 diagnostic results are not yet recorded on this site. | Collect the eight-shot sequence in each group, review annotations and save B0 predictions with a condition error table. |
+| Diagnostic collection | B0 evaluated on v2 | The 80 images include seven digitally recoloured Library 1 ducks. At confidence 0.25 B0 detected 41 of 75 labelled ducks. | Complete independent annotation review and evaluate B1 on the same version. |
 | Broader real baseline B1 | Planned | B1 is planned with 165 real training images and 50 real validation images. No B1 checkpoint or evaluation result is recorded yet. | Add 120 training and 40 validation photographs, train B1 and repeat the diagnostic analysis. |
 | General versus targeted synthetic training | Planned | The comparison uses two 40-image synthetic collections, starting independently from B1 under matching training settings. It depends on the B1 diagnostic findings and reviewed synthetic data. | Record the generation rationale, freeze both collections, adapt the earlier runners and compare their real validation results. |
 | Independent final evaluation | Planned | 100 real photographs across 20 new capture groups are reserved in the collection plan. No final-test result is recorded yet. | Collect and review the groups, keep predictions sealed during development, then evaluate the frozen models on the same test version. |
 | Automatic retraining with human review | Planned | Offline generation, annotation, dataset audits, local inference and experiment logging are available. The automatic feedback loop is not yet implemented. | Connect versioned diagnostics, generation, human approval, retraining, real validation and deployment, including rejection and rollback paths. |
 
-The immediate focus is reviewing the existing synthetic conditions and
-collecting the 80 real diagnostic photographs. Publish dated progress updates
-and links to reviewed manifests, predictions and reports as the work advances.
+The current diagnostic predictions and per-image overlays are available in the
+[gallery](https://holsoma.github.io/hide-the-duck/diagnostic.html).

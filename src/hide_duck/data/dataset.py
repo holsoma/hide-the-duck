@@ -110,6 +110,8 @@ def _safe_name(name: str) -> str:
 
 
 def _size_limit(name: str) -> int:
+    if name.startswith("images/diagnostic/") and name.endswith(".png"):
+        return 32 * 1024 * 1024
     if name.endswith((".jpg", ".png")):
         return MAX_IMAGE_BYTES
     if name.startswith("labels/"):
@@ -451,8 +453,8 @@ def prepare_dataset(source: Path | Sequence[Path], output: Path,
     ``required_splits`` sets minimum coverage; all other supplied splits remain audited.
     """
     required_splits = _normalise_required_splits(required_splits)
-    if source_kind not in {"real", "synthetic"}:
-        raise DatasetError("source_kind must be real or synthetic.")
+    if source_kind not in {"real", "synthetic", "mixed"}:
+        raise DatasetError("Unknown dataset source kind.")
     sources = ([Path(source).expanduser()] if isinstance(source, (str, Path))
                else [Path(item).expanduser() for item in source])
     if not sources:
@@ -658,7 +660,7 @@ def validate_dataset(dataset_yaml: Path, reviews: Path | None = None,
                 or type(manifest.get("version")) is not int or manifest.get("version") != 1
                 or manifest.get("box_rule") != "visible-extent"
                 or not isinstance(manifest.get("source_kind"), str)
-                or manifest.get("source_kind") not in {"real", "synthetic"}):
+                or manifest.get("source_kind") not in {"real", "synthetic", "mixed"}):
             raise DatasetError("Prepare the browser export before validating or training it.")
         source_kind = manifest["source_kind"]
         if require_real and source_kind != "real":
@@ -724,7 +726,7 @@ def main() -> None:
     prepare.add_argument("source", type=Path, nargs="+",
                          help="One or more annotation ZIPs or exported directories")
     prepare.add_argument("--output", type=Path, required=True, help="New or empty dataset directory")
-    prepare.add_argument("--source-kind", choices=("real", "synthetic"), default="real")
+    prepare.add_argument("--source-kind", choices=("real", "synthetic", "mixed"), default="real")
     prepare.add_argument("--required-splits", choices=SPLITS, nargs="+",
                          default=("train", "val"), help="Splits that need images and labelled ducks")
     validate = commands.add_parser("validate", help="Audit a prepared dataset before training")
