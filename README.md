@@ -5,7 +5,7 @@ at confidence 0.25. It detected 3 of the 7 digitally recoloured blue ducks in Li
 compared with 6 of 7 in the original photographs. Independent annotation review is pending.
 See the [Mac B0/B1 instructions](docs/diagnostic-mac.md),
 [diagnostic results](https://holsoma.github.io/hide-the-duck/diagnostic.html) and
-[diagnostic release](https://github.com/holsoma/hide-the-duck/releases/tag/diagnostic-80-v2).
+[dataset and evaluation record](experiments/diagnostic-v2/release-notes.md).
 
 Hide the Duck investigates diagnostic-led retraining for rubber-duck detection.
 Changing real-world images reveal detector weaknesses. Those findings guide

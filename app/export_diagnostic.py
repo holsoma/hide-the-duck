@@ -15,7 +15,8 @@ ROOT = Path(__file__).resolve().parents[1]
 RELEASE_BASE = "https://github.com/holsoma/hide-the-duck/releases/tag/diagnostic-80-"
 
 
-def export(results: list[Path], report_url: str | None = None, data_root: Path | None = None) -> Path:
+def export(results: list[Path], report_url: str | None = None, data_root: Path | None = None,
+           release_url: str | None = None) -> Path:
     records = load_results(results)
     site = ROOT / "app/site"
     directory = site / "assets/diagnostic"
@@ -59,7 +60,7 @@ def export(results: list[Path], report_url: str | None = None, data_root: Path |
                "colour_edited_images": first["inventory"].get("colour_edited_images", []),
                "settings": first["settings"], "review_counts": first["review_counts"],
                "annotator_review": first["inventory"].get("annotator_review"), "models": models,
-               "report_url": report_url, "release_url": RELEASE_BASE + version,
+               "report_url": report_url, "release_url": release_url or (RELEASE_BASE + "v1" if version == "v1" else None),
                "limitations": first["inventory"]["limitations"]}
     (directory / "summary.json").write_text(json.dumps(summary, indent=2) + "\n", "utf-8")
     if report_url:
@@ -84,6 +85,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--results", nargs="+", type=Path, required=True)
     parser.add_argument("--report-url")
+    parser.add_argument("--release-url", help="URL of an already published dataset release")
     parser.add_argument("--data-root", type=Path, help="Photograph directory for a relocated legacy run")
     args = parser.parse_args()
-    print(export(args.results, args.report_url, args.data_root))
+    print(export(args.results, args.report_url, args.data_root, args.release_url))

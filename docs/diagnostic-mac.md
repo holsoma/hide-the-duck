@@ -14,17 +14,15 @@ Use Python 3.11 on macOS. From an updated repository checkout:
 ```bash
 git pull --ff-only
 bash scripts/run_diagnostic_mac.sh setup
-gh auth login
-python3.11 scripts/download_diagnostic.py
+python3.11 scripts/download_diagnostic.py --archive /path/to/diagnostic-80-v2.zip
 bash scripts/run_diagnostic_mac.sh audit --allow-pending-review
 bash scripts/run_diagnostic_mac.sh b0 --allow-pending-review
 ```
 
-The repository is private. Install the GitHub CLI if needed and sign in with
-an account that has access; the downloader uses its existing credential store.
-Skip `gh auth login` if already signed in. Repository visibility is unchanged.
-Skip the download if `data/diagnostic/v2` is already present. The downloader
-checks the release ZIP's SHA-256 and refuses to overwrite an existing dataset.
+Use the v2 ZIP from the project workspace at
+`outputs/releases/diagnostic-80-v2/diagnostic-80-v2.zip`.
+Skip extraction if `data/diagnostic/v2` already exists. The script checks the
+ZIP against the SHA-256 in the repository before extracting it.
 The original 55-image dataset and B0 checkpoint are already tracked in the
 repository. The audit checks the frozen files, labels, 80/10 counts, shot
 coverage, categories and overlap with B0 training and validation.

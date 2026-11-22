@@ -3145,7 +3145,7 @@
     }
   },
   "report_url": "https://wandb.ai/monkeyyey-singapore-institute-of-technology/hide-the-duck/reports/Hide-the-Duck:-B0-and-B1-diagnostic-failures--VmlldzoxODMxNjczNA==",
-  "release_url": "https://github.com/holsoma/hide-the-duck/releases/tag/diagnostic-80-v2",
+  "release_url": null,
   "limitations": [
     "Ten recorded group IDs do not establish ten independent physical setups.",
     "Notes identify reused cafe setups, uncertain identities and one reflection exception.",

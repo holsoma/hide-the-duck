@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import hashlib
 import shutil
 import subprocess
@@ -15,24 +16,26 @@ REPOSITORY = "holsoma/hide-the-duck"
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--archive", type=Path, help="Use a local copy of the diagnostic v2 ZIP.")
+    args = parser.parse_args()
     destination = ROOT / "data/diagnostic"
     if (destination / "v2").exists():
         raise SystemExit("data/diagnostic/v2 already exists. Run the diagnostic audit.")
-    downloads = ROOT / "outputs/downloads" / TAG
-    downloads.mkdir(parents=True, exist_ok=True)
-    gh = shutil.which("gh")
-    if gh is None:
-        raise SystemExit("Install the GitHub CLI, then run gh auth login with repository access.")
-    # This repository is private. Let gh use its credential store, never pass tokens
-    # in arguments or write them to files. Only this script's download cache is replaced.
-    subprocess.run([gh, "release", "download", TAG, "--repo", REPOSITORY,
-                    "--pattern", "SHA256SUMS.txt", "--pattern", TAG + ".zip",
-                    "--dir", str(downloads), "--clobber"], check=True)
-    checksum = (downloads / "SHA256SUMS.txt").read_text("utf-8")
+    checksum = (ROOT / "experiments/diagnostic-v2/SHA256SUMS.txt").read_text("utf-8")
     expected, filename = checksum.strip().split()
     if filename != TAG + ".zip" or len(expected) != 64:
         raise ValueError("Unexpected release checksum record.")
-    archive = downloads / filename
+    archive = args.archive or ROOT / "outputs/releases" / TAG / filename
+    if not args.archive and not archive.exists():
+        downloads = ROOT / "outputs/downloads" / TAG
+        downloads.mkdir(parents=True, exist_ok=True)
+        gh = shutil.which("gh")
+        if gh is None:
+            raise SystemExit("Supply --archive or install GitHub CLI for a published release.")
+        subprocess.run([gh, "release", "download", TAG, "--repo", REPOSITORY,
+                        "--pattern", filename, "--dir", str(downloads), "--clobber"], check=True)
+        archive = downloads / filename
     with archive.open("rb") as stream:
         digest = hashlib.file_digest(stream, "sha256").hexdigest()
     if digest != expected:
