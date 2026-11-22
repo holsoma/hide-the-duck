@@ -18,7 +18,7 @@ Seven Library 1 photographs contain digitally recoloured ducks. Shot 8 is the or
 
 B0 detected 3 of the 7 labelled blue ducks at confidence 0.25. It missed 4 and produced 1 false box across the eight Library 1 images.
 
-On v1, B0 detected 6 of the 7 yellow ducks in Library 1 and 44 of 75 labelled ducks overall at the same threshold. The colour comparison covers one capture group.
+In production, teams update the diagnostic set frequently as requirements change or new cases appear in use. Library 1 illustrates a requirement to detect rubber ducks across colours. The blue duck belongs to the existing duck class and introduces a colour variation that B0 was not explicitly trained to recognise. Keeping each diagnostic version allows the team to compare successive detectors on the same images.
 
 ## Failure points by primary category
 

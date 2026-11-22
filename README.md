@@ -1,8 +1,8 @@
 # Hide the Duck
 
 On 23 November 2026 B0 detected 41 of 75 labelled ducks in the 80-image diagnostic v2 set
-at confidence 0.25. It detected 3 of the 7 digitally recoloured blue ducks in Library 1,
-compared with 6 of 7 in the original photographs. Independent annotation review is pending.
+at confidence 0.25. It detected 3 of the 7 digitally recoloured blue ducks in Library 1.
+Independent annotation review is pending.
 See the [Mac B0/B1 instructions](docs/diagnostic-mac.md),
 [diagnostic results](https://holsoma.github.io/hide-the-duck/diagnostic.html) and
 [dataset and evaluation record](experiments/diagnostic-v2/release-notes.md).

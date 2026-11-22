@@ -17,7 +17,7 @@
       const blue = pilot.fixed.per_image.filter(row => edited.has(row.image_id));
       if (blue.length) {
         const matched = blue.reduce((total, row) => total + row.tp, 0);
-        byId("library-result").textContent = `B0 found ${matched} of the ${blue.length} blue ducks. It found 6 of 7 in the original yellow photographs.`;
+        byId("library-result").textContent = `B0 found ${matched} of the ${blue.length} blue ducks. These images test whether B0 recognises a new colour within the duck class.`;
       }
     }
     if (data.report_url) byId("diagnostic-report").href = data.report_url;

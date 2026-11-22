@@ -3,8 +3,8 @@
 On 23 November 2026 B0 detected 41 of 75 labelled ducks and missed 34 at confidence
 0.25 on diagnostic v2. The 80 images include ten duck-free controls across ten
 recorded groups. Seven Library 1 photographs contain digitally recoloured ducks.
-B0 detected 3 of these 7, compared with 6 before the edits. The other 73 images
-produced identical predictions on both runs. Independent annotation review is pending.
+B0 detected 3 of these 7. The blue ducks test a colour variation within the existing
+duck class. Independent annotation review is pending.
 Some groups share a setup and one label covers a reflection.
 Use the [Mac diagnostic and B1 runner](diagnostic-mac.md) for the current
 evaluation commands and CoreWeave reporting. B1 remains untrained.

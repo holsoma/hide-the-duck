@@ -4,7 +4,7 @@ Seven Library 1 photographs contain digitally recoloured ducks. Shot 8 is the or
 
 On 23 November 2026 B0 detected 41 of 75 labelled ducks at confidence 0.25 and matching IoU 0.50. It missed 34 and produced five false boxes, including false detections on three of ten negative images. Precision was 89.1%, recall was 54.7%, AP50 was 80.6% and AP50–95 was 56.3%.
 
-B0 detected three of seven blue ducks in Library 1. On v1 it detected six of seven yellow ducks. The additional misses were shots 3 (low light), 4 (head hidden) and 6 (small target). B0 missed shot 5 and made one extra prediction on shot 2 in both runs. All predictions on the 73 identical images matched between runs. These observations cover one edited group.
+B0 detected three of seven blue ducks in Library 1. It missed shots 3 (low light), 4 (head hidden), 5 (body hidden) and 6 (small target). It also returned one extra box on shot 2. These images illustrate how a diagnostic set can test a new requirement to recognise a colour variation within an existing class.
 
 Extract the dataset ZIP into `data/diagnostic` and use `v2/data.yaml`. The report ZIP contains an HTML report, 80 overlays, predictions and per-image results. The dataset fingerprint is `00c966c23261a676ed29be078ca08cfa6e93f696b3f6e8f8f03fcb5e98308d4c`.
 

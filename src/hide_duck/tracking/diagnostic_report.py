@@ -68,8 +68,11 @@ def markdown(summary: dict) -> str:
             lines.append(f"{role} detected {group['tp']} of the {group['objects']} labelled blue ducks "
                          f"at confidence 0.25. It missed {group['fn']} and produced {group['fp']} "
                          f"false {boxes} across the eight Library 1 images.")
-        lines += ["", "On v1, B0 detected 6 of the 7 yellow ducks in Library 1 and 44 of 75 "
-                  "labelled ducks overall at the same threshold. The colour comparison covers one capture group."]
+        lines += ["", "In production, teams update the diagnostic set frequently as requirements change "
+                  "or new cases appear in use. Library 1 illustrates a requirement to detect rubber ducks "
+                  "across colours. The blue duck belongs to the existing duck class and introduces a colour "
+                  "variation that B0 was not explicitly trained to recognise. Keeping each diagnostic version "
+                  "allows the team to compare successive detectors on the same images."]
     lines += ["", "## Failure points by primary category", "",
               ("Each image has one primary category. Additional conditions can overlap. "
               "These differences do not isolate lighting, scale or occlusion as causes."), "",
