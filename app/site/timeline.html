@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en-GB" data-theme="dark" data-site-mode="local">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#13221c">
+<title>Experiment timeline | Hide the Duck</title><meta name="description" content="The project decisions, trials and evidence behind the duck detector.">
+<link rel="icon" href="assets/favicon.svg">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="nav.css">
+<link rel="stylesheet" href="journal.css">
+<link rel="stylesheet" href="fieldwork.css">
+<script src="site-shell.js" defer></script>
+<script src="timeline.js" defer></script>
+</head><body class="journal"><a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="header-inner wrap">
+        <a class="wordmark" href="index.html" aria-label="Hide the Duck home">HIDE THE DUCK<span>MLOps · Synthetic data</span></a>
+        <button id="nav-menu" class="menu-button small-button nav-menu-button" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="navigation"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><path d="M2 4h12M2 8h12M2 12h12"/></svg>Menu</button>
+        <nav id="navigation" class="primary-navigation" aria-label="Main navigation">
+          <div class="nav-sections"><a href="index.html">Workflow</a><a href="timeline.html" aria-current="page">Timeline</a><a href="diagnostic.html">Gallery</a></div>
+          <details class="tools-menu"><summary>Tools</summary><div><a href="annotator.html">Annotator</a><a href="detector.html">Detector</a><a href="guide/">User guide</a></div></details>
+        </nav>
+        <div class="header-actions">
+          <button id="theme-toggle" class="theme-button icon-button" type="button" aria-label="Switch to light mode" title="Switch to light mode"><svg class="theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><svg class="theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><path d="M20.1 15.5A8.7 8.7 0 0 1 8.5 3.9 8.9 8.9 0 1 0 20.1 15.5Z"/></svg></button>
+          <a class="icon-button repository-button" href="https://github.com/holsoma/hide-the-duck" target="_blank" rel="noopener noreferrer" aria-label="View repository on GitHub" title="View repository on GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.69c-2.78.6-3.37-1.18-3.37-1.18-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.52 2.34 1.08 2.91.83.09-.65.35-1.08.64-1.33-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03A9.59 9.59 0 0 1 12 6.69c.85 0 1.71.11 2.51.34 1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg></a>
+        </div>
+      </div>
+    </header>
+<main id="main" class="wrap archive-edition">
+  <header class="page-lead"><h1>Experiment timeline</h1></header>
+  <section class="field-archive" aria-label="Project records for 2026">
+    <details class="period" id="proposal">
+      <summary><span class="period-date">September</span><img class="period-thumb" src="assets/timeline/original-proposal-index.jpg" alt="" decoding="sync" width="96" height="58"><strong>Frame the question</strong><span class="disclosure" aria-hidden="true"></span></summary>
+      <div class="period-detail">
+        <a class="period-image" href="assets/timeline/original-proposal.png" aria-label="Enlarge image: The original project proposal and its suggested feedback loop"><img src="assets/timeline/proposal-preview.jpg" alt="The original project proposal and its suggested feedback loop" width="500" height="330" loading="lazy"></a>
+        <ul class="archive-notes">
+          <li><details><summary>Start with a rubber duck</summary><div><p>One familiar object let us change size, clutter and occlusion while keeping the detection task fixed.</p></div></details></li>
+          <li><details><summary>Test the premise</summary><div><p>The proposal asked whether harder synthetic scenes could improve detection. First we needed to tell a useful training example from a convincing picture.</p><a class="reading-link" href="assets/timeline/original-proposal.png">Read the original poster <span aria-hidden="true">↗</span></a></div></details></li>
+        </ul>
+      </div>
+    </details>
+    <details class="period" id="generation">
+      <summary><span class="period-date">Early October</span><img class="period-thumb" src="assets/timeline/candidate-00-partial-occlusion-seed-51201-index.jpg" alt="" decoding="sync" width="96" height="58"><strong>Try three generators</strong><span class="disclosure" aria-hidden="true"></span></summary>
+      <div class="period-detail">
+        <a class="period-image" href="evidence/generation/llamagen-xl-stage2-512/candidate-00-partial-occlusion-seed-51201.png" aria-label="Enlarge image: A LlamaGen candidate from the first toy-duck trial"><img src="evidence/generation/llamagen-xl-stage2-512/candidate-00-partial-occlusion-seed-51201.png" alt="A LlamaGen candidate from the first toy-duck trial" width="500" height="330" loading="lazy"></a>
+        <ul class="archive-notes">
+          <li><details><summary>LlamaGen produced live-looking birds</summary><div><p>Two sets of five images showed that stronger toy prompts alone could still produce a live-looking duck.</p><a class="reading-link" href="https://github.com/holsoma/hide-the-duck/blob/main/experiments/llamagen-512-feasibility/results.md">LlamaGen trial <span aria-hidden="true">↗</span></a></div></details></li>
+          <li><details><summary>SDXL lost the setting</summary><div><p>An image reference helped preserve the toy. Across two retries, the requested surroundings were still unreliable.</p><a class="reading-link" href="https://github.com/holsoma/hide-the-duck/blob/main/experiments/sdxl-image-conditioned-feasibility/results.md">SDXL retries <span aria-hidden="true">↗</span></a></div></details></li>
+          <li><details><summary>FLUX kept the toy recognisable</summary><div><p>Image-conditioned trials gave us a usable rubber duck. We then tested whether the foreground object actually covered it.</p><a class="reading-link" href="https://github.com/holsoma/hide-the-duck/blob/main/experiments/flux2-klein-feasibility/report.md">FLUX examples <span aria-hidden="true">↗</span></a></div></details></li>
+        </ul>
+      </div>
+    </details>
+    <details class="period" id="pilot">
+      <summary><span class="period-date">6 October</span><img class="period-thumb" src="assets/timeline/clear-view-index.jpg" alt="" decoding="sync" width="96" height="58"><strong>Train the first detector</strong><span class="disclosure" aria-hidden="true"></span></summary>
+      <div class="period-detail">
+        <a class="period-image" href="assets/gallery/clear-view.jpg" aria-label="Enlarge image: A real duck from the pilot photo collection"><img src="assets/gallery/clear-view.jpg" alt="A real duck from the pilot photo collection" width="500" height="330" loading="lazy"></a>
+        <ul class="archive-notes">
+          <li><details><summary>Train on 45 real photos</summary><div><p>A one-class YOLO11n detector gave us a reference checkpoint we could rerun on new scenes.</p></div></details></li>
+          <li><details><summary>Check the pilot split</summary><div><p>Ten validation photos included just seven labelled ducks. That made any single miss disproportionately important.</p><a class="reading-link" href="https://forge.coreweave.com/wandb/monkeyyey-singapore-institute-of-technology/hide-the-duck/reports/Hide-the-Duck-real-image-pilot-baseline--VmlldzoxODA3MTIzMg">CoreWeave training report <span aria-hidden="true">↗</span></a></div></details></li>
+        </ul>
+      </div>
+    </details>
+    <details class="period" id="local-tools">
+      <summary><span class="period-date">8 to 22 October</span><img class="period-thumb" src="assets/timeline/5813eda98597c35e-index.jpg" alt="" decoding="sync" width="96" height="58"><strong>Build the review tools</strong><span class="disclosure" aria-hidden="true"></span></summary>
+      <div class="period-detail">
+        <a class="period-image" href="assets/diagnostic/b0/5813eda98597c35e.jpg" aria-label="Enlarge image: Dotted human annotation and solid detector prediction on a pilot photograph"><img src="assets/diagnostic/b0/5813eda98597c35e.jpg" alt="Dotted human annotation and solid detector prediction on a pilot photograph" width="500" height="330" loading="lazy"></a>
+        <ul class="archive-notes">
+          <li><details><summary>Keep inference local</summary><div><p>GitHub Pages serves the interface. A local Python service lets reviewers choose their checkpoint and process uploads on their own machine without a hosted GPU.</p><a class="reading-link" href="detector.html">Open the detector <span aria-hidden="true">↗</span></a></div></details></li>
+          <li><details><summary>Keep the reviewer in control</summary><div><p>The detector suggests boxes. The annotator lets reviewers add missed ducks, correct boxes, confirm negatives and export YOLO labels.</p><a class="reading-link" href="annotator.html">Open the annotator <span aria-hidden="true">↗</span></a></div></details></li>
+        </ul>
+      </div>
+    </details>
+    <details class="period" id="occlusion">
+      <summary><span class="period-date">22 October</span><img class="period-thumb" src="assets/timeline/partial-occlusion-index.jpg" alt="" decoding="sync" width="96" height="58"><strong>Check the generated scenes</strong><span class="disclosure" aria-hidden="true"></span></summary>
+      <div class="period-detail">
+        <a class="period-image" href="assets/flux2-klein/partial-occlusion.jpg" aria-label="Enlarge image: FLUX trial with a rubber duck beside a blue mug"><img src="assets/flux2-klein/partial-occlusion.jpg" alt="FLUX trial with a rubber duck beside a blue mug" width="500" height="330" loading="lazy"></a>
+        <ul class="archive-notes">
+          <li><details><summary>Inspect the 30-image pilot</summary><div><p>Prompts for occlusion often produced a foreground object beside the duck. Ten references came from only two physical setups.</p><a class="reading-link" href="https://github.com/holsoma/hide-the-duck/blob/main/experiments/flux2-occlusion-pilot-20261022-review/results.md">Pilot review <span aria-hidden="true">↗</span></a></div></details></li>
+          <li><details><summary>Reduce the next trial</summary><div><p>We stopped the larger run and designed a six-image check before spending more time generating unsuitable scenes.</p></div></details></li>
+        </ul>
+      </div>
+    </details>
+    <details class="period" id="pivot">
+      <summary><span class="period-date">25 to 30 October</span><img class="period-thumb" src="assets/timeline/small-clutter-index.jpg" alt="" decoding="sync" width="96" height="58"><strong>Match the training batches</strong><span class="disclosure" aria-hidden="true"></span></summary>
+      <div class="period-detail">
+        <a class="period-image" href="assets/flux2-klein/small-clutter.jpg" aria-label="Enlarge image: A synthetic training candidate from the clutter trial"><img src="assets/flux2-klein/small-clutter.jpg" alt="A synthetic training candidate from the clutter trial" width="500" height="330" loading="lazy"></a>
+        <ul class="archive-notes">
+          <li><details><summary>Change the comparison</summary><div><p>Counting generated images could not tell us whether targeting an error helped. We fixed both batch sizes at 40 and started each run from the same B1 weights.</p></div></details></li>
+          <li><details><summary>Separate general and targeted images</summary><div><p>Choose the general batch independently of diagnostic errors. For the targeted batch, favour the recurring condition and retain ordinary or duck-free examples.</p></div></details></li>
+          <li><details><summary>Match the training settings</summary><div><p>Hold the number of updates, batch size, learning rate and transformations constant. Record shared images and prompts so the selection can be reproduced.</p><a class="reading-link" href="index.html#feedback-loop">View the batch diagram <span aria-hidden="true">↗</span></a></div></details></li>
+        </ul>
+      </div>
+    </details>
+    <details class="period" id="capture">
+      <summary><span class="period-date">13 to 16 November</span><img class="period-thumb" src="assets/timeline/bicycle-covered-index.jpg" alt="" decoding="sync" width="96" height="58"><strong>Group the real photos</strong><span class="disclosure" aria-hidden="true"></span></summary>
+      <div class="period-detail">
+        <a class="period-image" href="assets/walkthrough/bicycle-covered.jpg" aria-label="Enlarge image: The duck partly hidden by a lock in the bicycle setup"><img src="assets/walkthrough/bicycle-covered.jpg" alt="The duck partly hidden by a lock in the bicycle setup" width="500" height="330" loading="lazy"></a>
+        <ul class="archive-notes">
+          <li><details><summary>Keep related shots together</summary><div><p>A capture group keeps variations of one scene in the same data split. Several café groups shared a physical setup, so we checked recurrence by setup as well as group.</p></div></details></li>
+          <li><details><summary>Pair ordinary and difficult views</summary><div><p>The 80 diagnostic photos include ordinary, obscured, small, low-light, cluttered and duck-free scenes. Keeping the easy views shows which changes actually affect detection.</p><a class="reading-link" href="diagnostic.html">Filter the diagnostic gallery <span aria-hidden="true">↗</span></a></div></details></li>
+          <li><details><summary>Separate the four photo sets</summary><div><p>The study design allocates 165 real training photos, 80 for diagnosis and 50 for validation. The sealed 100-photo final test uses new setups.</p><a class="reading-link" href="https://wandb.ai/monkeyyey-singapore-institute-of-technology/hide-the-duck/reports/Hide-the-Duck:-B0-and-B1-diagnostic-failures--VmlldzoxODMxNjczNA==">Diagnostic report <span aria-hidden="true">↗</span></a></div></details></li>
+        </ul>
+      </div>
+    </details>
+    <details class="period" id="interpret">
+      <summary><span class="period-date">November</span><img class="period-thumb" src="assets/timeline/bicycle-clear-index.jpg" alt="" decoding="sync" width="96" height="58"><strong>Explain a recurring miss</strong><span class="disclosure" aria-hidden="true"></span></summary>
+      <div class="period-detail">
+        <a class="period-image" href="assets/walkthrough/bicycle-clear.jpg" aria-label="Enlarge image: The same bicycle setup with the duck’s head visible"><img src="assets/walkthrough/bicycle-clear.jpg" alt="The same bicycle setup with the duck’s head visible" width="500" height="330" loading="lazy"></a>
+        <ul class="archive-notes">
+          <li><details><summary>Check misses across setups</summary><div><p>Group B1 misses by condition, compare with ordinary views and choose one repeated weakness. A single difficult photograph cannot establish a pattern.</p></div></details></li>
+          <li><details><summary>Test the Grad-CAM explanation</summary><div><p>For a hidden-head hypothesis, inspect the matched box score on a clear view. Cover equal areas of head, body and background and compare the score changes.</p><p class="archive-slot">Grad-CAM and occlusion panel <span>Placeholder</span></p></div></details></li>
+          <li><details><summary>Check small ducks by size</summary><div><p>Measure the duck at the detector’s input resolution. A heatmap covering the entire duck gives little information about individual features.</p></div></details></li>
+        </ul>
+      </div>
+    </details>
+    <details class="period" id="retraining">
+      <summary><span class="period-date">Final iteration</span><img class="period-thumb" src="assets/timeline/unusual-viewpoint-index.jpg" alt="" decoding="sync" width="96" height="58"><strong>Replay the retraining run</strong><span class="disclosure" aria-hidden="true"></span></summary>
+      <div class="period-detail">
+        <a class="period-image" href="assets/flux2-klein/unusual-viewpoint.jpg" aria-label="Enlarge image: Generated toy duck from the viewpoint trial"><img src="assets/flux2-klein/unusual-viewpoint.jpg" alt="Generated toy duck from the viewpoint trial" width="500" height="330" loading="lazy"></a>
+        <ul class="archive-notes">
+          <li><details><summary>Save the inputs</summary><div><p>Keep the B1 weights, diagnostic batch, prompts, seeds, source references and reviewed labels together under a run ID.</p></div></details></li>
+          <li><details><summary>Pause for image review</summary><div><p>A reviewer confirms the condition and boxes. The run resumes with the approved batch and saves a candidate checkpoint.</p><a class="reading-link" href="index.html#review">Follow the review chapter <span aria-hidden="true">↗</span></a></div></details></li>
+          <li><details><summary>Record the release decision</summary><div><p>Compare B1 and the candidates on 50 real validation photos. Record target misses, ordinary detections and false alarms, then release a candidate or retain B1.</p><p class="archive-slot">Validation report and signed release decision <span>Placeholder</span></p></div></details></li>
+          <li><details><summary>Replay the same pass</summary><div><p>Start with the saved B1 checkpoint and diagnostic batch. Replay the recorded generation and review, then repeat scoring using the same inputs.</p><a class="reading-link" href="index.html#walkthrough">Open the walkthrough <span aria-hidden="true">↗</span></a></div></details></li>
+        </ul>
+      </div>
+    </details>
+  </section>
+</main>
+<footer class="wrap journal-footer"><a class="wordmark" href="index.html">HIDE THE DUCK</a><span>AAI3001 · Computer Vision and Deep Learning</span><a href="guide/">User guide</a></footer>
+</body></html>

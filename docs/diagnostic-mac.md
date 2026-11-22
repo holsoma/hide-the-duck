@@ -47,8 +47,7 @@ the environment snapshot and `report/report.html`. Zero-area predictions
 clipped to image edges are excluded and counted. Native AP evaluation uses
 separate working copies and rejects the result if any image or label changes.
 
-Open `report/report.html` to inspect successes and failures. Cyan boxes are
-annotations; orange boxes are predictions at confidence 0.25 or above.
+Open `report/report.html` to inspect successes and failures. Ground truth uses dotted cyan boxes. Solid orange boxes show predictions at confidence 0.25 or above.
 The report gives primary-category, visibility, tag and recorded-group counts.
 Categories describe images, not per-object conditions. AP uses a confidence
 sweep. Fixed counts use confidence 0.25 and one-to-one matching at IoU 0.50.

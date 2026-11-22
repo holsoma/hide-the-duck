@@ -3131,7 +3131,8 @@
       ],
       "prediction_sha256": "36e39608cd88f5127df2ef0256270324dc35f68790894ad219fca7f6b344593f",
       "completed_at": "2026-11-16T12:13:18.065975+00:00",
-      "provisional": true
+      "provisional": true,
+      "overlay_style": "dotted-truth-solid-prediction-v1"
     }
   },
   "report_url": "https://wandb.ai/monkeyyey-singapore-institute-of-technology/hide-the-duck/reports/Hide-the-Duck:-B0-and-B1-diagnostic-failures--VmlldzoxODMxNjczNA==",

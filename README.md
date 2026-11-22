@@ -17,7 +17,7 @@ validation-based deployment decisions and rollback. Automatic orchestration is
 planned, not currently running on GitHub Pages.
 
 - [Published project website](https://holsoma.github.io/hide-the-duck/)
-- [Collection and team plan](https://holsoma.github.io/hide-the-duck/collection-plan.html)
+- [Collection archive](https://holsoma.github.io/hide-the-duck/timeline.html#capture)
 - [Current workflow and comparison](docs/diagnostic-workflow.md)
 - [Exact collection targets and shot lists](docs/collection-plan.md)
 - [Generation rationale guide](docs/generation-rationale.md)

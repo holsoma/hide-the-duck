@@ -6,7 +6,7 @@ const path = require("node:path");
 const vm = require("node:vm");
 const site = path.resolve(__dirname, "../app/site");
 const script = fs.readFileSync(path.join(site, "site-shell.js"), "utf8");
-const pages = ["index.html", "annotator.html", "detector.html", "collection-plan.html", "diagnostic.html"];
+const pages = ["index.html", "timeline.html", "diagnostic.html", "annotator.html", "detector.html", "guide/index.html", "demo/index.html"];
 
 class Element {
   constructor(attributes = {}) {
@@ -114,36 +114,34 @@ test("menus close on Escape, outside clicks, links and desktop resizing without 
   }
 });
 
-test("page navigation starts at Workflow and keeps page sections out of the global navigation", () => {
+test("public navigation and help preserve the Pages base path without advertising the presenter route", () => {
   for (const page of pages) {
-    const app = shell(page), base = `https://holsoma.github.io/hide-the-duck/${page}`;
+    const app = shell(page), base = new URL(page, "https://holsoma.github.io/hide-the-duck/");
     const links = app.navigation.children.map(link => link.attributes);
+    const paths = links.map(link => new URL(link.href, base).pathname.replace("/hide-the-duck/", ""));
+    assert.deepEqual(paths, ["index.html", "timeline.html", "diagnostic.html", "annotator.html", "detector.html", "guide/"]);
     const current = links.filter(link => link["aria-current"] === "page");
-    assert.equal(current.length, 1);
-    assert.equal(current[0].href, page);
-    assert.equal(links[0].href, "index.html", "Workflow is the first page destination");
-    assert.equal(links[1].href, "collection-plan.html");
-    assert.ok(links.every(link => !link.href.includes("#")), "Global navigation contains pages, not page sections");
-    for (const tool of ["annotator.html", "detector.html"]) {
-      const link = links.find(link => link.href === tool);
-      assert.equal(link.target, undefined);
-      assert.equal(new URL(link.href, base).pathname, `/hide-the-duck/${tool}`);
-    }
-    assert.match(app.header, /class="nav-sections"/);
-    const toolGroup = app.header.match(/<div class="nav-tools">([\s\S]*?)<\/div>/)?.[1];
-    assert.ok(toolGroup, "Tool links must retain their navigation group");
-    assert.match(toolGroup, /href="annotator\.html"/);
-    assert.match(toolGroup, /href="detector\.html"/);
-    assert.match(app.header, /aria-label="View repository on GitHub"/);
-    assert.equal((app.header.match(/class="page-arrow"/g) || []).length, 2);
-    assert.match(app.html, /<script src="site-shell\.js" defer>/);
-    const styles = [...app.html.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map(match => match[1]);
-    assert.equal(styles.at(-1), "nav.css");
+    if (page.startsWith("demo/")) assert.equal(current.length, 0);
+    else assert.equal(new URL(current[0].href, base).pathname, base.pathname.replace("guide/index.html", "guide/"));
+    assert.match(app.header, /href="(?:\.\.\/)?diagnostic\.html"[^>]*>Gallery<\/a>/);
+    assert.doesNotMatch(app.html, /\.(?:<\/span>)*<\/h[1-6]>/);
+    assert.match(app.header, /<summary>Tools<\/summary>/);
+    assert.match(app.html, /class="wrap journal-footer"/);
+    assert.doesNotMatch(app.header, /href="[^"]*demo\//);
   }
-  const home = shell("index.html");
-  const contents = home.html.match(/<nav class="workflow-contents wrap"[\s\S]*?<\/nav>/)?.[0];
-  assert.ok(contents, "Workflow exposes its own section navigation");
-  assert.match(contents, /aria-label="On this page"/);
-  assert.match(contents, /href="#training-gallery">Gallery/);
-  assert.match(contents, /href="#journal">Experiments/);
+});
+
+test("old collection bookmarks open an existing record in the timeline", () => {
+  const redirect = fs.readFileSync(path.join(site, "collection-plan.html"), "utf8");
+  const timeline = fs.readFileSync(path.join(site, "timeline.html"), "utf8");
+  const script = redirect.match(/<script>([\s\S]*?)<\/script>/)[1];
+  for (const [bookmark, record] of [
+    ["", "capture"], ["b1-grad-cam", "interpret"], ["synthetic-comparison", "pivot"],
+    ["synthetic-collection-already-available", "occlusion"], ["retraining-pipeline", "retraining"],
+  ]) {
+    let destination;
+    vm.runInNewContext(script, {location: {hash: "#" + bookmark, replace(url) { destination = url; }}});
+    assert.equal(destination, "timeline.html#" + record);
+    assert.ok(timeline.includes('id="' + record + '"'));
+  }
 });

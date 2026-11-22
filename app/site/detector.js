@@ -22,7 +22,6 @@
     if (saved) endpoint = core.localEndpoint(saved);
   } catch { /* Keep the default if storage is unavailable or invalid. */ }
   $("detector-endpoint").value = endpoint;
-  if (!isLocalPage) $("detector-guide").href = "source-docs/baseline.md.txt";
 
   function clearResult() {
     prediction = null; resultBlob = null;

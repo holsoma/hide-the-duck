@@ -416,7 +416,7 @@ test("ZIP round-trips through Python's independent ZIP decoder with UTF-8 and em
     {name: "labels/val/negative.txt", data: new Uint8Array()},
     {name: "notes/注釋.txt", data: encoder.encode("Reviewed by AL")},
   ]).map(part => Buffer.from(part)));
-  const python = path.resolve(__dirname, process.platform === "win32" ? "../.venv/Scripts/python.exe" : "../.venv/bin/python");
+  const python = process.env.PYTHON || path.resolve(__dirname, process.platform === "win32" ? "../.venv/Scripts/python.exe" : "../.venv/bin/python");
   const result = spawnSync(python, ["-c", "import io,sys,zipfile,json; z=zipfile.ZipFile(io.BytesIO(sys.stdin.buffer.read())); assert z.testzip() is None; print(json.dumps({n:z.read(n).decode('utf8') for n in z.namelist()}))"], {input: bytes});
   assert.equal(result.status, 0, result.stderr.toString());
   const decoded = JSON.parse(result.stdout.toString());

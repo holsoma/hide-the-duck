@@ -19,6 +19,7 @@ from hide_duck.detection import baseline, compare, finetune
 SETTINGS = {"confidence": 0.25, "match_iou": 0.5, "confidence_floor": 0.001,
             "nms_iou": 0.7, "max_detections": 100, "image_size": 640,
             "batch_size": 1, "rect": False, "augment": False}
+OVERLAY_STYLE = "dotted-truth-solid-prediction-v1"
 
 
 def localise_errors(records: list[dict], predictions: list[dict], confidence: float) -> list[dict]:
@@ -57,11 +58,35 @@ def localise_errors(records: list[dict], predictions: list[dict], confidence: fl
     return rows
 
 
-def _examples(run: Path, audit: dict, predictions: list[dict], rows: list[dict]) -> list[dict]:
+def _dotted_outline(draw, box, size):
+    """Place round dots just outside the label so a coincident prediction stays visible."""
+    radius = 2
+    left, top, right, bottom = box
+    left = max(0, round(left) - radius)
+    top = max(0, round(top) - radius)
+    right = min(size[0] - 1, round(right) + radius)
+    bottom = min(size[1] - 1, round(bottom) + radius)
+
+    def positions(start, end):
+        intervals = max(1, round((end - start) / 10))
+        return [round(start + (end - start) * i / intervals) for i in range(intervals + 1)]
+
+    def dot(x, y):
+        draw.ellipse((x - radius, y - radius, x + radius, y + radius), fill="#00dcff")
+
+    for x in positions(left, right):
+        dot(x, top)
+        dot(x, bottom)
+    for y in positions(top, bottom)[1:-1]:
+        dot(left, y)
+        dot(right, y)
+
+
+def write_examples(directory: Path, audit: dict, predictions: list[dict],
+                   rows: list[dict], confidence: float) -> list[dict]:
     from PIL import Image, ImageDraw, ImageOps
 
-    directory = run / "examples"
-    directory.mkdir()
+    directory.mkdir(parents=True, exist_ok=True)
     by_id = {p["image_id"]: p["detections"] for p in predictions}
     records = {r["id"]: r for r in audit["records"]}
     # Retain all successes and failures, ordered by category, group and shot.
@@ -73,19 +98,19 @@ def _examples(run: Path, audit: dict, predictions: list[dict], rows: list[dict])
             image.thumbnail((960, 720))
         scale_x, scale_y = image.width / record["width"], image.height / record["height"]
         draw = ImageDraw.Draw(image)
-        for box in record["boxes"]:
-            draw.rectangle([box[0]*scale_x, box[1]*scale_y, box[2]*scale_x, box[3]*scale_y],
-                           outline="#00dcff", width=3)
         for prediction in by_id[row["image_id"]]:
-            if prediction["confidence"] < SETTINGS["confidence"]:
+            if prediction["confidence"] < confidence:
                 continue
             box = prediction["box"]
             xy = [box[0]*scale_x, box[1]*scale_y, box[2]*scale_x, box[3]*scale_y]
             draw.rectangle(xy, outline="#ff6633", width=3)
             draw.text((xy[0], max(0, xy[1]-12)), f"{prediction['confidence']:.2f}", fill="#ff6633")
-        name = f"examples/{row['image_id'][:16]}.jpg"
-        image.save(run / name, quality=88)
-        examples.append({**row, "path": name})
+        for box in record["boxes"]:
+            xy = (box[0]*scale_x, box[1]*scale_y, box[2]*scale_x, box[3]*scale_y)
+            _dotted_outline(draw, xy, image.size)
+        name = f"{row['image_id'][:16]}.jpg"
+        image.save(directory / name, quality=88)
+        examples.append({**row, "path": f"examples/{name}"})
     return examples
 
 
@@ -196,7 +221,9 @@ def evaluate(*, data: Path = DEFAULT_DATA, role: str = "B0", checkpoint: Path | 
             group: compare._aggregate([r for r in record["fixed"]["per_image"]
                                        if r["capture_group"] == group])
             for group in sorted({r["captureGroup"] for r in audit["records"]})}
-        record["examples"] = _examples(run, audit, predictions, record["errors"])
+        record["examples"] = write_examples(run / "examples", audit, predictions, record["errors"],
+                                            SETTINGS["confidence"])
+        record["overlay_style"] = OVERLAY_STYLE
         record["training"] = None if training is None else {
             "run_url": training.get("tracking", {}).get("url"),
             "dataset_fingerprint": training["dataset_fingerprint"],

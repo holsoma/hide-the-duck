@@ -3,9 +3,7 @@
 Use this page to find the next task. Project-wide status stays in the [README](../README.md).
 
 Start with the [diagnostic-led workflow](diagnostic-workflow.md) and the
-[collection and execution plan](collection-plan.md). The website's separate
-[team plan](../app/site/collection-plan.html) includes shot lists and the current
-published progress overview. B0 is completed; B1, the general/targeted 40-image comparison
+[collection and execution plan](collection-plan.md). The website's [experiment timeline](../app/site/timeline.html#capture) records the collection method and design decisions. B0 is completed; B1, the general/targeted 40-image comparison
 and automatic retraining remain planned.
 
 The earlier [occlusion experiment](occlusion-experiment.md) and its SF55/SF100

@@ -6,6 +6,7 @@ import argparse
 import hashlib
 import importlib.util
 import json
+from xml.etree import ElementTree
 import re
 import shutil
 from datetime import datetime, timezone
@@ -42,7 +43,7 @@ PUBLIC_DOCUMENTS = (
     "experiments/llamagen-512-feasibility/results.md",
     "experiments/sdxl-image-conditioned-feasibility/results.md",
 )
-STATIC_SUFFIXES = {".html", ".js", ".css", ".svg", ".ttf", ".txt", ".json", ".png", ".jpg"}
+STATIC_SUFFIXES = {".html", ".js", ".css", ".svg", ".ttf", ".woff2", ".txt", ".json", ".png", ".jpg", ".mp4", ".vtt"}
 
 
 def public_text(text: str) -> str:
@@ -117,6 +118,26 @@ def version_page_assets(text: str, page: Path, destination: Path) -> str:
     return pattern.sub(version, text)
 
 
+def public_page_metadata(html: str, route: str) -> str:
+    base = "https://holsoma.github.io/hide-the-duck/"
+    if route == "404.html":
+        return html.replace("<head>", '<head><base href="' + base + '">', 1)
+    if route == "demo/index.html" or "</head>" not in html:
+        return html
+    canonical = base + route.removesuffix("index.html")
+    title = re.search(r"<title>([^<]+)</title>", html)
+    description = re.search(r'<meta name="description" content="([^"]+)"', html)
+    if not title or not description:
+        return html
+    if 'rel="canonical"' not in html:
+        html = html.replace("</head>", f'<link rel="canonical" href="{canonical}">\n</head>', 1)
+    social = (f'<meta property="og:title" content="{escape(unescape(title[1]), quote=True)}">\n'
+              f'<meta property="og:description" content="{escape(unescape(description[1]), quote=True)}">\n'
+              f'<meta property="og:image" content="{base}evidence/raw-image.jpg">\n'
+              f'<meta property="og:url" content="{canonical}">\n')
+    return html.replace("</head>", social + "</head>", 1)
+
+
 def export_site(destination: Path, root: Path = ROOT) -> Path:
     """Export known public files to an empty directory without model weights or data folders."""
     root = root.resolve()
@@ -139,7 +160,7 @@ def export_site(destination: Path, root: Path = ROOT) -> Path:
             raise ValueError(f"A site asset resolves outside the source directory: {relative}")
         target = destination / relative
         target.parent.mkdir(parents=True, exist_ok=True)
-        if source.suffix.lower() in {".ttf", ".png", ".jpg"}:
+        if source.suffix.lower() in {".ttf", ".woff2", ".png", ".jpg", ".mp4"}:
             shutil.copyfile(source, target)
         else:
             target.write_text(source.read_text(encoding="utf-8"), encoding="utf-8", newline="\n")
@@ -147,15 +168,21 @@ def export_site(destination: Path, root: Path = ROOT) -> Path:
     index = destination / "index.html"
     if 'data-site-mode="local"' not in index.read_text(encoding="utf-8"):
         raise ValueError("The source index must declare local site mode.")
-    for page in destination.rglob("*.html"):
+    sitemap = ElementTree.Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
+    for page in sorted(destination.rglob("*.html")):
         html = page.read_text(encoding="utf-8").replace(
             'data-site-mode="local"', 'data-site-mode="static"'
         )
         page.write_text(
-            version_page_assets(html, page, destination),
+            version_page_assets(public_page_metadata(html, page.relative_to(destination).as_posix()), page, destination),
             encoding="utf-8",
             newline="\n",
         )
+        route = page.relative_to(destination).as_posix()
+        if route not in {"demo/index.html", "404.html", "collection-plan.html"}:
+            url = ElementTree.SubElement(sitemap, "url")
+            ElementTree.SubElement(url, "loc").text = "https://holsoma.github.io/hide-the-duck/" + route.removesuffix("index.html")
+    ElementTree.ElementTree(sitemap).write(destination / "sitemap.xml", encoding="utf-8", xml_declaration=True)
     (destination / ".nojekyll").write_text("", encoding="utf-8")
 
     for route in evidence.EVIDENCE:

@@ -13,27 +13,20 @@
     <link rel="stylesheet" href="workflow.css">
     <link rel="stylesheet" href="nav.css">
     <script src="site-shell.js" defer></script>
-    <script src="annotation-page.js" defer></script>
     <script src="annotation-core.js" defer></script>
     <script src="detector-core.js" defer></script>
     <script src="annotation.js" defer></script>
-  </head>
+  <link rel="stylesheet" href="journal.css">
+</head>
   <body class="annotator-page">
     <a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header">
       <div class="header-inner wrap">
-        <a class="wordmark" href="index.html" aria-label="Hide the Duck home">HIDE THE DUCK<span>IMAGE ANNOTATOR</span></a>
+        <a class="wordmark" href="index.html" aria-label="Hide the Duck home">HIDE THE DUCK<span>MLOps · Synthetic data</span></a>
         <button id="nav-menu" class="menu-button small-button nav-menu-button" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="navigation"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><path d="M2 4h12M2 8h12M2 12h12"/></svg>Menu</button>
         <nav id="navigation" class="primary-navigation" aria-label="Main navigation">
-          <div class="nav-sections">
-            <a href="index.html">Workflow</a>
-            <a href="collection-plan.html">Team plan</a>
-            <a href="diagnostic.html">Diagnostics</a>
-          </div>
-          <div class="nav-tools"><span class="nav-group-label">Tools</span>
-            <a href="annotator.html" aria-current="page" title="Open the annotator page">Annotator <svg class="page-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><path d="M4 12 12 4M4 4h8v8"/></svg></a>
-            <a href="detector.html" title="Open the detector page">Detector <svg class="page-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><path d="M4 12 12 4M4 4h8v8"/></svg></a>
-          </div>
+          <div class="nav-sections"><a href="index.html">Workflow</a><a href="timeline.html">Timeline</a><a href="diagnostic.html">Gallery</a></div>
+          <details class="tools-menu"><summary>Tools</summary><div><a href="annotator.html" aria-current="page">Annotator</a><a href="detector.html">Detector</a><a href="guide/">User guide</a></div></details>
         </nav>
         <div class="header-actions">
           <button id="theme-toggle" class="theme-button icon-button" type="button" aria-label="Switch to light mode" title="Switch to light mode"><svg class="theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><svg class="theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><path d="M20.1 15.5A8.7 8.7 0 0 1 8.5 3.9 8.9 8.9 0 1 0 20.1 15.5Z"/></svg></button>
@@ -47,6 +40,7 @@
         <div class="batch-toolbar">
           <label class="primary-button" for="batch-upload">Add photographs <span aria-hidden="true">+</span></label><input id="batch-upload" class="visually-hidden" type="file" accept="image/jpeg,image/png" multiple>
           <button id="batch-export" class="outline-button" disabled>Download YOLO ZIP <span aria-hidden="true">↓</span></button>
+          <a class="text-link" href="guide/#annotations">Review and export labels</a>
           <button id="batch-backup" class="text-button" disabled>Save project JSON</button>
           <label class="text-button" for="batch-restore">Restore project JSON</label><input id="batch-restore" class="visually-hidden" type="file" accept="application/json,.json">
           <button id="batch-clear" class="text-button" disabled>Start a new batch</button>
@@ -61,9 +55,9 @@
         <section class="batch-assistance" aria-labelledby="batch-assistance-title">
           <div class="batch-assistance-tools"><h2 id="batch-assistance-title">Baseline box suggestions</h2><button id="batch-model-check" class="small-button" type="button">Check model</button><label for="batch-model-confidence">Minimum confidence<input id="batch-model-confidence" type="number" min="0.01" max="1" step="0.01" value="0.10"></label><button id="batch-model-suggest" class="outline-button" type="button" disabled>Suggest boxes for current image</button><button id="batch-model-cancel" class="text-button" type="button" hidden>Cancel request</button></div>
           <p id="batch-model-message" class="small-copy" role="status" aria-live="polite">Check the local model, then request suggestions for one image. Review every duck, including ones the model misses.</p>
-          <details class="batch-model-setup"><summary>Connect to the saved baseline</summary><label for="batch-model-endpoint">Local model server<input id="batch-model-endpoint" type="url" value="http://127.0.0.1:8000" spellcheck="false"></label><p class="small-copy">After installing the baseline dependencies, run from the repository root:</p><pre><code>python app/serve.py --checkpoint checkpoints/baseline-20261006.pt --device auto</code></pre><p class="small-copy">Keep this server running. Suggestions send only the current image to this local address for processing in memory. Use the local annotator if your browser blocks the connection.</p><a id="batch-model-local-page" class="text-link" href="http://127.0.0.1:8000/annotator.html" target="_blank" rel="noopener">Open local annotator ↗</a><p><a class="text-link" data-experiment-link href="docs/diagnostic-workflow.md">Read the diagnostic-led workflow ↗</a></p></details>
+          <details class="batch-model-setup"><summary>Connect to the saved baseline</summary><label for="batch-model-endpoint">Local model server<input id="batch-model-endpoint" type="url" value="http://127.0.0.1:8000" spellcheck="false"></label><p class="small-copy">After installing the baseline dependencies, run from the repository root:</p><pre><code>python app/serve.py --checkpoint checkpoints/baseline-20261006.pt --device auto</code></pre><p class="small-copy">Keep this server running. Suggestions send only the current image to this local address for processing in memory. Use the local annotator if your browser blocks the connection.</p><a id="batch-model-local-page" class="text-link" href="http://127.0.0.1:8000/annotator.html" target="_blank" rel="noopener">Open local annotator ↗</a><p><a class="text-link" href="guide/#annotations">Review and export labels</a></p></details>
         </section>
-        <p class="annotation-role-note"><strong>Use the new four-role collection plan.</strong> Keep capture groups separate across training, diagnostic, validation and final test. Tags describe scenes, not extra classes. For mixed multi-duck visibility, record each box condition in Notes until per-object condition tooling is available. <a href="collection-plan.html">Open shot lists and team progress ↗</a></p>
+        <p class="annotation-role-note">Keep each physical setup in one split. Use Notes for individual ducks with different visibility. <a href="timeline.html#capture">Capture groups</a></p>
         <details class="batch-coverage">
           <summary>New real-photo collection counts</summary>
           <p class="small-copy">Counts cover finished photographs in loaded groups marked for the new real collection. They do not include other batches or establish independent review. Existing and synthetic photographs stay outside these targets.</p>
@@ -87,7 +81,7 @@
             <section id="batch-model-proposals" class="batch-model-proposals" aria-labelledby="batch-proposals-title" hidden><h3 id="batch-proposals-title">Review suggested boxes</h3><p id="batch-proposals-summary" class="small-copy"></p><div id="batch-proposals-list" class="batch-proposals-list"></div><div class="batch-draw-tools"><button id="batch-proposals-accept" class="outline-button" type="button" disabled>Add selected suggestions</button><button id="batch-proposals-discard" class="text-button" type="button">Discard suggestions</button></div><p class="small-copy">Dashed boxes are suggestions. Select the correct ones, add them, then edit their coordinates or draw missed ducks. Existing boxes are kept. You must still mark the image labelled.</p></section>
             <p class="small-copy batch-box-rule">Box the visible extent, including beak and tail. Do not label reflections, drawings or hidden silhouettes.</p>
           </div>
-          <aside class="batch-inspector" aria-labelledby="batch-inspector-title">
+          <aside class="batch-inspector" tabindex="0" aria-labelledby="batch-inspector-title">
             <div id="batch-image-status" class="stage-status">NO IMAGE SELECTED</div><h3 id="batch-inspector-title">Annotation details</h3>
             <fieldset id="batch-fields" disabled>
               <legend class="visually-hidden">Current image annotation</legend>
@@ -117,6 +111,7 @@ images/diagnostic/  # separate from train, val and test
 data.yaml  # training config requires both train + validation</code></pre><p>A typical label line is <code>0 0.500000 0.500000 0.250000 0.400000</code>: class, horizontal centre, vertical centre, width and height. Coordinates are normalised from 0 to 1, with one line per duck.</p><p>Browser storage can be cleared. Save a project JSON backup regularly and retain the original photographs. To transfer work, add the same photographs in another browser, then restore the JSON. Neither export nor annotation uploads images to the website.</p><a class="text-link" href="https://docs.ultralytics.com/datasets/detect/" target="_blank" rel="noreferrer">YOLO format documentation <span aria-hidden="true">↗</span></a></details>
       </section>
     </main>
-    <footer class="wrap site-footer"><a class="wordmark" href="index.html">HIDE THE DUCK</a><p>Labels are saved in this browser. Optional model assistance sends<br>the current image to your local Python server. Save regular project backups.</p><a class="text-link" data-guide-link href="docs/data-guide.md">Read the annotation guide <span aria-hidden="true">↗</span></a></footer>
-  </body>
+
+  <footer class="wrap journal-footer"><a class="wordmark" href="index.html">HIDE THE DUCK</a><span>AAI3001 · Computer Vision and Deep Learning</span><a href="guide/">User guide</a></footer>
+</body>
 </html>

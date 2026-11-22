@@ -31,6 +31,18 @@
     navigation.classList.toggle("is-open", open);
     if (returnFocus) menu.focus();
   }
+  const toolsMenu = navigation.querySelector?.(".tools-menu");
+  if (toolsMenu) {
+    toolsMenu.addEventListener("keydown", event => {
+      if (event.key === "Escape" && toolsMenu.open) {
+        event.preventDefault(); event.stopPropagation();
+        toolsMenu.open = false; toolsMenu.querySelector("summary").focus();
+      }
+    });
+    document.addEventListener("click", event => {
+      if (!toolsMenu.contains(event.target)) toolsMenu.open = false;
+    });
+  }
   menu.addEventListener("click", () => setMenu(menu.getAttribute("aria-expanded") !== "true"));
   navigation.querySelectorAll("a").forEach(link => link.addEventListener("click", () => setMenu(false)));
   document.addEventListener("keydown", event => {

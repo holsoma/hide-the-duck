@@ -1,5 +1,5 @@
-@font-face{font-family:Barlow Condensed;src:url('assets/fonts/BarlowCondensed-Bold.ttf') format('truetype');font-style:normal;font-weight:700;font-display:swap}
-@font-face{font-family:DM Sans;src:url('assets/fonts/DMSans.ttf') format('truetype');font-style:normal;font-weight:100 900;font-display:swap}
+@font-face{font-family:Barlow Condensed;src:url('assets/fonts/BarlowCondensed-Bold.woff2') format('woff2');font-style:normal;font-weight:700;font-display:swap}
+@font-face{font-family:DM Sans;src:url('assets/fonts/DMSans.woff2') format('woff2');font-style:normal;font-weight:100 900;font-display:swap}
 /* Native CSS, inspired by the reference's type and photographic layout. Documentary images
    are genuine project evidence, never decorative generated substitutes. Dials: 6 / 2 / 5.
    Radius: frames 16px, inputs 6px, buttons pill. Layers: sticky header 10, dialogs native. */

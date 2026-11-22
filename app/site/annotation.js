@@ -309,8 +309,18 @@
   function fitImage() {
     const record = current(); if (!record) return;
     const stage = $("batch-image-stage"), ratio = record.width / record.height;
-    const width = Math.min(stage.clientWidth, stage.clientHeight * ratio);
+    // Leave room above a box even when its top edge touches the photograph.
+    const labelGutter = 20;
+    const width = Math.min(stage.clientWidth, Math.max(0, stage.clientHeight - 2 * labelGutter) * ratio);
     $("batch-frame").style.width = `${width}px`; $("batch-frame").style.height = `${width / ratio}px`;
+  }
+  function addBoxLabel(element, text, box, imageWidth) {
+    const label = document.createElement("span");
+    label.textContent = text;
+    // Align with the box's left edge, shifting only enough to fit at the right.
+    const remainingWidth = 100 * (1 - box[0] / imageWidth);
+    label.style.transform = `translateX(min(0px, calc(${remainingWidth}cqw - 100% - 3px)))`;
+    element.append(label);
   }
   function renderBoxes(updateInputs = true) {
     const record = current(), layer = $("batch-layer"), select = $("batch-box-select");
@@ -323,7 +333,7 @@
       element.setAttribute("aria-pressed", String(selectedBox === index));
       Object.assign(element.style, { left: `${box[0] / record.width * 100}%`, top: `${box[1] / record.height * 100}%`,
         width: `${(box[2] - box[0]) / record.width * 100}%`, height: `${(box[3] - box[1]) / record.height * 100}%` });
-      const label = document.createElement("span"); label.textContent = `duck ${index + 1}`; element.append(label);
+      addBoxLabel(element, `duck ${index + 1}`, box, record.width);
       element.addEventListener("click", event => { if (drawing || pointer) return; event.stopPropagation(); if (coordinateDraft && !applyCoordinates()) return; selectedBox = index; renderBoxes(); });
       layer.append(element);
       const option = document.createElement("option"); option.value = String(index); option.textContent = `Duck ${index + 1}`; select.append(option);
@@ -334,8 +344,8 @@
       element.setAttribute("aria-hidden", "true");
       Object.assign(element.style, {left: `${box[0] / record.width * 100}%`, top: `${box[1] / record.height * 100}%`,
         width: `${(box[2] - box[0]) / record.width * 100}%`, height: `${(box[3] - box[1]) / record.height * 100}%`});
-      const label = document.createElement("span"); label.textContent = `Suggestion ${index + 1}`;
-      element.append(label); layer.append(element);
+      addBoxLabel(element, `Suggestion ${index + 1}`, box, record.width);
+      layer.append(element);
     });
     if (!record.boxes.length) { const option = document.createElement("option"); option.textContent = "No boxes"; select.append(option); }
     select.disabled = !record.boxes.length; select.value = String(selectedBox);

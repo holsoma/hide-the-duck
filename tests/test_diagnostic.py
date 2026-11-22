@@ -14,6 +14,25 @@ from hide_duck.tracking import diagnostic_report
 from hide_duck.tracking.diagnostic_report import load_results
 
 
+def test_diagnostic_overlay_keeps_both_styles_for_coincident_boxes(tmp_path):
+    Image.new("RGB", (160, 100), "#303030").save(tmp_path / "photo.png")
+    box = [30, 25, 120, 75]
+    record = {"id": "photo", "imagePath": "photo.png", "width": 160, "height": 100, "boxes": [box]}
+    detections = [{"image_id": "photo", "detections": [{"box": box, "confidence": 0.9}]}]
+    rows = [{"image_id": "photo", "primary_category": "ordinary", "capture_group": "scene", "shot": 1}]
+    diagnostic.write_examples(tmp_path / "examples", {"dataset_root": str(tmp_path), "records": [record]},
+                              detections, rows, 0.25)
+    with Image.open(tmp_path / "examples/photo.jpg") as overlay:
+        # At the lower edge the cyan dots have visible gaps above the background.
+        line = [overlay.getpixel((x, 77)) for x in range(35, 115)]
+        dotted = [b > r + 45 and g > r + 45 for r, g, b in line]
+        assert sum(on and not before for before, on in zip(dotted, dotted[1:])) >= 6
+        # Just inside that same edge the coincident orange line is continuous.
+        for x in range(35, 115):
+            r, g, b = overlay.getpixel((x, 73))
+            assert r > g + 40 and r > b + 55
+
+
 def test_metadata_removal_preserves_oriented_pixels_and_only_orientation():
     image = Image.new("RGB", (20, 30), "yellow")
     image.putpixel((2, 4), (1, 20, 240))

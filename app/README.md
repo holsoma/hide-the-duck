@@ -1,19 +1,10 @@
 # Local project documentation
 
+The redesigned site opens on the B1 workflow, with an experiment timeline, diagnostic gallery and user guide. The [presenter dashboard guide](../docs/presenter-dashboard.md) documents the unlisted replay page, optional local batch scoring, evidence formats and future video clips.
+
 ## Current website direction
 
-The homepage explains diagnostic-led retraining with human review and a rendered
-SVG sequence diagram. `collection-plan.html` contains exact collection targets,
-shot lists and a published overview of team progress, supporting evidence and
-next steps. Update the progress section with the website as project evidence
-becomes available.
-
-The original baseline, training gallery and LlamaGen/SDXL/FLUX.2 evidence remain
-on the homepage. SF55/SF100 is labelled historical. B1, the 40-image comparison
-and automatic operation remain planned. The annotator adds a separate diagnostic
-role and ordinary/lighting/head/body/multiple-duck scene tags, preserving existing
-backups and keeping diagnostic paths outside train/val/test. The Python dataset
-importer supports explicit `--required-splits diagnostic` preparation and audit.
+The homepage contains the four B1 walkthrough chapters and a diagram of the matched training runs. The experiment timeline holds generator trials, capture procedures and evaluation decisions. The old collection-plan URL redirects to the archive.
 
 See [current workflow](../docs/diagnostic-workflow.md),
 [collection plan](../docs/collection-plan.md) and
@@ -326,4 +317,3 @@ themes. Checks covered stage selection by mouse and keyboard, coordinate validat
 pointer drawing, an exported label file, local image preview, candidate filtering,
 candidate details and linked document views. These interface checks do not verify
 duck detection accuracy.
-

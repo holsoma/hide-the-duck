@@ -595,3 +595,30 @@ def test_server_keeps_pages_and_configured_preview_origins(repository):
             site_server.GITHUB_PAGES_ORIGIN,
             "http://127.0.0.1:8080",
         }
+
+
+def test_presenter_directory_links_and_unconfigured_scoring(repository, running_server):
+    for name in ("demo", "guide"):
+        section = repository / "app/site" / name
+        section.mkdir()
+        (section / "index.html").write_text(f"<h1>{name}</h1>")
+        status, headers, _ = exchange(running_server, "/" + name)
+        assert status == 301 and headers["Location"] == "/" + name + "/"
+        assert request(running_server, "/" + name + "/")[0] == 200
+    status, _, body = request(running_server, "/api/demo")
+    assert status == 200 and not any(json.loads(body)["available"].values())
+    status, _, _ = exchange(running_server, "/api/demo/validation", "POST", headers={"Content-Type":"application/json"})
+    assert status == 503
+
+
+def test_presenter_serves_registered_actions_only(running_server):
+    class Demo:
+        def start(self, stage):
+            assert stage == "diagnostic"
+            return {"id":"demo-job", "stage":stage, "state":"running"}
+    running_server.demo = Demo()
+    route = "/api/demo/diagnostic"
+    assert exchange(running_server, route, "POST", headers={"Content-Type":"text/plain"})[0] == 415
+    assert exchange(running_server, route, "POST", b"{}", {"Content-Type":"application/json"})[0] == 400
+    status, _, body = exchange(running_server, route, "POST", headers={"Content-Type":"application/json"})
+    assert status == 202 and json.loads(body)["id"] == "demo-job"

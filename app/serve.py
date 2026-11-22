@@ -94,6 +94,9 @@ PUBLIC_REPORT_FIELDS = (
 )
 GITHUB_PAGES_ORIGIN = "https://holsoma.github.io"
 API_METHODS = {
+    "/api/demo": ("GET", "HEAD"),
+    "/api/demo/diagnostic": ("POST",),
+    "/api/demo/validation": ("POST",),
     "/api/status": ("GET", "HEAD"),
     "/api/detector": ("GET", "HEAD"),
     "/api/experiments": ("GET", "HEAD"),
@@ -247,10 +250,12 @@ class SiteServer(ThreadingHTTPServer):
         repository_root: Path,
         detector=None,
         allowed_origins: tuple[str, ...] = (),
+        demo=None,
     ):
         self.repository_root = repository_root.resolve()
         self.site_root = self.repository_root / "app" / "site"
         self.detector = detector
+        self.demo = demo
         self.allowed_origins = frozenset(
             normalise_origin(origin) for origin in (GITHUB_PAGES_ORIGIN, *allowed_origins)
         )
@@ -329,6 +334,25 @@ class SiteHandler(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:
         target = urlsplit(self.path)
+        if target.path in ("/api/demo/diagnostic", "/api/demo/validation"):
+            if not self._check_api_access(True):
+                return
+            if self.headers.get("Content-Type") != "application/json":
+                self._json({"message": "Use the presenter dashboard to start scoring."}, 415, True)
+                return
+            if self.server.demo is None:
+                self._json({"message": "No scoring run is configured."}, 503, True)
+                return
+            if target.query or self.headers.get("Transfer-Encoding") or self.headers.get("Content-Length", "0") != "0":
+                self._json({"message": "This action uses the locally configured run."}, 400, True)
+                return
+            try:
+                job = self.server.demo.start(target.path.rsplit("/", 1)[1])
+            except (ValueError, RuntimeError) as error:
+                self._json({"message": str(error)}, 409, True)
+                return
+            self._json(job, 202, True)
+            return
         if target.path != "/api/predict":
             self._json(
                 {"error": "method_not_allowed", "message": "Unknown upload endpoint."}, 405, True
@@ -477,6 +501,12 @@ class SiteHandler(BaseHTTPRequestHandler):
             return
 
         root = self.server.repository_root
+        if path == "/api/demo":
+            status = self.server.demo.status() if self.server.demo else {
+                "run_id": None, "available": {"diagnostic": False, "validation": False}, "job": None
+            }
+            self._json(status, 200, send_body)
+            return
         if path == "/api/status":
             status = project_status(root)
             if self.server.detector is not None:
@@ -536,7 +566,12 @@ class SiteHandler(BaseHTTPRequestHandler):
             )
             return
 
-        relative = "index.html" if path == "/" else path.removeprefix("/")
+        if path in ("/demo", "/guide"):
+            self._response(b"", "text/plain", 301, False, {"Location": path + "/"})
+            return
+        relative = path.removeprefix("/")
+        if path in ("/", "/demo/", "/guide/"):
+            relative += "index.html"
         self._file(contained_file(self.server.site_root, relative), send_body)
 
     def _check_api_access(self, send_body: bool) -> bool:
@@ -627,6 +662,7 @@ def main() -> None:
         "--checkpoint", type=Path, help="Local trained duck checkpoint for the upload demo."
     )
     parser.add_argument("--device", default="auto", help="auto, mps, cpu or CUDA device number")
+    parser.add_argument("--demo-config", type=Path, help="Local presenter run and dataset registration JSON")
     parser.add_argument("--conf", type=float, default=0.25, help="Deployment confidence threshold")
     parser.add_argument(
         "--iou", type=float, default=0.7, help="Non-maximum suppression IoU threshold"
@@ -643,6 +679,13 @@ def main() -> None:
         ),
     )
     args = parser.parse_args()
+    demo = None
+    if args.demo_config:
+        from demo_scoring import DemoRuns
+        try:
+            demo = DemoRuns(args.demo_config, args.device)
+        except (ValueError, TypeError, KeyError, OSError) as error:
+            parser.exit(2, f"Cannot register the presenter run: {error}\n")
     detector = None
     if args.checkpoint:
         from hide_duck.detection.predict import UltralyticsDuckDetector
@@ -662,6 +705,7 @@ def main() -> None:
         REPOSITORY_ROOT,
         detector=detector,
         allowed_origins=tuple(args.allowed_origin),
+        demo=demo,
     ) as server:
         actual_port = server.server_address[1]
         print(f"Hide the Duck documentation: http://{args.host}:{actual_port}", flush=True)
