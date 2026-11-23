@@ -32,80 +32,80 @@
   },
   "annotator_review": null,
   "models": {
-    "B0": {
-      "checkpoint_sha256": "bf7ded987be2ebb2c67d2276d4c103ce059d9d1944d4d63452e05bae998cbe3d",
+    "B1": {
+      "checkpoint_sha256": "00d06d2ed754f1ab1230cd199baf7b3dca2d3b40fb78a58e174fcaacca5ad48b",
       "ap": {
-        "map50": 0.8056027617952983,
-        "map50_95": 0.5626726452669505
+        "map50": 0.9608694093620544,
+        "map50_95": 0.7315963271743466
       },
       "fixed": {
         "overall": {
-          "tp": 41,
-          "fp": 5,
-          "fn": 34,
+          "tp": 71,
+          "fp": 16,
+          "fn": 4,
           "objects": 75,
-          "predictions": 46,
+          "predictions": 87,
           "negative_images": 10,
           "false_positive_negative_images": 3,
           "images": 80,
           "groups": 10,
-          "precision": 0.8913043478260869,
-          "recall": 0.5466666666666666,
-          "f1": 0.6776859504132231,
+          "precision": 0.8160919540229885,
+          "recall": 0.9466666666666667,
+          "f1": 0.8765432098765432,
           "negative_image_false_positive_rate": 0.3
         },
         "by_scene": {
           "unobscured": {
-            "tp": 33,
-            "fp": 2,
-            "fn": 15,
+            "tp": 47,
+            "fp": 5,
+            "fn": 1,
             "objects": 48,
-            "predictions": 35,
+            "predictions": 52,
             "negative_images": 0,
             "false_positive_negative_images": 0,
             "images": 44,
             "groups": 10,
-            "precision": 0.9428571428571428,
-            "recall": 0.6875,
-            "f1": 0.7951807228915663,
+            "precision": 0.9038461538461539,
+            "recall": 0.9791666666666666,
+            "f1": 0.94,
             "negative_image_false_positive_rate": null
           },
           "partial-occlusion": {
-            "tp": 4,
-            "fp": 0,
-            "fn": 11,
+            "tp": 15,
+            "fp": 5,
+            "fn": 0,
             "objects": 15,
-            "predictions": 4,
+            "predictions": 20,
             "negative_images": 0,
             "false_positive_negative_images": 0,
             "images": 14,
             "groups": 9,
-            "precision": 1.0,
-            "recall": 0.26666666666666666,
-            "f1": 0.42105263157894735,
+            "precision": 0.75,
+            "recall": 1.0,
+            "f1": 0.8571428571428571,
             "negative_image_false_positive_rate": null
           },
           "heavy-occlusion": {
-            "tp": 4,
+            "tp": 9,
             "fp": 0,
-            "fn": 8,
+            "fn": 3,
             "objects": 12,
-            "predictions": 4,
+            "predictions": 9,
             "negative_images": 0,
             "false_positive_negative_images": 0,
             "images": 12,
             "groups": 9,
             "precision": 1.0,
-            "recall": 0.3333333333333333,
-            "f1": 0.5,
+            "recall": 0.75,
+            "f1": 0.8571428571428571,
             "negative_image_false_positive_rate": null
           },
           "no-duck": {
             "tp": 0,
-            "fp": 3,
+            "fp": 6,
             "fn": 0,
             "objects": 0,
-            "predictions": 3,
+            "predictions": 6,
             "negative_images": 10,
             "false_positive_negative_images": 3,
             "images": 10,
@@ -116,18 +116,18 @@
             "negative_image_false_positive_rate": 0.3
           },
           "multiple-duck": {
-            "tp": 5,
-            "fp": 0,
-            "fn": 5,
+            "tp": 10,
+            "fp": 1,
+            "fn": 0,
             "objects": 10,
-            "predictions": 5,
+            "predictions": 11,
             "negative_images": 0,
             "false_positive_negative_images": 0,
             "images": 5,
             "groups": 5,
-            "precision": 1.0,
-            "recall": 0.5,
-            "f1": 0.6666666666666666,
+            "precision": 0.9090909090909091,
+            "recall": 1.0,
+            "f1": 0.9523809523809523,
             "negative_image_false_positive_rate": null
           }
         },
@@ -148,116 +148,116 @@
             "negative_image_false_positive_rate": null
           },
           "ordinary": {
-            "tp": 19,
+            "tp": 20,
             "fp": 2,
-            "fn": 1,
+            "fn": 0,
             "objects": 20,
-            "predictions": 21,
+            "predictions": 22,
             "negative_images": 0,
             "false_positive_negative_images": 0,
             "images": 20,
             "groups": 10,
-            "precision": 0.9047619047619048,
-            "recall": 0.95,
-            "f1": 0.926829268292683,
+            "precision": 0.9090909090909091,
+            "recall": 1.0,
+            "f1": 0.9523809523809523,
             "negative_image_false_positive_rate": null
           },
           "low-light": {
-            "tp": 6,
+            "tp": 10,
             "fp": 0,
-            "fn": 4,
+            "fn": 0,
             "objects": 10,
-            "predictions": 6,
+            "predictions": 10,
             "negative_images": 0,
             "false_positive_negative_images": 0,
             "images": 10,
             "groups": 10,
             "precision": 1.0,
-            "recall": 0.6,
-            "f1": 0.75,
+            "recall": 1.0,
+            "f1": 1.0,
             "negative_image_false_positive_rate": null
           },
           "head-occluded": {
-            "tp": 2,
-            "fp": 0,
-            "fn": 8,
+            "tp": 8,
+            "fp": 3,
+            "fn": 2,
             "objects": 10,
-            "predictions": 2,
+            "predictions": 11,
             "negative_images": 0,
             "false_positive_negative_images": 0,
             "images": 10,
             "groups": 10,
-            "precision": 1.0,
-            "recall": 0.2,
-            "f1": 0.3333333333333333,
+            "precision": 0.7272727272727273,
+            "recall": 0.8,
+            "f1": 0.7619047619047619,
             "negative_image_false_positive_rate": null
           },
           "body-occluded": {
-            "tp": 4,
-            "fp": 0,
-            "fn": 6,
+            "tp": 9,
+            "fp": 1,
+            "fn": 1,
             "objects": 10,
-            "predictions": 4,
+            "predictions": 10,
             "negative_images": 0,
             "false_positive_negative_images": 0,
             "images": 10,
             "groups": 10,
-            "precision": 1.0,
-            "recall": 0.4,
-            "f1": 0.5714285714285714,
+            "precision": 0.9,
+            "recall": 0.9,
+            "f1": 0.9,
             "negative_image_false_positive_rate": null
           },
           "small-target": {
-            "tp": 1,
-            "fp": 0,
-            "fn": 9,
+            "tp": 9,
+            "fp": 2,
+            "fn": 1,
             "objects": 10,
-            "predictions": 1,
+            "predictions": 11,
             "negative_images": 0,
             "false_positive_negative_images": 0,
             "images": 10,
             "groups": 10,
-            "precision": 1.0,
-            "recall": 0.1,
-            "f1": 0.18181818181818182,
+            "precision": 0.8181818181818182,
+            "recall": 0.9,
+            "f1": 0.8571428571428571,
             "negative_image_false_positive_rate": null
           },
           "clutter": {
-            "tp": 4,
-            "fp": 0,
-            "fn": 1,
+            "tp": 5,
+            "fp": 1,
+            "fn": 0,
             "objects": 5,
-            "predictions": 4,
+            "predictions": 6,
             "negative_images": 0,
             "false_positive_negative_images": 0,
             "images": 5,
             "groups": 5,
-            "precision": 1.0,
-            "recall": 0.8,
-            "f1": 0.8888888888888888,
+            "precision": 0.8333333333333334,
+            "recall": 1.0,
+            "f1": 0.9090909090909091,
             "negative_image_false_positive_rate": null
           },
           "multiple-ducks": {
-            "tp": 5,
-            "fp": 0,
-            "fn": 5,
+            "tp": 10,
+            "fp": 1,
+            "fn": 0,
             "objects": 10,
-            "predictions": 5,
+            "predictions": 11,
             "negative_images": 0,
             "false_positive_negative_images": 0,
             "images": 5,
             "groups": 5,
-            "precision": 1.0,
-            "recall": 0.5,
-            "f1": 0.6666666666666666,
+            "precision": 0.9090909090909091,
+            "recall": 1.0,
+            "f1": 0.9523809523809523,
             "negative_image_false_positive_rate": null
           },
           "negative": {
             "tp": 0,
-            "fp": 3,
+            "fp": 6,
             "fn": 0,
             "objects": 0,
-            "predictions": 3,
+            "predictions": 6,
             "negative_images": 10,
             "false_positive_negative_images": 3,
             "images": 10,
@@ -270,138 +270,138 @@
         },
         "by_tag": {
           "body-occluded": {
-            "tp": 6,
-            "fp": 0,
-            "fn": 10,
+            "tp": 14,
+            "fp": 2,
+            "fn": 2,
             "objects": 16,
-            "predictions": 6,
+            "predictions": 16,
             "negative_images": 0,
             "false_positive_negative_images": 0,
             "images": 16,
             "groups": 10,
-            "precision": 1.0,
-            "recall": 0.375,
-            "f1": 0.5454545454545454,
+            "precision": 0.875,
+            "recall": 0.875,
+            "f1": 0.875,
             "negative_image_false_positive_rate": null
           },
           "clutter": {
-            "tp": 11,
-            "fp": 1,
-            "fn": 12,
+            "tp": 22,
+            "fp": 3,
+            "fn": 1,
             "objects": 23,
-            "predictions": 12,
+            "predictions": 25,
             "negative_images": 3,
-            "false_positive_negative_images": 1,
+            "false_positive_negative_images": 0,
             "images": 24,
             "groups": 8,
-            "precision": 0.9166666666666666,
-            "recall": 0.4782608695652174,
-            "f1": 0.6285714285714286,
-            "negative_image_false_positive_rate": 0.3333333333333333
+            "precision": 0.88,
+            "recall": 0.9565217391304348,
+            "f1": 0.9166666666666666,
+            "negative_image_false_positive_rate": 0.0
           },
           "distractors": {
-            "tp": 7,
+            "tp": 8,
             "fp": 4,
-            "fn": 1,
+            "fn": 0,
             "objects": 8,
-            "predictions": 11,
+            "predictions": 12,
             "negative_images": 7,
-            "false_positive_negative_images": 3,
+            "false_positive_negative_images": 2,
             "images": 14,
             "groups": 8,
-            "precision": 0.6363636363636364,
-            "recall": 0.875,
-            "f1": 0.7368421052631579,
-            "negative_image_false_positive_rate": 0.42857142857142855
+            "precision": 0.6666666666666666,
+            "recall": 1.0,
+            "f1": 0.8,
+            "negative_image_false_positive_rate": 0.2857142857142857
           },
           "head-occluded": {
-            "tp": 2,
-            "fp": 0,
-            "fn": 9,
+            "tp": 9,
+            "fp": 3,
+            "fn": 2,
             "objects": 11,
-            "predictions": 2,
+            "predictions": 12,
             "negative_images": 0,
             "false_positive_negative_images": 0,
             "images": 11,
             "groups": 10,
-            "precision": 1.0,
-            "recall": 0.18181818181818182,
-            "f1": 0.3076923076923077,
+            "precision": 0.75,
+            "recall": 0.8181818181818182,
+            "f1": 0.782608695652174,
             "negative_image_false_positive_rate": null
           },
           "low-light": {
-            "tp": 6,
+            "tp": 10,
             "fp": 0,
-            "fn": 4,
+            "fn": 0,
             "objects": 10,
-            "predictions": 6,
+            "predictions": 10,
             "negative_images": 0,
             "false_positive_negative_images": 0,
             "images": 10,
             "groups": 10,
             "precision": 1.0,
-            "recall": 0.6,
-            "f1": 0.75,
+            "recall": 1.0,
+            "f1": 1.0,
             "negative_image_false_positive_rate": null
           },
           "multiple-ducks": {
-            "tp": 5,
-            "fp": 0,
-            "fn": 5,
+            "tp": 10,
+            "fp": 1,
+            "fn": 0,
             "objects": 10,
-            "predictions": 5,
+            "predictions": 11,
             "negative_images": 0,
             "false_positive_negative_images": 0,
             "images": 5,
             "groups": 5,
-            "precision": 1.0,
-            "recall": 0.5,
-            "f1": 0.6666666666666666,
+            "precision": 0.9090909090909091,
+            "recall": 1.0,
+            "f1": 0.9523809523809523,
             "negative_image_false_positive_rate": null
           },
           "ordinary": {
-            "tp": 16,
+            "tp": 17,
             "fp": 2,
-            "fn": 1,
+            "fn": 0,
             "objects": 17,
-            "predictions": 18,
+            "predictions": 19,
             "negative_images": 0,
             "false_positive_negative_images": 0,
             "images": 17,
             "groups": 9,
-            "precision": 0.8888888888888888,
-            "recall": 0.9411764705882353,
-            "f1": 0.9142857142857143,
+            "precision": 0.8947368421052632,
+            "recall": 1.0,
+            "f1": 0.9444444444444444,
             "negative_image_false_positive_rate": null
           },
           "small-target": {
-            "tp": 4,
-            "fp": 0,
-            "fn": 17,
+            "tp": 19,
+            "fp": 2,
+            "fn": 2,
             "objects": 21,
-            "predictions": 4,
+            "predictions": 21,
             "negative_images": 0,
             "false_positive_negative_images": 0,
             "images": 19,
             "groups": 10,
-            "precision": 1.0,
-            "recall": 0.19047619047619047,
-            "f1": 0.32,
+            "precision": 0.9047619047619048,
+            "recall": 0.9047619047619048,
+            "f1": 0.9047619047619048,
             "negative_image_false_positive_rate": null
           },
           "unusual-viewpoint": {
-            "tp": 7,
+            "tp": 11,
             "fp": 1,
-            "fn": 4,
+            "fn": 0,
             "objects": 11,
-            "predictions": 8,
+            "predictions": 12,
             "negative_images": 0,
             "false_positive_negative_images": 0,
             "images": 11,
             "groups": 8,
-            "precision": 0.875,
-            "recall": 0.6363636363636364,
-            "f1": 0.7368421052631579,
+            "precision": 0.9166666666666666,
+            "recall": 1.0,
+            "f1": 0.9565217391304348,
             "negative_image_false_positive_rate": null
           }
         },
@@ -487,10 +487,10 @@
             ],
             "multiple": false,
             "tp": 1,
-            "fp": 0,
+            "fp": 1,
             "fn": 0,
             "objects": 1,
-            "predictions": 1,
+            "predictions": 2,
             "negative_images": 0,
             "false_positive_negative_images": 0
           },
@@ -540,11 +540,11 @@
               "unusual-viewpoint"
             ],
             "multiple": false,
-            "tp": 0,
+            "tp": 1,
             "fp": 0,
-            "fn": 1,
+            "fn": 0,
             "objects": 1,
-            "predictions": 0,
+            "predictions": 1,
             "negative_images": 0,
             "false_positive_negative_images": 0
           },
@@ -575,10 +575,10 @@
             ],
             "multiple": false,
             "tp": 1,
-            "fp": 0,
+            "fp": 1,
             "fn": 0,
             "objects": 1,
-            "predictions": 1,
+            "predictions": 2,
             "negative_images": 0,
             "false_positive_negative_images": 0
           },
@@ -592,11 +592,11 @@
               "clutter"
             ],
             "multiple": false,
-            "tp": 0,
+            "tp": 1,
             "fp": 0,
-            "fn": 1,
+            "fn": 0,
             "objects": 1,
-            "predictions": 0,
+            "predictions": 1,
             "negative_images": 0,
             "false_positive_negative_images": 0
           },
@@ -645,12 +645,12 @@
             ],
             "multiple": false,
             "tp": 0,
-            "fp": 1,
+            "fp": 0,
             "fn": 0,
             "objects": 0,
-            "predictions": 1,
+            "predictions": 0,
             "negative_images": 1,
-            "false_positive_negative_images": 1
+            "false_positive_negative_images": 0
           },
           {
             "image_id": "2c1708bf1fac83c41407fd2635b4f1a43163426090db153b9954ecf5742cac94",
@@ -661,11 +661,11 @@
               "low-light"
             ],
             "multiple": false,
-            "tp": 0,
+            "tp": 1,
             "fp": 0,
-            "fn": 1,
+            "fn": 0,
             "objects": 1,
-            "predictions": 0,
+            "predictions": 1,
             "negative_images": 0,
             "false_positive_negative_images": 0
           },
@@ -679,11 +679,11 @@
               "small-target"
             ],
             "multiple": false,
-            "tp": 0,
+            "tp": 1,
             "fp": 0,
-            "fn": 1,
+            "fn": 0,
             "objects": 1,
-            "predictions": 0,
+            "predictions": 1,
             "negative_images": 0,
             "false_positive_negative_images": 0
           },
@@ -714,10 +714,10 @@
             ],
             "multiple": true,
             "tp": 2,
-            "fp": 0,
+            "fp": 1,
             "fn": 0,
             "objects": 2,
-            "predictions": 2,
+            "predictions": 3,
             "negative_images": 0,
             "false_positive_negative_images": 0
           },
@@ -748,11 +748,11 @@
               "body-occluded"
             ],
             "multiple": false,
-            "tp": 0,
-            "fp": 0,
-            "fn": 1,
+            "tp": 1,
+            "fp": 1,
+            "fn": 0,
             "objects": 1,
-            "predictions": 0,
+            "predictions": 2,
             "negative_images": 0,
             "false_positive_negative_images": 0
           },
@@ -782,11 +782,11 @@
               "head-occluded"
             ],
             "multiple": false,
-            "tp": 0,
+            "tp": 1,
             "fp": 0,
-            "fn": 1,
+            "fn": 0,
             "objects": 1,
-            "predictions": 0,
+            "predictions": 1,
             "negative_images": 0,
             "false_positive_negative_images": 0
           },
@@ -882,11 +882,11 @@
               "low-light"
             ],
             "multiple": false,
-            "tp": 0,
+            "tp": 1,
             "fp": 0,
-            "fn": 1,
+            "fn": 0,
             "objects": 1,
-            "predictions": 0,
+            "predictions": 1,
             "negative_images": 0,
             "false_positive_negative_images": 0
           },
@@ -899,11 +899,11 @@
               "multiple-ducks"
             ],
             "multiple": true,
-            "tp": 1,
+            "tp": 2,
             "fp": 0,
-            "fn": 1,
+            "fn": 0,
             "objects": 2,
-            "predictions": 1,
+            "predictions": 2,
             "negative_images": 0,
             "false_positive_negative_images": 0
           },
@@ -917,11 +917,11 @@
               "unusual-viewpoint"
             ],
             "multiple": false,
-            "tp": 0,
+            "tp": 1,
             "fp": 0,
-            "fn": 1,
+            "fn": 0,
             "objects": 1,
-            "predictions": 0,
+            "predictions": 1,
             "negative_images": 0,
             "false_positive_negative_images": 0
           },
@@ -1027,11 +1027,11 @@
               "unusual-viewpoint"
             ],
             "multiple": false,
-            "tp": 0,
+            "tp": 1,
             "fp": 0,
-            "fn": 1,
+            "fn": 0,
             "objects": 1,
-            "predictions": 0,
+            "predictions": 1,
             "negative_images": 0,
             "false_positive_negative_images": 0
           },
@@ -1046,11 +1046,11 @@
               "small-target"
             ],
             "multiple": true,
-            "tp": 0,
+            "tp": 2,
             "fp": 0,
-            "fn": 2,
+            "fn": 0,
             "objects": 2,
-            "predictions": 0,
+            "predictions": 2,
             "negative_images": 0,
             "false_positive_negative_images": 0
           },
@@ -1064,11 +1064,11 @@
               "small-target"
             ],
             "multiple": false,
-            "tp": 0,
+            "tp": 1,
             "fp": 0,
-            "fn": 1,
+            "fn": 0,
             "objects": 1,
-            "predictions": 0,
+            "predictions": 1,
             "negative_images": 0,
             "false_positive_negative_images": 0
           },
@@ -1082,11 +1082,11 @@
               "unusual-viewpoint"
             ],
             "multiple": false,
-            "tp": 0,
+            "tp": 1,
             "fp": 0,
-            "fn": 1,
+            "fn": 0,
             "objects": 1,
-            "predictions": 0,
+            "predictions": 1,
             "negative_images": 0,
             "false_positive_negative_images": 0
           },
@@ -1100,11 +1100,11 @@
               "small-target"
             ],
             "multiple": false,
-            "tp": 0,
+            "tp": 1,
             "fp": 0,
-            "fn": 1,
+            "fn": 0,
             "objects": 1,
-            "predictions": 0,
+            "predictions": 1,
             "negative_images": 0,
             "false_positive_negative_images": 0
           },
@@ -1119,10 +1119,10 @@
             ],
             "multiple": false,
             "tp": 1,
-            "fp": 0,
+            "fp": 1,
             "fn": 0,
             "objects": 1,
-            "predictions": 1,
+            "predictions": 2,
             "negative_images": 0,
             "false_positive_negative_images": 0
           },
@@ -1135,11 +1135,11 @@
               "low-light"
             ],
             "multiple": false,
-            "tp": 0,
+            "tp": 1,
             "fp": 0,
-            "fn": 1,
+            "fn": 0,
             "objects": 1,
-            "predictions": 0,
+            "predictions": 1,
             "negative_images": 0,
             "false_positive_negative_images": 0
           },
@@ -1154,11 +1154,11 @@
               "small-target"
             ],
             "multiple": false,
-            "tp": 0,
+            "tp": 1,
             "fp": 0,
-            "fn": 1,
+            "fn": 0,
             "objects": 1,
-            "predictions": 0,
+            "predictions": 1,
             "negative_images": 0,
             "false_positive_negative_images": 0
           },
@@ -1171,11 +1171,11 @@
               "body-occluded"
             ],
             "multiple": false,
-            "tp": 0,
+            "tp": 1,
             "fp": 0,
-            "fn": 1,
+            "fn": 0,
             "objects": 1,
-            "predictions": 0,
+            "predictions": 1,
             "negative_images": 0,
             "false_positive_negative_images": 0
           },
@@ -1278,11 +1278,11 @@
               "small-target"
             ],
             "multiple": true,
-            "tp": 0,
+            "tp": 2,
             "fp": 0,
-            "fn": 2,
+            "fn": 0,
             "objects": 2,
-            "predictions": 0,
+            "predictions": 2,
             "negative_images": 0,
             "false_positive_negative_images": 0
           },
@@ -1296,11 +1296,11 @@
               "clutter"
             ],
             "multiple": false,
-            "tp": 0,
-            "fp": 0,
-            "fn": 1,
+            "tp": 1,
+            "fp": 2,
+            "fn": 0,
             "objects": 1,
-            "predictions": 0,
+            "predictions": 3,
             "negative_images": 0,
             "false_positive_negative_images": 0
           },
@@ -1345,11 +1345,11 @@
               "head-occluded"
             ],
             "multiple": false,
-            "tp": 0,
-            "fp": 0,
-            "fn": 1,
+            "tp": 1,
+            "fp": 1,
+            "fn": 0,
             "objects": 1,
-            "predictions": 0,
+            "predictions": 2,
             "negative_images": 0,
             "false_positive_negative_images": 0
           },
@@ -1363,11 +1363,11 @@
               "distractors"
             ],
             "multiple": false,
-            "tp": 0,
+            "tp": 1,
             "fp": 0,
-            "fn": 1,
+            "fn": 0,
             "objects": 1,
-            "predictions": 0,
+            "predictions": 1,
             "negative_images": 0,
             "false_positive_negative_images": 0
           },
@@ -1398,12 +1398,12 @@
             ],
             "multiple": false,
             "tp": 0,
-            "fp": 0,
+            "fp": 2,
             "fn": 0,
             "objects": 0,
-            "predictions": 0,
+            "predictions": 2,
             "negative_images": 1,
-            "false_positive_negative_images": 0
+            "false_positive_negative_images": 1
           },
           {
             "image_id": "b5f0dc785437f132d695c2c4d9e6da0070650abbdf64a06732df1c71efbf2bb4",
@@ -1521,11 +1521,11 @@
               "small-target"
             ],
             "multiple": false,
-            "tp": 0,
+            "tp": 1,
             "fp": 0,
-            "fn": 1,
+            "fn": 0,
             "objects": 1,
-            "predictions": 0,
+            "predictions": 1,
             "negative_images": 0,
             "false_positive_negative_images": 0
           },
@@ -1539,10 +1539,10 @@
             ],
             "multiple": false,
             "tp": 1,
-            "fp": 1,
+            "fp": 0,
             "fn": 0,
             "objects": 1,
-            "predictions": 2,
+            "predictions": 1,
             "negative_images": 0,
             "false_positive_negative_images": 0
           },
@@ -1557,11 +1557,11 @@
               "clutter"
             ],
             "multiple": false,
-            "tp": 0,
+            "tp": 1,
             "fp": 0,
-            "fn": 1,
+            "fn": 0,
             "objects": 1,
-            "predictions": 0,
+            "predictions": 1,
             "negative_images": 0,
             "false_positive_negative_images": 0
           },
@@ -1575,11 +1575,11 @@
               "clutter"
             ],
             "multiple": false,
-            "tp": 0,
+            "tp": 1,
             "fp": 0,
-            "fn": 1,
+            "fn": 0,
             "objects": 1,
-            "predictions": 0,
+            "predictions": 1,
             "negative_images": 0,
             "false_positive_negative_images": 0
           },
@@ -1595,10 +1595,10 @@
             ],
             "multiple": false,
             "tp": 1,
-            "fp": 1,
+            "fp": 0,
             "fn": 0,
             "objects": 1,
-            "predictions": 2,
+            "predictions": 1,
             "negative_images": 0,
             "false_positive_negative_images": 0
           },
@@ -1611,11 +1611,11 @@
               "small-target"
             ],
             "multiple": false,
-            "tp": 0,
+            "tp": 1,
             "fp": 0,
-            "fn": 1,
+            "fn": 0,
             "objects": 1,
-            "predictions": 0,
+            "predictions": 1,
             "negative_images": 0,
             "false_positive_negative_images": 0
           },
@@ -1627,12 +1627,12 @@
             "tags": [],
             "multiple": false,
             "tp": 0,
-            "fp": 0,
+            "fp": 3,
             "fn": 0,
             "objects": 0,
-            "predictions": 0,
+            "predictions": 3,
             "negative_images": 1,
-            "false_positive_negative_images": 0
+            "false_positive_negative_images": 1
           },
           {
             "image_id": "d80c586d6d91461c5a7d5f0fb9b9f4f75da6ea56717f06d1dad4423ed081b301",
@@ -1644,11 +1644,11 @@
               "small-target"
             ],
             "multiple": false,
-            "tp": 0,
+            "tp": 1,
             "fp": 0,
-            "fn": 1,
+            "fn": 0,
             "objects": 1,
-            "predictions": 0,
+            "predictions": 1,
             "negative_images": 0,
             "false_positive_negative_images": 0
           },
@@ -1696,11 +1696,11 @@
               "small-target"
             ],
             "multiple": false,
-            "tp": 0,
-            "fp": 0,
-            "fn": 1,
+            "tp": 1,
+            "fp": 2,
+            "fn": 0,
             "objects": 1,
-            "predictions": 0,
+            "predictions": 3,
             "negative_images": 0,
             "false_positive_negative_images": 0
           },
@@ -1786,12 +1786,12 @@
             ],
             "multiple": false,
             "tp": 0,
-            "fp": 1,
+            "fp": 0,
             "fn": 0,
             "objects": 0,
-            "predictions": 1,
+            "predictions": 0,
             "negative_images": 1,
-            "false_positive_negative_images": 1
+            "false_positive_negative_images": 0
           },
           {
             "image_id": "ff5715a42f362f3fcd23f235ee585753d0034035b42045fc07500c4b69193222",
@@ -1802,164 +1802,164 @@
               "body-occluded"
             ],
             "multiple": false,
-            "tp": 0,
+            "tp": 1,
             "fp": 0,
-            "fn": 1,
+            "fn": 0,
             "objects": 1,
-            "predictions": 0,
+            "predictions": 1,
             "negative_images": 0,
             "false_positive_negative_images": 0
           }
         ],
         "by_group": {
           "capture-14e1a2aa-cb93-4802-a2be-7e2bee53db5e": {
-            "tp": 4,
-            "fp": 1,
-            "fn": 3,
+            "tp": 7,
+            "fp": 0,
+            "fn": 0,
             "objects": 7,
-            "predictions": 5,
+            "predictions": 7,
             "negative_images": 1,
             "false_positive_negative_images": 0,
             "images": 8,
             "groups": 1,
-            "precision": 0.8,
-            "recall": 0.5714285714285714,
-            "f1": 0.6666666666666666,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
             "negative_image_false_positive_rate": 0.0
           },
           "capture-16c7710c-56fd-4f68-a272-a8a35a2d0881": {
-            "tp": 4,
+            "tp": 7,
             "fp": 0,
-            "fn": 4,
+            "fn": 1,
             "objects": 8,
-            "predictions": 4,
+            "predictions": 7,
             "negative_images": 1,
             "false_positive_negative_images": 0,
             "images": 8,
             "groups": 1,
             "precision": 1.0,
-            "recall": 0.5,
-            "f1": 0.6666666666666666,
+            "recall": 0.875,
+            "f1": 0.9333333333333333,
             "negative_image_false_positive_rate": 0.0
           },
           "capture-3e787950-e1c3-494b-b680-4929c7b93faa": {
-            "tp": 3,
-            "fp": 1,
-            "fn": 4,
+            "tp": 7,
+            "fp": 0,
+            "fn": 0,
             "objects": 7,
-            "predictions": 4,
+            "predictions": 7,
+            "negative_images": 1,
+            "false_positive_negative_images": 0,
+            "images": 8,
+            "groups": 1,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "negative_image_false_positive_rate": 0.0
+          },
+          "capture-46c5bb17-339a-4c1d-999b-b9825ef4102b": {
+            "tp": 7,
+            "fp": 0,
+            "fn": 0,
+            "objects": 7,
+            "predictions": 7,
+            "negative_images": 1,
+            "false_positive_negative_images": 0,
+            "images": 8,
+            "groups": 1,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "negative_image_false_positive_rate": 0.0
+          },
+          "capture-53b6d344-d538-42e9-97d8-e993fed9412f": {
+            "tp": 7,
+            "fp": 3,
+            "fn": 1,
+            "objects": 8,
+            "predictions": 10,
             "negative_images": 1,
             "false_positive_negative_images": 1,
             "images": 8,
             "groups": 1,
-            "precision": 0.75,
-            "recall": 0.42857142857142855,
-            "f1": 0.5454545454545454,
+            "precision": 0.7,
+            "recall": 0.875,
+            "f1": 0.7777777777777778,
             "negative_image_false_positive_rate": 1.0
           },
-          "capture-46c5bb17-339a-4c1d-999b-b9825ef4102b": {
-            "tp": 6,
-            "fp": 0,
-            "fn": 1,
-            "objects": 7,
-            "predictions": 6,
-            "negative_images": 1,
-            "false_positive_negative_images": 0,
-            "images": 8,
-            "groups": 1,
-            "precision": 1.0,
-            "recall": 0.8571428571428571,
-            "f1": 0.9230769230769231,
-            "negative_image_false_positive_rate": 0.0
-          },
-          "capture-53b6d344-d538-42e9-97d8-e993fed9412f": {
-            "tp": 5,
-            "fp": 0,
-            "fn": 3,
-            "objects": 8,
-            "predictions": 5,
-            "negative_images": 1,
-            "false_positive_negative_images": 0,
-            "images": 8,
-            "groups": 1,
-            "precision": 1.0,
-            "recall": 0.625,
-            "f1": 0.7692307692307693,
-            "negative_image_false_positive_rate": 0.0
-          },
           "capture-65953bab-dd1d-40c7-99cc-fec8c421ec5f": {
-            "tp": 4,
-            "fp": 0,
-            "fn": 4,
+            "tp": 8,
+            "fp": 2,
+            "fn": 0,
             "objects": 8,
-            "predictions": 4,
-            "negative_images": 1,
-            "false_positive_negative_images": 0,
-            "images": 8,
-            "groups": 1,
-            "precision": 1.0,
-            "recall": 0.5,
-            "f1": 0.6666666666666666,
-            "negative_image_false_positive_rate": 0.0
-          },
-          "capture-6768d3f7-2217-4738-95d1-a7dafe88d2d6": {
-            "tp": 4,
-            "fp": 1,
-            "fn": 4,
-            "objects": 8,
-            "predictions": 5,
+            "predictions": 10,
             "negative_images": 1,
             "false_positive_negative_images": 1,
             "images": 8,
             "groups": 1,
             "precision": 0.8,
-            "recall": 0.5,
-            "f1": 0.6153846153846154,
+            "recall": 1.0,
+            "f1": 0.8888888888888888,
             "negative_image_false_positive_rate": 1.0
           },
-          "capture-9247c51f-f4cb-4b3c-bc44-6df62b1d4463": {
-            "tp": 3,
-            "fp": 0,
-            "fn": 5,
+          "capture-6768d3f7-2217-4738-95d1-a7dafe88d2d6": {
+            "tp": 7,
+            "fp": 5,
+            "fn": 1,
             "objects": 8,
-            "predictions": 3,
+            "predictions": 12,
             "negative_images": 1,
             "false_positive_negative_images": 0,
             "images": 8,
             "groups": 1,
-            "precision": 1.0,
-            "recall": 0.375,
-            "f1": 0.5454545454545454,
+            "precision": 0.5833333333333334,
+            "recall": 0.875,
+            "f1": 0.7,
+            "negative_image_false_positive_rate": 0.0
+          },
+          "capture-9247c51f-f4cb-4b3c-bc44-6df62b1d4463": {
+            "tp": 8,
+            "fp": 2,
+            "fn": 0,
+            "objects": 8,
+            "predictions": 10,
+            "negative_images": 1,
+            "false_positive_negative_images": 0,
+            "images": 8,
+            "groups": 1,
+            "precision": 0.8,
+            "recall": 1.0,
+            "f1": 0.8888888888888888,
             "negative_image_false_positive_rate": 0.0
           },
           "capture-b998c5d4-e6bb-449c-b37e-b72d624e034d": {
-            "tp": 3,
-            "fp": 1,
-            "fn": 4,
+            "tp": 6,
+            "fp": 2,
+            "fn": 1,
             "objects": 7,
-            "predictions": 4,
+            "predictions": 8,
             "negative_images": 1,
             "false_positive_negative_images": 0,
             "images": 8,
             "groups": 1,
             "precision": 0.75,
-            "recall": 0.42857142857142855,
-            "f1": 0.5454545454545454,
+            "recall": 0.8571428571428571,
+            "f1": 0.8,
             "negative_image_false_positive_rate": 0.0
           },
           "capture-e3e24457-e518-4225-96fe-5f63170281e9": {
-            "tp": 5,
-            "fp": 1,
-            "fn": 2,
+            "tp": 7,
+            "fp": 2,
+            "fn": 0,
             "objects": 7,
-            "predictions": 6,
+            "predictions": 9,
             "negative_images": 1,
             "false_positive_negative_images": 1,
             "images": 8,
             "groups": 1,
-            "precision": 0.8333333333333334,
-            "recall": 0.7142857142857143,
-            "f1": 0.7692307692307693,
+            "precision": 0.7777777777777778,
+            "recall": 1.0,
+            "f1": 0.875,
             "negative_image_false_positive_rate": 1.0
           }
         }
@@ -2023,7 +2023,7 @@
           "primary_category": "clutter",
           "capture_group": "capture-e3e24457-e518-4225-96fe-5f63170281e9",
           "missed_objects": 0,
-          "false_boxes": 0,
+          "false_boxes": 1,
           "poor_placement_objects": 0,
           "no_overlap_objects": 0,
           "missed_object_indices": [],
@@ -2061,17 +2061,13 @@
           "shot": 4,
           "primary_category": "head-occluded",
           "capture_group": "capture-53b6d344-d538-42e9-97d8-e993fed9412f",
-          "missed_objects": 1,
+          "missed_objects": 0,
           "false_boxes": 0,
           "poor_placement_objects": 0,
-          "no_overlap_objects": 1,
-          "missed_object_indices": [
-            0
-          ],
+          "no_overlap_objects": 0,
+          "missed_object_indices": [],
           "poor_placement_object_indices": [],
-          "no_overlap_object_indices": [
-            0
-          ]
+          "no_overlap_object_indices": []
         },
         {
           "image_id": "123a8d16beaf42a73bd64f69b91f5f3d69cc002c8b9856a34d9ac694e5e40741",
@@ -2092,7 +2088,7 @@
           "primary_category": "ordinary",
           "capture_group": "capture-b998c5d4-e6bb-449c-b37e-b72d624e034d",
           "missed_objects": 0,
-          "false_boxes": 0,
+          "false_boxes": 1,
           "poor_placement_objects": 0,
           "no_overlap_objects": 0,
           "missed_object_indices": [],
@@ -2104,17 +2100,13 @@
           "shot": 4,
           "primary_category": "head-occluded",
           "capture_group": "capture-e3e24457-e518-4225-96fe-5f63170281e9",
-          "missed_objects": 1,
+          "missed_objects": 0,
           "false_boxes": 0,
           "poor_placement_objects": 0,
-          "no_overlap_objects": 1,
-          "missed_object_indices": [
-            0
-          ],
+          "no_overlap_objects": 0,
+          "missed_object_indices": [],
           "poor_placement_object_indices": [],
-          "no_overlap_object_indices": [
-            0
-          ]
+          "no_overlap_object_indices": []
         },
         {
           "image_id": "1bbd4f88d71d79247325e2a9d9bbfa64611db80f152ba4430c067f65c727a40b",
@@ -2148,7 +2140,7 @@
           "primary_category": "negative",
           "capture_group": "capture-6768d3f7-2217-4738-95d1-a7dafe88d2d6",
           "missed_objects": 0,
-          "false_boxes": 1,
+          "false_boxes": 0,
           "poor_placement_objects": 0,
           "no_overlap_objects": 0,
           "missed_object_indices": [],
@@ -2160,34 +2152,26 @@
           "shot": 3,
           "primary_category": "low-light",
           "capture_group": "capture-14e1a2aa-cb93-4802-a2be-7e2bee53db5e",
-          "missed_objects": 1,
+          "missed_objects": 0,
           "false_boxes": 0,
           "poor_placement_objects": 0,
-          "no_overlap_objects": 1,
-          "missed_object_indices": [
-            0
-          ],
+          "no_overlap_objects": 0,
+          "missed_object_indices": [],
           "poor_placement_object_indices": [],
-          "no_overlap_object_indices": [
-            0
-          ]
+          "no_overlap_object_indices": []
         },
         {
           "image_id": "2f9fbcc90416e299e4169ffda1c09438bb97c6a1e033e9e10c9f202b3dd5bb86",
           "shot": 6,
           "primary_category": "small-target",
           "capture_group": "capture-65953bab-dd1d-40c7-99cc-fec8c421ec5f",
-          "missed_objects": 1,
+          "missed_objects": 0,
           "false_boxes": 0,
           "poor_placement_objects": 0,
-          "no_overlap_objects": 1,
-          "missed_object_indices": [
-            0
-          ],
+          "no_overlap_objects": 0,
+          "missed_object_indices": [],
           "poor_placement_object_indices": [],
-          "no_overlap_object_indices": [
-            0
-          ]
+          "no_overlap_object_indices": []
         },
         {
           "image_id": "30d6a3f0f650fa233e77763538df441ef7b844a94a577e17d4d62b192ff7b7ae",
@@ -2208,7 +2192,7 @@
           "primary_category": "multiple-ducks",
           "capture_group": "capture-6768d3f7-2217-4738-95d1-a7dafe88d2d6",
           "missed_objects": 0,
-          "false_boxes": 0,
+          "false_boxes": 1,
           "poor_placement_objects": 0,
           "no_overlap_objects": 0,
           "missed_object_indices": [],
@@ -2233,17 +2217,13 @@
           "shot": 5,
           "primary_category": "body-occluded",
           "capture_group": "capture-6768d3f7-2217-4738-95d1-a7dafe88d2d6",
-          "missed_objects": 1,
-          "false_boxes": 0,
+          "missed_objects": 0,
+          "false_boxes": 1,
           "poor_placement_objects": 0,
-          "no_overlap_objects": 1,
-          "missed_object_indices": [
-            0
-          ],
+          "no_overlap_objects": 0,
+          "missed_object_indices": [],
           "poor_placement_object_indices": [],
-          "no_overlap_object_indices": [
-            0
-          ]
+          "no_overlap_object_indices": []
         },
         {
           "image_id": "4df109dd4d8b55df3c7061de8d887e34a69c6b0f934e8f44b4c84135e4042426",
@@ -2263,17 +2243,13 @@
           "shot": 4,
           "primary_category": "head-occluded",
           "capture_group": "capture-3e787950-e1c3-494b-b680-4929c7b93faa",
-          "missed_objects": 1,
+          "missed_objects": 0,
           "false_boxes": 0,
           "poor_placement_objects": 0,
-          "no_overlap_objects": 1,
-          "missed_object_indices": [
-            0
-          ],
+          "no_overlap_objects": 0,
+          "missed_object_indices": [],
           "poor_placement_object_indices": [],
-          "no_overlap_object_indices": [
-            0
-          ]
+          "no_overlap_object_indices": []
         },
         {
           "image_id": "5569568f40b2148b7bb9dfe53e1f3abad9794617909ee9cda91a51ff3ba4862b",
@@ -2345,51 +2321,39 @@
           "shot": 3,
           "primary_category": "low-light",
           "capture_group": "capture-3e787950-e1c3-494b-b680-4929c7b93faa",
-          "missed_objects": 1,
+          "missed_objects": 0,
           "false_boxes": 0,
           "poor_placement_objects": 0,
-          "no_overlap_objects": 1,
-          "missed_object_indices": [
-            0
-          ],
+          "no_overlap_objects": 0,
+          "missed_object_indices": [],
           "poor_placement_object_indices": [],
-          "no_overlap_object_indices": [
-            0
-          ]
+          "no_overlap_object_indices": []
         },
         {
           "image_id": "616c794bb680c2a91d474781026878e3c5adf6706c433f3c1bfd7a4b61566458",
           "shot": 7,
           "primary_category": "multiple-ducks",
           "capture_group": "capture-65953bab-dd1d-40c7-99cc-fec8c421ec5f",
-          "missed_objects": 1,
+          "missed_objects": 0,
           "false_boxes": 0,
           "poor_placement_objects": 0,
-          "no_overlap_objects": 1,
-          "missed_object_indices": [
-            1
-          ],
+          "no_overlap_objects": 0,
+          "missed_object_indices": [],
           "poor_placement_object_indices": [],
-          "no_overlap_object_indices": [
-            1
-          ]
+          "no_overlap_object_indices": []
         },
         {
           "image_id": "68c3407d554b6d0b61db7ffcee44faf5e760f0936a1eb050f726b98274cd4e14",
           "shot": 6,
           "primary_category": "small-target",
           "capture_group": "capture-e3e24457-e518-4225-96fe-5f63170281e9",
-          "missed_objects": 1,
+          "missed_objects": 0,
           "false_boxes": 0,
           "poor_placement_objects": 0,
-          "no_overlap_objects": 1,
-          "missed_object_indices": [
-            0
-          ],
+          "no_overlap_objects": 0,
+          "missed_object_indices": [],
           "poor_placement_object_indices": [],
-          "no_overlap_object_indices": [
-            0
-          ]
+          "no_overlap_object_indices": []
         },
         {
           "image_id": "694e91b4efe02ef199ce53a4105ae116483eeb416773df17903592dab437d80c",
@@ -2465,87 +2429,65 @@
           "shot": 3,
           "primary_category": "low-light",
           "capture_group": "capture-65953bab-dd1d-40c7-99cc-fec8c421ec5f",
-          "missed_objects": 1,
+          "missed_objects": 0,
           "false_boxes": 0,
           "poor_placement_objects": 0,
-          "no_overlap_objects": 1,
-          "missed_object_indices": [
-            0
-          ],
+          "no_overlap_objects": 0,
+          "missed_object_indices": [],
           "poor_placement_object_indices": [],
-          "no_overlap_object_indices": [
-            0
-          ]
+          "no_overlap_object_indices": []
         },
         {
           "image_id": "7357c2a318397011fb9278df0acdefa0f3cb29c6f12eaed23ff76937e7a035ae",
           "shot": 7,
           "primary_category": "multiple-ducks",
           "capture_group": "capture-16c7710c-56fd-4f68-a272-a8a35a2d0881",
-          "missed_objects": 2,
+          "missed_objects": 0,
           "false_boxes": 0,
           "poor_placement_objects": 0,
-          "no_overlap_objects": 2,
-          "missed_object_indices": [
-            0,
-            1
-          ],
+          "no_overlap_objects": 0,
+          "missed_object_indices": [],
           "poor_placement_object_indices": [],
-          "no_overlap_object_indices": [
-            0,
-            1
-          ]
+          "no_overlap_object_indices": []
         },
         {
           "image_id": "75246c642fcd62925c1823284db27cdb1502c56b9bcbbb38452e3bba95d827db",
           "shot": 6,
           "primary_category": "small-target",
           "capture_group": "capture-9247c51f-f4cb-4b3c-bc44-6df62b1d4463",
-          "missed_objects": 1,
+          "missed_objects": 0,
           "false_boxes": 0,
           "poor_placement_objects": 0,
-          "no_overlap_objects": 1,
-          "missed_object_indices": [
-            0
-          ],
+          "no_overlap_objects": 0,
+          "missed_object_indices": [],
           "poor_placement_object_indices": [],
-          "no_overlap_object_indices": [
-            0
-          ]
+          "no_overlap_object_indices": []
         },
         {
           "image_id": "77ca9a7a6f1f2457a85f99f56bf58758b22565c470abd2d735e13f6c8a9c0982",
           "shot": 4,
           "primary_category": "head-occluded",
           "capture_group": "capture-65953bab-dd1d-40c7-99cc-fec8c421ec5f",
-          "missed_objects": 1,
+          "missed_objects": 0,
           "false_boxes": 0,
           "poor_placement_objects": 0,
-          "no_overlap_objects": 1,
-          "missed_object_indices": [
-            0
-          ],
+          "no_overlap_objects": 0,
+          "missed_object_indices": [],
           "poor_placement_object_indices": [],
-          "no_overlap_object_indices": [
-            0
-          ]
+          "no_overlap_object_indices": []
         },
         {
           "image_id": "7b607ddb25d9e56b361b6607e3b9edd57a0903aeb663c29de1792f05b909a63d",
           "shot": 5,
           "primary_category": "body-occluded",
           "capture_group": "capture-46c5bb17-339a-4c1d-999b-b9825ef4102b",
-          "missed_objects": 1,
+          "missed_objects": 0,
           "false_boxes": 0,
           "poor_placement_objects": 0,
-          "no_overlap_objects": 1,
-          "missed_object_indices": [
-            0
-          ],
+          "no_overlap_objects": 0,
+          "missed_object_indices": [],
           "poor_placement_object_indices": [],
-          "no_overlap_object_indices": [
-            0
-          ]
+          "no_overlap_object_indices": []
         },
         {
           "image_id": "7ee098251d2467099c54cbdfd79cb8f718b367935f6a3580bc89fb1bece8d187",
@@ -2553,7 +2495,7 @@
           "primary_category": "ordinary",
           "capture_group": "capture-6768d3f7-2217-4738-95d1-a7dafe88d2d6",
           "missed_objects": 0,
-          "false_boxes": 0,
+          "false_boxes": 1,
           "poor_placement_objects": 0,
           "no_overlap_objects": 0,
           "missed_object_indices": [],
@@ -2565,51 +2507,39 @@
           "shot": 3,
           "primary_category": "low-light",
           "capture_group": "capture-b998c5d4-e6bb-449c-b37e-b72d624e034d",
-          "missed_objects": 1,
+          "missed_objects": 0,
           "false_boxes": 0,
           "poor_placement_objects": 0,
-          "no_overlap_objects": 1,
-          "missed_object_indices": [
-            0
-          ],
+          "no_overlap_objects": 0,
+          "missed_object_indices": [],
           "poor_placement_object_indices": [],
-          "no_overlap_object_indices": [
-            0
-          ]
+          "no_overlap_object_indices": []
         },
         {
           "image_id": "83ed7d44323eded6a078ba781afb939d6762f5aca67b1b0dc0d146947d501b10",
           "shot": 6,
           "primary_category": "small-target",
           "capture_group": "capture-16c7710c-56fd-4f68-a272-a8a35a2d0881",
-          "missed_objects": 1,
+          "missed_objects": 0,
           "false_boxes": 0,
           "poor_placement_objects": 0,
-          "no_overlap_objects": 1,
-          "missed_object_indices": [
-            0
-          ],
+          "no_overlap_objects": 0,
+          "missed_object_indices": [],
           "poor_placement_object_indices": [],
-          "no_overlap_object_indices": [
-            0
-          ]
+          "no_overlap_object_indices": []
         },
         {
           "image_id": "84664731eeedba9c503a82efcad9f0e15e720f2fdfb4a05c4140ac18a145d615",
           "shot": 5,
           "primary_category": "body-occluded",
           "capture_group": "capture-b998c5d4-e6bb-449c-b37e-b72d624e034d",
-          "missed_objects": 1,
+          "missed_objects": 0,
           "false_boxes": 0,
           "poor_placement_objects": 0,
-          "no_overlap_objects": 1,
-          "missed_object_indices": [
-            0
-          ],
+          "no_overlap_objects": 0,
+          "missed_object_indices": [],
           "poor_placement_object_indices": [],
-          "no_overlap_object_indices": [
-            0
-          ]
+          "no_overlap_object_indices": []
         },
         {
           "image_id": "898cd67e5a2f35630809b2f696f3bad462b63058f261ea428d9bef3baa9150b9",
@@ -2681,36 +2611,26 @@
           "shot": 7,
           "primary_category": "multiple-ducks",
           "capture_group": "capture-9247c51f-f4cb-4b3c-bc44-6df62b1d4463",
-          "missed_objects": 2,
+          "missed_objects": 0,
           "false_boxes": 0,
           "poor_placement_objects": 0,
-          "no_overlap_objects": 2,
-          "missed_object_indices": [
-            0,
-            1
-          ],
+          "no_overlap_objects": 0,
+          "missed_object_indices": [],
           "poor_placement_object_indices": [],
-          "no_overlap_object_indices": [
-            0,
-            1
-          ]
+          "no_overlap_object_indices": []
         },
         {
           "image_id": "a9fbb7938d815d304ae46f3b3d18ac0395e13cffffee1ae4ed260acd0e33993f",
           "shot": 4,
           "primary_category": "head-occluded",
           "capture_group": "capture-9247c51f-f4cb-4b3c-bc44-6df62b1d4463",
-          "missed_objects": 1,
-          "false_boxes": 0,
+          "missed_objects": 0,
+          "false_boxes": 2,
           "poor_placement_objects": 0,
-          "no_overlap_objects": 1,
-          "missed_object_indices": [
-            0
-          ],
+          "no_overlap_objects": 0,
+          "missed_object_indices": [],
           "poor_placement_object_indices": [],
-          "no_overlap_object_indices": [
-            0
-          ]
+          "no_overlap_object_indices": []
         },
         {
           "image_id": "aa995d6d6076b2806ecaf995247258a85a12b80061b142a83a961d7581f74527",
@@ -2743,34 +2663,26 @@
           "shot": 4,
           "primary_category": "head-occluded",
           "capture_group": "capture-b998c5d4-e6bb-449c-b37e-b72d624e034d",
-          "missed_objects": 1,
-          "false_boxes": 0,
+          "missed_objects": 0,
+          "false_boxes": 1,
           "poor_placement_objects": 0,
-          "no_overlap_objects": 1,
-          "missed_object_indices": [
-            0
-          ],
+          "no_overlap_objects": 0,
+          "missed_object_indices": [],
           "poor_placement_object_indices": [],
-          "no_overlap_object_indices": [
-            0
-          ]
+          "no_overlap_object_indices": []
         },
         {
           "image_id": "ac59730e6e80d4d4332a738131e6b653f3d797012aa5fe6e3dccc8504615df01",
           "shot": 6,
           "primary_category": "small-target",
           "capture_group": "capture-3e787950-e1c3-494b-b680-4929c7b93faa",
-          "missed_objects": 1,
+          "missed_objects": 0,
           "false_boxes": 0,
           "poor_placement_objects": 0,
-          "no_overlap_objects": 1,
-          "missed_object_indices": [
-            0
-          ],
+          "no_overlap_objects": 0,
+          "missed_object_indices": [],
           "poor_placement_object_indices": [],
-          "no_overlap_object_indices": [
-            0
-          ]
+          "no_overlap_object_indices": []
         },
         {
           "image_id": "acb2e8235dca546fdc922332dd5f903e13377fdbe9d4aeaa72569636c2e4f07f",
@@ -2791,7 +2703,7 @@
           "primary_category": "negative",
           "capture_group": "capture-65953bab-dd1d-40c7-99cc-fec8c421ec5f",
           "missed_objects": 0,
-          "false_boxes": 0,
+          "false_boxes": 2,
           "poor_placement_objects": 0,
           "no_overlap_objects": 0,
           "missed_object_indices": [],
@@ -2889,17 +2801,13 @@
           "shot": 6,
           "primary_category": "small-target",
           "capture_group": "capture-53b6d344-d538-42e9-97d8-e993fed9412f",
-          "missed_objects": 1,
+          "missed_objects": 0,
           "false_boxes": 0,
           "poor_placement_objects": 0,
-          "no_overlap_objects": 1,
-          "missed_object_indices": [
-            0
-          ],
+          "no_overlap_objects": 0,
+          "missed_object_indices": [],
           "poor_placement_object_indices": [],
-          "no_overlap_object_indices": [
-            0
-          ]
+          "no_overlap_object_indices": []
         },
         {
           "image_id": "cb38fc9cb6d942b7b43795497e9a01e39e73cbe2cf32de913b322462bf9eea6c",
@@ -2907,7 +2815,7 @@
           "primary_category": "ordinary",
           "capture_group": "capture-b998c5d4-e6bb-449c-b37e-b72d624e034d",
           "missed_objects": 0,
-          "false_boxes": 1,
+          "false_boxes": 0,
           "poor_placement_objects": 0,
           "no_overlap_objects": 0,
           "missed_object_indices": [],
@@ -2919,34 +2827,26 @@
           "shot": 7,
           "primary_category": "clutter",
           "capture_group": "capture-14e1a2aa-cb93-4802-a2be-7e2bee53db5e",
-          "missed_objects": 1,
+          "missed_objects": 0,
           "false_boxes": 0,
           "poor_placement_objects": 0,
-          "no_overlap_objects": 1,
-          "missed_object_indices": [
-            0
-          ],
+          "no_overlap_objects": 0,
+          "missed_object_indices": [],
           "poor_placement_object_indices": [],
-          "no_overlap_object_indices": [
-            0
-          ]
+          "no_overlap_object_indices": []
         },
         {
           "image_id": "cfae6069cdf9640da530b5dc93e0afd1234338eac9cce92bd76d53825d70ef64",
           "shot": 5,
           "primary_category": "body-occluded",
           "capture_group": "capture-9247c51f-f4cb-4b3c-bc44-6df62b1d4463",
-          "missed_objects": 1,
+          "missed_objects": 0,
           "false_boxes": 0,
           "poor_placement_objects": 0,
-          "no_overlap_objects": 1,
-          "missed_object_indices": [
-            0
-          ],
+          "no_overlap_objects": 0,
+          "missed_object_indices": [],
           "poor_placement_object_indices": [],
-          "no_overlap_object_indices": [
-            0
-          ]
+          "no_overlap_object_indices": []
         },
         {
           "image_id": "d1677525de9ec9197120214807b3e59da3e77985e7279092530586550386b7f6",
@@ -2954,7 +2854,7 @@
           "primary_category": "ordinary",
           "capture_group": "capture-14e1a2aa-cb93-4802-a2be-7e2bee53db5e",
           "missed_objects": 0,
-          "false_boxes": 1,
+          "false_boxes": 0,
           "poor_placement_objects": 0,
           "no_overlap_objects": 0,
           "missed_object_indices": [],
@@ -2966,17 +2866,13 @@
           "shot": 6,
           "primary_category": "small-target",
           "capture_group": "capture-14e1a2aa-cb93-4802-a2be-7e2bee53db5e",
-          "missed_objects": 1,
+          "missed_objects": 0,
           "false_boxes": 0,
           "poor_placement_objects": 0,
-          "no_overlap_objects": 1,
-          "missed_object_indices": [
-            0
-          ],
+          "no_overlap_objects": 0,
+          "missed_object_indices": [],
           "poor_placement_object_indices": [],
-          "no_overlap_object_indices": [
-            0
-          ]
+          "no_overlap_object_indices": []
         },
         {
           "image_id": "d46ebf8f192f1395f4f6667ced29f72eb323fb2f6806e05e237cd9aa0f83ca1e",
@@ -2984,7 +2880,7 @@
           "primary_category": "negative",
           "capture_group": "capture-53b6d344-d538-42e9-97d8-e993fed9412f",
           "missed_objects": 0,
-          "false_boxes": 0,
+          "false_boxes": 3,
           "poor_placement_objects": 0,
           "no_overlap_objects": 0,
           "missed_object_indices": [],
@@ -2996,17 +2892,13 @@
           "shot": 1,
           "primary_category": "ordinary",
           "capture_group": "capture-6768d3f7-2217-4738-95d1-a7dafe88d2d6",
-          "missed_objects": 1,
+          "missed_objects": 0,
           "false_boxes": 0,
           "poor_placement_objects": 0,
-          "no_overlap_objects": 1,
-          "missed_object_indices": [
-            0
-          ],
+          "no_overlap_objects": 0,
+          "missed_object_indices": [],
           "poor_placement_object_indices": [],
-          "no_overlap_object_indices": [
-            0
-          ]
+          "no_overlap_object_indices": []
         },
         {
           "image_id": "d9c0f0426a702ab1b2875527f4596b80040fc34653ab395787e67b10eb5e061a",
@@ -3043,17 +2935,13 @@
           "shot": 6,
           "primary_category": "small-target",
           "capture_group": "capture-6768d3f7-2217-4738-95d1-a7dafe88d2d6",
-          "missed_objects": 1,
-          "false_boxes": 0,
+          "missed_objects": 0,
+          "false_boxes": 2,
           "poor_placement_objects": 0,
-          "no_overlap_objects": 1,
-          "missed_object_indices": [
-            0
-          ],
+          "no_overlap_objects": 0,
+          "missed_object_indices": [],
           "poor_placement_object_indices": [],
-          "no_overlap_object_indices": [
-            0
-          ]
+          "no_overlap_object_indices": []
         },
         {
           "image_id": "ea51f6198b297edafbad15c7e11f6014cd1c54cf5e1fc3f81d11bc9cdd6c61b8",
@@ -3113,7 +3001,7 @@
           "primary_category": "negative",
           "capture_group": "capture-3e787950-e1c3-494b-b680-4929c7b93faa",
           "missed_objects": 0,
-          "false_boxes": 1,
+          "false_boxes": 0,
           "poor_placement_objects": 0,
           "no_overlap_objects": 0,
           "missed_object_indices": [],
@@ -3125,21 +3013,17 @@
           "shot": 5,
           "primary_category": "body-occluded",
           "capture_group": "capture-3e787950-e1c3-494b-b680-4929c7b93faa",
-          "missed_objects": 1,
+          "missed_objects": 0,
           "false_boxes": 0,
           "poor_placement_objects": 0,
-          "no_overlap_objects": 1,
-          "missed_object_indices": [
-            0
-          ],
+          "no_overlap_objects": 0,
+          "missed_object_indices": [],
           "poor_placement_object_indices": [],
-          "no_overlap_object_indices": [
-            0
-          ]
+          "no_overlap_object_indices": []
         }
       ],
-      "prediction_sha256": "c319b354d9b8f0af374945cb60e78f5bb21ded8c3d777b5e93c1501891893fb1",
-      "completed_at": "2026-11-22T16:15:08.991811+00:00",
+      "prediction_sha256": "157bff277d479f98962fd017818f576d536a261d4f47098610c78c0960fb8c32",
+      "completed_at": "2026-11-23T19:38:14.009201+00:00",
       "provisional": true,
       "overlay_style": "dotted-truth-solid-prediction-v1"
     }

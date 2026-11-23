@@ -17,6 +17,8 @@ RELEASE_BASE = "https://github.com/holsoma/hide-the-duck/releases/tag/diagnostic
 
 def export(results: list[Path], report_url: str | None = None, data_root: Path | None = None) -> Path:
     records = load_results(results)
+    if not any(record["role"] == "B1" for record in records):
+        raise ValueError("The diagnostic gallery requires a completed B1 evaluation.")
     site = ROOT / "app/site"
     directory = site / "assets/diagnostic"
     directory.mkdir(parents=True, exist_ok=True)
@@ -25,6 +27,8 @@ def export(results: list[Path], report_url: str | None = None, data_root: Path |
     models = {}
     for source, result in zip(results, records):
         role = result["role"]
+        if role != "B1":
+            continue
         models[role] = {k: result[k] for k in ("checkpoint_sha256", "ap", "fixed", "errors",
                                              "prediction_sha256", "completed_at", "provisional")}
         models[role]["overlay_style"] = OVERLAY_STYLE
@@ -61,19 +65,18 @@ def export(results: list[Path], report_url: str | None = None, data_root: Path |
         release = json.loads(release_reference.read_text("utf-8"))
         if release["dataset_fingerprint"] == first["dataset_fingerprint"]:
             release_url = release["url"]
+    receipt_path = experiment / "report-reference.json"
+    receipt = json.loads(receipt_path.read_text("utf-8")) if receipt_path.is_file() else {}
     summary = {"dataset_fingerprint": first["dataset_fingerprint"], "counts": first["counts"],
                "release_version": version,
                "colour_edited_images": first["inventory"].get("colour_edited_images", []),
                "settings": first["settings"], "review_counts": first["review_counts"],
                "annotator_review": first["inventory"].get("annotator_review"), "models": models,
-               "report_url": report_url, "release_url": release_url,
+               "report_url": report_url or receipt.get("report_url"), "release_url": release_url,
                "limitations": first["inventory"]["limitations"]}
     (directory / "summary.json").write_text(json.dumps(summary, indent=2) + "\n", "utf-8")
-    if report_url:
-        receipt_path = experiment / "report-reference.json"
-        receipt = json.loads(receipt_path.read_text("utf-8")) if receipt_path.is_file() else {}
-        if receipt.get("report_url") == report_url and receipt.get("completed_at"):
-            register_report(site, report_url, receipt["completed_at"], list(models), version)
+    if report_url and receipt.get("report_url") == report_url and receipt.get("completed_at"):
+        register_report(site, report_url, receipt["completed_at"], [r["role"] for r in records], version)
     return site / "diagnostic.html"
 
 

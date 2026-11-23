@@ -2,7 +2,7 @@
 <html lang="en-GB" data-theme="dark" data-site-mode="local">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#13221c">
-<title>Diagnostic gallery | Hide the Duck</title><meta name="description" content="Inspect B0 predictions across 80 diagnostic images, including seven digitally recoloured Library 1 ducks.">
+<title>Diagnostic gallery | Hide the Duck</title><meta name="description" content="Inspect B1 predictions across 80 diagnostic images, including seven digitally recoloured Library 1 ducks.">
 <link rel="icon" href="assets/favicon.svg">
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="nav.css">
@@ -24,12 +24,12 @@
         </div>
       </div>
     </header>
-<main id="main" class="wrap gallery-page"><header class="page-lead"><p class="category">Diagnostic v2 · 80 images</p><h1>Diagnostic gallery</h1>
+<main id="main" class="wrap gallery-page"><header class="page-lead"><p class="category">B1 detector · Diagnostic v2 · 80 images</p><h1>Diagnostic gallery</h1>
 <p id="diagnostic-result"></p>
-<p>Library 1 shots 1 to 7 contain digitally recoloured blue ducks. Shot 8 is the original duck-free shelf. Independent annotation review is pending.</p>
+<p>Independent review of the diagnostic labels is pending.</p>
 <p id="library-result"></p>
-<a class="reading-link" href="guide/#diagnostic-results">How to read a result</a> · <a class="reading-link" id="diagnostic-report" href="detector.html#training">CoreWeave report</a><span id="diagnostic-download" hidden> · <a class="reading-link">Download dataset and B0 evidence</a></span></header>
-<section aria-label="Filter photographs"><div class="gallery-controls"><label id="model-control" hidden>Model<select id="gallery-model"></select></label><label>Condition<select id="gallery-category"><option value="all">All conditions</option></select></label><label>Outcome<select id="gallery-outcome"><option value="all">All outcomes</option><option value="misses">Missed ducks</option><option value="false">False detections</option><option value="success">No detection errors</option></select></label><span id="gallery-count" role="status" aria-live="polite">Loading photographs…</span></div><ul class="overlay-key" aria-label="Bounding box legend"><li>Ground truth</li><li>Prediction</li></ul><div id="gallery-items" class="diagnostic-grid"></div><button id="gallery-more" class="outline-button" hidden>Show more photos</button></section>
+<a class="reading-link" href="guide/#diagnostic-results">How to read a result</a> · <a class="reading-link" id="diagnostic-report" href="detector.html#training">CoreWeave report</a><span id="diagnostic-download" hidden> · <a class="reading-link">Download diagnostic dataset</a></span></header>
+<section aria-label="Filter photographs"><div class="gallery-controls"><label>Condition<select id="gallery-category"><option value="all">All conditions</option></select></label><label>Outcome<select id="gallery-outcome"><option value="all">All outcomes</option><option value="misses">Missed ducks</option><option value="false">False detections</option><option value="success">No detection errors</option></select></label><span id="gallery-count" role="status" aria-live="polite">Loading photographs…</span></div><ul class="overlay-key" aria-label="Bounding box legend"><li>Ground truth</li><li>Prediction</li></ul><div id="gallery-items" class="diagnostic-grid"></div><button id="gallery-more" class="outline-button" hidden>Show more photos</button></section>
 <dialog id="gallery-detail" aria-labelledby="overlay-title"><button type="button" class="small-button" id="close-overlay" autofocus>Close</button><h2 id="overlay-title"></h2><img id="overlay-photo" alt=""><p id="overlay-caption"></p><ul class="overlay-key" aria-label="Bounding box legend"><li>Ground truth</li><li>Prediction</li></ul></dialog>
 <p class="gallery-note">Some of the ten recorded groups share a physical setup. <a href="timeline.html#capture">Read the collection record</a>.</p></main>
 <footer class="wrap journal-footer"><a class="wordmark" href="index.html">HIDE THE DUCK</a><span>AAI3001 · Computer Vision and Deep Learning</span><a href="guide/">User guide</a></footer>
