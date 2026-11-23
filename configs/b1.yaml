@@ -1,6 +1,6 @@
-# B1 starts from generic YOLO11n, using 165 real training and 50 real validation images.
+# The v1 release trains on 111 real images and validates on 50.
 experiment:
-  name: b1-real-165
+  name: b1-real
   stage: b1-real
   seed: 42
 data:

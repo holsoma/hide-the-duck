@@ -1,0 +1,41 @@
+{
+  "tag": "b1-labelled-v1",
+  "dataset_fingerprint": "edfaa3b1e4c80c87c75814df30ca6ea21e057445e9f994da02e665c5492feacc",
+  "review_fingerprint": "6878fcb379469a469db670849be2cc236524b5d5164ccaed4b144404b158433c",
+  "diagnostic_fingerprint": "00c966c23261a676ed29be078ca08cfa6e93f696b3f6e8f8f03fcb5e98308d4c",
+  "counts": {
+    "train": 111,
+    "val": 50
+  },
+  "new_groups": {
+    "train": {
+      "cg11-railing_amos": 8,
+      "cg12-playground_amos": 8,
+      "cg13-orchard_amos": 8,
+      "cg14-ramen_amos": 8,
+      "cg15-carpark_brian": 5,
+      "cg16-voiddeck_brian": 6,
+      "cg17-bench_brian": 6,
+      "cg18-playground_brian": 6,
+      "cg19-stairs_brian": 5,
+      "cg20-gachapon_brian": 6
+    },
+    "val": {
+      "cg21-dining_zh": 8,
+      "cg22-screen_zh": 8,
+      "cg23-bedside_zh": 8,
+      "cg24-floor_zh": 8,
+      "cg25-table_zh": 8
+    }
+  },
+  "assets": {
+    "b1-real-v1.zip": {
+      "bytes": 447297386,
+      "sha256": "0c4d89aaf8c6cd7d27ac4ac924f0d7cb9e5a513c67b335f94d88d55e319dfdc8"
+    },
+    "synthetic-reference-14.zip": {
+      "bytes": 27125328,
+      "sha256": "0215f26fa73655cb7bf6afeaf872e1a5c36ca9d5433c3f663058fcffd567c539"
+    }
+  }
+}

@@ -8,6 +8,7 @@ import importlib.metadata
 import json
 import math
 import shutil
+from collections import Counter
 from pathlib import Path
 
 import yaml
@@ -20,6 +21,8 @@ SETTINGS = {"confidence": 0.25, "match_iou": 0.5, "confidence_floor": 0.001,
             "nms_iou": 0.7, "max_detections": 100, "image_size": 640,
             "batch_size": 1, "rect": False, "augment": False}
 OVERLAY_STYLE = "dotted-truth-solid-prediction-v1"
+B1_RELEASE = baseline.ROOT / "experiments/b1-labelled-v1/release.json"
+B1_RELEASE_DATA = baseline.ROOT / "data/b1-real-v1/data.yaml"
 
 
 def localise_errors(records: list[dict], predictions: list[dict], confidence: float) -> list[dict]:
@@ -114,12 +117,19 @@ def write_examples(directory: Path, audit: dict, predictions: list[dict],
     return examples
 
 
-def check_b1_data(data: Path, diagnostic: dict) -> dict:
+def check_b1_data(data: Path, diagnostic: dict, *, released: bool = False) -> dict:
     audit = validate_dataset(data)
+    reference = compare._read(B1_RELEASE)
+    frozen = audit.get("dataset_fingerprint") == reference["dataset_fingerprint"]
+    if released and (not frozen or audit["review_fingerprint"] != reference["review_fingerprint"]):
+        raise DatasetError("The B1 images, labels or review records differ from b1-labelled-v1.")
+    if released and diagnostic["dataset_fingerprint"] != reference["diagnostic_fingerprint"]:
+        raise DatasetError("The released B1 workflow requires the frozen diagnostic v2 dataset.")
     if set(audit["split_paths"]) != {"train", "val"}:
         raise DatasetError("B1 data must contain only training and real validation images.")
-    if audit["counts"]["train"]["images"] != 165 or audit["counts"]["val"]["images"] != 50:
-        raise DatasetError("B1 requires 165 reviewed real training and 50 real validation images.")
+    train_count = reference["counts"]["train"] if frozen else 125
+    if audit["counts"]["train"]["images"] != train_count or audit["counts"]["val"]["images"] != 50:
+        raise DatasetError(f"B1 requires {train_count} reviewed real training and 50 real validation images.")
     compare._disjoint(diagnostic, audit, "B1 training and validation")
     if {r.get("sourceImageSha256", r["id"]) for r in diagnostic["records"]} & {
             r.get("sourceImageSha256", r["id"]) for r in audit["records"]}:
@@ -131,6 +141,17 @@ def check_b1_data(data: Path, diagnostic: dict) -> dict:
         if retained is None or any(retained[k] != record[k] for k in
                                    ("split", "image_sha256", "label_sha256", "captureGroup")):
             raise DatasetError("B1 must preserve all original 55 images, labels, groups and roles.")
+    pilot_ids = {record["id"] for record in original["records"]}
+    pilot_groups = {record["captureGroup"] for record in original["records"]}
+    for split, expected_groups in (("train", 10), ("val", 5)):
+        group_sizes = Counter(record["captureGroup"] for record in audit["records"]
+                              if record["split"] == split and record["id"] not in pilot_ids)
+        if pilot_groups.intersection(group_sizes):
+            raise DatasetError("New B1 photos must use capture groups separate from the pilot.")
+        expected_sizes = reference["new_groups"][split] if frozen else None
+        sizes_match = group_sizes == expected_sizes if frozen else all(n == 8 for n in group_sizes.values())
+        if len(group_sizes) != expected_groups or not sizes_match:
+            raise DatasetError(f"B1 needs {expected_groups} new {split} groups matching the collection plan or release.")
     return audit
 
 
@@ -226,6 +247,7 @@ def evaluate(*, data: Path = DEFAULT_DATA, role: str = "B0", checkpoint: Path | 
         record["overlay_style"] = OVERLAY_STYLE
         record["training"] = None if training is None else {
             "run_url": training.get("tracking", {}).get("url"),
+            "image_counts": {split: b1_data["counts"][split]["images"] for split in ("train", "val")},
             "dataset_fingerprint": training["dataset_fingerprint"],
             "starting_checkpoint_sha256": training["starting_checkpoint_sha256"],
             "arguments": training["training_arguments"], "validation": training["validation"],
@@ -265,7 +287,9 @@ def main() -> None:
             sub.add_argument("--role", choices=("B0", "B1"), default="B0")
             sub.add_argument("--b1-run", type=Path)
         if command == "train-b1":
-            sub.add_argument("--b1-data", type=Path, required=True)
+            source = sub.add_mutually_exclusive_group(required=True)
+            source.add_argument("--b1-data", type=Path)
+            source.add_argument("--released", action="store_true", help="Use the pinned B1 and diagnostic releases.")
             sub.add_argument("--tracking", choices=("online", "offline", "disabled"), default="online")
         if command == "release":
             sub.add_argument("--output", type=Path)
@@ -291,10 +315,11 @@ def main() -> None:
         destination = args.output or Path("outputs/releases") / f"diagnostic-80-{audit['release_version']}"
         print(package_release(audit, destination))
     else:
-        check_b1_data(args.b1_data, audit)
+        data = B1_RELEASE_DATA if args.released else args.b1_data
+        check_b1_data(data, audit, released=args.released)
         # The diagnostic audit and isolation checks precede weight downloads and training.
         trained = baseline.train_baseline(
-            args.b1_data, config=baseline.ROOT / "configs/b1.yaml", device=args.device,
+            data, config=baseline.ROOT / "configs/b1.yaml", device=args.device,
             output=Path("outputs/b1"), tracking=args.tracking)
         b0 = evaluate(data=args.data, device=args.device, output=args.output,
                       allow_pending=args.allow_pending_review)

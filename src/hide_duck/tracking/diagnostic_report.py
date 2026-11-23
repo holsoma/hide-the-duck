@@ -114,9 +114,17 @@ def markdown(summary: dict) -> str:
                      f"predictions: `{model['prediction_sha256']}`.")
         if model.get("training"):
             training = model["training"]
-            lines += ["", f"### {role} training", "",
-                      ("165 reviewed real training images; 50 reviewed real validation images. "
-                      "The best checkpoint is selected by real validation, not diagnostic scores."), "",
+            lines += ["", f"### {role} training", ""]
+            if counts := training.get("image_counts"):
+                lines.append(f"The run used {counts['train']} reviewed real training images "
+                             f"and {counts['val']} reviewed real validation images.")
+            if metrics := training.get("validation_metrics"):
+                lines += ["", "Best checkpoint on real validation", "",
+                          "| Precision | Recall | mAP50 | mAP50-95 |",
+                          "| ---: | ---: | ---: | ---: |",
+                          "| " + " | ".join(f"{metrics[key]:.3f}" for key in
+                                            ("precision", "recall", "map50", "map50_95")) + " |", ""]
+            lines += ["The real validation set determines the best checkpoint.", "",
                       f"Training data fingerprint: `{training['dataset_fingerprint']}`", "",
                       "```json", json.dumps(training["arguments"], indent=2), "```"]
             if training.get("run_url"):
@@ -148,6 +156,11 @@ def write_report(paths: list[Path], output: Path) -> dict:
             source = record["training"]
             public["training"] = {k: source[k] for k in (
                 "run_url", "dataset_fingerprint", "starting_checkpoint_sha256", "arguments", "history")}
+            if "image_counts" in source:
+                public["training"]["image_counts"] = source["image_counts"]
+            if metrics := source.get("validation", {}).get("metrics"):
+                public["training"]["validation_metrics"] = {
+                    k: metrics[k] for k in ("precision", "recall", "map50", "map50_95")}
         summary["models"][role] = public
         target = output / role.lower()
         target.mkdir(exist_ok=True)

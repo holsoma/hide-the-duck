@@ -51,20 +51,29 @@ validation and rerun both models if it changes.
 
 ## Train B1 and update the report
 
-Prepare one real-only dataset with **165 training and 50 validation images**.
-Keep all original 55 images, labels, groups and roles. Complete independent
-review of the training/validation dataset using its `reviews.csv`. It must
-contain only `train` and `val`, with no diagnostic image or group overlap.
-No B1 run is launched until these checks pass.
+The release contains **111 real training photos and 50 real validation photos**.
+The 55 pilot photos keep their original labels and assignments. The new batch adds
+66 training photos from ten setups, including five CG15 carpark photos, and 40
+validation photos from five setups. A separate asset contains the 14 annotated
+synthetic images. The [release manifest](../experiments/b1-labelled-v1/release.json)
+records the file checksums and the number of new photos per group.
+
+From the repository on the Mac, use Python 3.11 and GitHub CLI with access to the
+private repository. Sign in to W&B with an account that can edit the existing report.
 
 ```bash
+git pull --ff-only origin main
+gh auth status || gh auth login
+bash scripts/run_diagnostic_mac.sh setup
 .venv-diagnostic/bin/wandb login
-bash scripts/run_diagnostic_mac.sh b1 \
-  --b1-data data/real-b1-215/data.yaml \
-  --allow-pending-review
+bash scripts/run_diagnostic_mac.sh b1-release
 ```
 
-Use the actual prepared B1 path. `configs/b1.yaml` starts YOLO11n from the
+`b1-release` installs missing datasets from their GitHub releases and checks the
+training images, labels, reviews and diagnostic fingerprint before training.
+It accepts the recorded pending status of the diagnostic annotations. Every B1
+training and validation photo must pass the separate review check.
+`configs/b1.yaml` starts YOLO11n from the
 generic pretrained `yolo11n.pt`, uses seed 42 and the original baseline
 settings, and selects `best.pt` using the 50 real validation images. Training
 logs to the existing W&B project. After training, the command evaluates both
@@ -72,7 +81,8 @@ B0 and B1 on the same diagnostic version, writes the paired report and updates
 the report identified in `experiments/diagnostic-v2/report-reference.json`.
 The report includes B1 settings, validation curves, checkpoint hashes,
 category failures and paired improvements/regressions. It does not use the
-sealed final test. B1 has not been trained by the present setup work.
+sealed final test. The trained weights are under `outputs/b1/<run>/train/weights/best.pt`.
+The paired local report is `outputs/diagnostic/report/report.html`.
 
 CoreWeave W&B receives **aggregate metrics and training history only**.
 Photographs, per-image predictions and annotation notes are retained locally

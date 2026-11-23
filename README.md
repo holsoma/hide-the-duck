@@ -29,8 +29,11 @@ ten real validation photographs. The 100 existing synthetic images have label
 files, but still need the recorded review and metadata checks. No B1 or synthetic
 improvement has been measured.
 
-Collect 340 new real photographs across 50 new capture groups. The resulting
-targets are 165 training, 80 diagnostic, 50 validation and 100 sealed test images.
+Collect 300 new photographs across 45 new capture groups. The resulting
+targets are 125 training, 80 diagnostic, 50 validation and 100 sealed test images.
+The first B1 release contains 111 real training photos and all 50 real validation
+photos. The other 14 newly labelled images are synthetic. Train on the released
+data with the [Mac instructions](docs/diagnostic-mac.md#train-b1-and-update-the-report).
 Train the broader real-only baseline B1, diagnose its remaining weaknesses and
 compare two independent 40-image synthetic continuations: general versus
 targeted. Both use the same real validation set and matched training budgets.

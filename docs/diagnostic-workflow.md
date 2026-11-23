@@ -32,7 +32,7 @@ model training or an unattended generation service.
 | Model | Training | Status |
 | --- | --- | --- |
 | B0 | Existing YOLO11n baseline, trained on 45 real images | Completed; preserve its checkpoint |
-| B1 | Same architecture, trained on 165 real images; select its checkpoint on 50 real validation images | Planned |
+| B1 | Same architecture, 111 real training photos in the first release and 50 real validation photos for checkpoint selection | Dataset released |
 | B1 + general synthetic | Start independently from B1; fine-tune on 40 reviewed, varied synthetic images | Planned comparison |
 | B1 + targeted synthetic | Start independently from B1; fine-tune on 40 reviewed synthetic images selected around B1 diagnostic failures | Planned candidate |
 
@@ -58,7 +58,7 @@ selection strategy. Improvement is a hypothesis, not a promised result.
 
 | Role | Use | First-cycle target |
 | --- | --- | --- |
-| Training | Learn model weights; eligible generator references | 165 real images / 18 recorded groups |
+| Training | Learn model weights; eligible generator references | 125 real images / 13 recorded groups |
 | Diagnostic | Discover errors and justify synthetic conditions | 80 real images / 10 new groups |
 | Validation | Select checkpoints and compare candidates | 50 real images / 6 recorded groups |
 | Final test | Evaluate frozen models once after development | 100 real images / 20 new groups |
@@ -79,9 +79,9 @@ classes. The detector still predicts one class, duck.
    generation dates, source identities and labels. Complete independent review.
 2. Collect, annotate and review the 80 diagnostic photographs. Evaluate B0 and
    retain successes, missing boxes, false detections and poor box placement.
-3. Add 120 real training and 40 real validation photographs. Collect final-test
-   groups alongside them, but keep test predictions sealed. Train B1 on 165 real
-   training images and select its checkpoint using the 50 real validation images.
+3. Train B1 on the 111 real training photos in the first release. They include
+   66 new photos. Use the 50 real validation photos for checkpoint selection and
+   keep the final test sealed.
 4. Evaluate B1 on the same diagnostic version. Write one or two
    [generation rationales](generation-rationale.md) supported by counts and
    examples across independent groups. B0 weaknesses may have disappeared.

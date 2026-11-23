@@ -203,13 +203,68 @@ def test_report_rejects_changed_data_settings_predictions_and_duplicate_roles(tm
 def test_b1_refuses_wrong_counts_and_diagnostic_leakage(monkeypatch):
     audit = {"records": [{"id": "same", "image_sha256": "same", "captureGroup": "same"}],
              "split_paths": {"train": "train", "val": "val"},
-             "counts": {"train": {"images": 164}, "val": {"images": 50}}}
+             "counts": {"train": {"images": 165}, "val": {"images": 50}}}
     monkeypatch.setattr(diagnostic, "validate_dataset", lambda *a, **k: audit)
-    with pytest.raises(DatasetError, match="165"):
+    with pytest.raises(DatasetError, match="125"):
         diagnostic.check_b1_data(Path("b1.yaml"), audit)
-    audit["counts"]["train"]["images"] = 165
+    audit["counts"]["train"]["images"] = 125
     with pytest.raises(DatasetError, match="overlaps"):
         diagnostic.check_b1_data(Path("b1.yaml"), audit)
+
+
+def test_b1_split_counts_only_new_capture_groups(monkeypatch):
+    def group(split, name, size):
+        return [{"id": f"{name}-{i}", "image_sha256": f"{name}-{i}", "label_sha256": "label",
+                 "captureGroup": name, "split": split} for i in range(size)]
+
+    pilot = (group("train", "train-a", 25) + group("train", "train-b", 15)
+             + group("train", "train-c", 5) + group("val", "val-a", 10))
+    added = [record for split, count in (("train", 10), ("val", 5))
+             for n in range(count) for record in group(split, f"{split}-{n}", 8)]
+    audit = {"records": pilot + added, "counts": {"train": {"images": 125}, "val": {"images": 50}},
+             "split_paths": {"train": "train", "val": "val"}}
+    path = Path("b1.yaml")
+    monkeypatch.setattr(diagnostic, "validate_dataset",
+                        lambda data: audit if data == path else {"records": pilot})
+    assert diagnostic.check_b1_data(path, {"records": []}) is audit
+
+    for group_name, wrong_group, message in (
+        ("train-0", "train-1", "10 new train groups"),
+        ("val-0", "val-1", "5 new val groups"),
+        ("train-0", "train-a", "separate from the pilot"),
+    ):
+        member = next(record for record in added if record["captureGroup"] == group_name)
+        member["captureGroup"] = wrong_group
+        with pytest.raises(DatasetError, match=message):
+            diagnostic.check_b1_data(path, {"records": []})
+        member["captureGroup"] = group_name
+
+
+def test_released_b1_checks_dataset_reviews_and_diagnostic_identity(monkeypatch):
+    reference = compare._read(diagnostic.B1_RELEASE)
+    data = Path("b1.yaml")
+    probe = {"dataset_fingerprint": reference["diagnostic_fingerprint"], "records": []}
+    records = []
+    for split, groups in reference["new_groups"].items():
+        for name, size in groups.items():
+            for i in range(size):
+                image_id = f"{name}-{i}"
+                records.append({"id": image_id, "image_sha256": image_id,
+                                "captureGroup": name, "split": split})
+    audit = {"dataset_fingerprint": reference["dataset_fingerprint"],
+             "review_fingerprint": reference["review_fingerprint"],
+             "records": records, "split_paths": {"train": "train", "val": "val"},
+             "counts": {s: {"images": n} for s, n in reference["counts"].items()}}
+    monkeypatch.setattr(diagnostic, "validate_dataset",
+                        lambda path: audit if path == data else {"records": []})
+    assert diagnostic.check_b1_data(data, probe, released=True) is audit
+    with pytest.raises(DatasetError, match="diagnostic v2"):
+        diagnostic.check_b1_data(data, dict(probe, dataset_fingerprint="other"), released=True)
+    for field in ("review_fingerprint", "dataset_fingerprint"):
+        with monkeypatch.context() as patch:
+            patch.setitem(audit, field, "other")
+            with pytest.raises(DatasetError, match="differ"):
+                diagnostic.check_b1_data(data, probe, released=True)
 
 
 def test_remote_report_is_aggregate_only_and_reuses_the_existing_report(tmp_path, monkeypatch):
@@ -261,6 +316,7 @@ def test_remote_report_is_aggregate_only_and_reuses_the_existing_report(tmp_path
 
     sdk = SimpleNamespace(init=init, Settings=lambda **k: k, Table=lambda **k: k, Artifact=Artifact)
     reports = SimpleNamespace(Report=Report, Runset=lambda **k: k, MarkdownBlock=lambda **k: k,
+                              LinePlot=lambda **k: k,
                               PanelGrid=lambda **k: k)
     first = diagnostic_report.publish_report(tmp_path, sdk=sdk, reports_sdk=reports)
     assert first["status"] == "published"
@@ -268,7 +324,11 @@ def test_remote_report_is_aggregate_only_and_reuses_the_existing_report(tmp_path
     assert diagnostic_report.publish_report(tmp_path, sdk=sdk, reports_sdk=reports) == first
     assert calls["inits"] == 1
     summary["models"]["B1"] = copy.deepcopy(summary["models"]["B0"])
+    summary["models"]["B1"]["training"] = {"image_counts": {"train": 111, "val": 50},
+                                           "history": [{"epoch": 1, "metrics/mAP50(B)": .42}]}
     diagnostic.baseline._write_json(tmp_path / "summary.json", summary)
     diagnostic_report.publish_report(tmp_path, sdk=sdk, reports_sdk=reports)
     assert calls["saves"] == 2
     assert calls["existing"] == [Report.url]
+    uploaded = json.loads((tmp_path / "aggregate-summary.json").read_text())
+    assert uploaded["models"]["B1"]["training"]["history"][0]["metrics/mAP50(B)"] == .42
