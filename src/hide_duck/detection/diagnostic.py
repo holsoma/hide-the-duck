@@ -7,6 +7,7 @@ import csv
 import importlib.metadata
 import json
 import math
+import shlex
 import shutil
 from collections import Counter
 from pathlib import Path
@@ -16,6 +17,7 @@ import yaml
 from hide_duck.data.dataset import DatasetError, _canonical_hash, validate_dataset
 from hide_duck.data.diagnostic import DEFAULT_DATA, audit_diagnostic, inventory, package_release
 from hide_duck.detection import baseline, compare, finetune
+from hide_duck.tracking.wandb import WandbStartError
 
 SETTINGS = {"confidence": 0.25, "match_iou": 0.5, "confidence_floor": 0.001,
             "nms_iou": 0.7, "max_detections": 100, "image_size": 640,
@@ -297,13 +299,23 @@ def main() -> None:
         if command == "release":
             sub.add_argument("--output", type=Path)
     sub = commands.add_parser("report")
-    sub.add_argument("--results", nargs="+", type=Path, required=True)
+    sub.add_argument("--results", nargs="+", type=Path,
+                     help="Completed diagnostic results. Omit with --publish to use the saved paired report.")
     sub.add_argument("--output", type=Path, default=Path("outputs/diagnostic/report"))
     sub.add_argument("--publish", action="store_true")
     args = parser.parse_args()
     if args.command == "report":
         from hide_duck.tracking.diagnostic_report import publish_report, write_report
-        write_report(args.results, args.output)
+        if args.results:
+            write_report(args.results, args.output)
+        elif (args.publish and (args.output / "summary.json").is_file()
+              and (args.output / "report.md").is_file()):
+            saved = compare._read(args.output / "summary.json")
+            if (saved.get("format") != "hide-the-duck-diagnostic-report"
+                    or set(saved.get("models", {})) != {"B0", "B1"}):
+                parser.error("The saved report must include both B0 and B1. Supply --results to build it.")
+        else:
+            parser.error("Supply --results, or use --publish with an existing paired report.")
         print(json.dumps(publish_report(args.output) if args.publish else
                          {"report": str(args.output / "report.html")}, indent=2))
         return
@@ -323,7 +335,7 @@ def main() -> None:
         # The diagnostic audit and isolation checks precede weight downloads and training.
         trained = baseline.train_baseline(
             data, config=baseline.ROOT / "configs/b1.yaml", device=args.device,
-            output=Path("outputs/b1"), tracking=args.tracking)
+            output=Path("outputs/b1"), tracking=args.tracking, allow_local_tracking_fallback=True)
         b0 = evaluate(data=args.data, device=args.device, output=args.output,
                       allow_pending=args.allow_pending_review)
         b1 = evaluate(data=args.data, role="B1", b1_run=Path(trained["run_dir"]),
@@ -331,10 +343,16 @@ def main() -> None:
         from hide_duck.tracking.diagnostic_report import publish_report, write_report
         destination = args.output / "report"
         write_report([b0, b1], destination)
+        print(f"Local B0/B1 report: {destination / 'report.html'}", flush=True)
         if args.tracking == "online":
-            print(json.dumps(publish_report(destination), indent=2))
-        else:
-            print(f"Local B0/B1 report: {destination / 'report.html'}")
+            try:
+                receipt = publish_report(destination)
+            except WandbStartError as error:
+                raise SystemExit(
+                    f"{error} Training and both evaluations completed. Retry publication with:\n"
+                    f"bash scripts/run_diagnostic_mac.sh report --publish --output "
+                    f"{shlex.quote(str(destination))}") from error
+            print(json.dumps(receipt, indent=2))
 
 
 if __name__ == "__main__":

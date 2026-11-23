@@ -67,7 +67,7 @@ private repository. Sign in to W&B with an account that can edit the existing re
 git pull --ff-only origin main
 gh auth status || gh auth login
 bash scripts/run_diagnostic_mac.sh setup
-.venv-diagnostic/bin/wandb login
+.venv-diagnostic/bin/wandb login --verify
 bash scripts/run_diagnostic_mac.sh b1-release
 ```
 
@@ -89,22 +89,23 @@ The paired local report is `outputs/diagnostic/report/report.html`.
 CoreWeave W&B receives **aggregate metrics and training history only**.
 Photographs, per-image predictions and annotation notes are retained locally
 and in the separately published diagnostic evidence. `publication.json`
-records remote results. Repeating publication with unchanged results returns
-the saved receipt. An incomplete publication stops for inspection rather
-than creating duplicate reports.
+records remote results. Repeating a successful publication returns its receipt.
+If W&B cannot start online tracking, B1 continues locally and attempts
+publication after both diagnostic evaluations. If W&B also fails to open
+the publication run, the terminal prints the path to the paired report.
+The next publication attempt uses the saved run ID. A failure partway
+through uploading an active run still requires inspection of its receipt.
 
 To train without network logging, add `--tracking offline` or
-`--tracking disabled`; the report stays local. Publish later with the paths
-printed by evaluation:
+`--tracking disabled`. To publish a completed paired report after restoring
+access to `monkeyyey-singapore-institute-of-technology/hide-the-duck`, run:
 
 ```bash
-bash scripts/run_diagnostic_mac.sh report \
-  --results outputs/diagnostic/<b0-run>/diagnostic.json \
-            outputs/diagnostic/<b1-run>/diagnostic.json \
-  --publish
+.venv-diagnostic/bin/wandb login --verify
+bash scripts/run_diagnostic_mac.sh report --publish
 ```
 
-If training succeeded but evaluation or publication failed, do not retrain:
+If training succeeded and diagnostic evaluation stopped, use the saved checkpoint:
 
 ```bash
 bash scripts/run_diagnostic_mac.sh b0 --allow-pending-review
@@ -112,8 +113,10 @@ bash scripts/run_diagnostic_mac.sh b0 --allow-pending-review
   --role B1 --b1-run outputs/b1/<completed-b1-run> --allow-pending-review
 ```
 
-Then run the `report` command above. Report assembly refuses different
-diagnostic fingerprints, review fingerprints or evaluation settings.
+Build the paired report from those two completed evaluations with
+`report --results <b0-result>/diagnostic.json <b1-result>/diagnostic.json --publish`.
+Report assembly checks that both evaluations used the same diagnostic data,
+reviews and settings.
 
 ## Update the website after B1
 

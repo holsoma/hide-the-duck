@@ -13,6 +13,7 @@ from hide_duck.config import load_environment
 from hide_duck.data.dataset import _canonical_hash
 from hide_duck.data.diagnostic import LIBRARY_GROUP
 from hide_duck.detection import baseline, compare
+from hide_duck.tracking.wandb import WandbStartError
 
 
 def load_results(paths: list[Path]) -> list[dict]:
@@ -224,7 +225,7 @@ def publish_report(output: Path, *, sdk=None, reports_sdk=None) -> dict:
                 compare._read(reference_path) if reference_path.exists() else {})
     if previous.get("status") == "published" and previous.get("summary_sha256") == digest:
         return previous
-    if previous and previous.get("status") != "published":
+    if previous and previous.get("status") not in {"published", "init_failed"}:
         raise ValueError("Inspect the incomplete publication.json and remote run before retrying.")
     load_environment()
     if sdk is None:
@@ -235,13 +236,17 @@ def publish_report(output: Path, *, sdk=None, reports_sdk=None) -> dict:
     project = os.getenv("WANDB_PROJECT") or "hide-the-duck"
     if previous and (previous["entity"] != entity or previous["project"] != project):
         raise ValueError("The saved report belongs to a different W&B destination.")
+    retry_init = previous.get("status") == "init_failed" and previous["summary_sha256"] == digest
+    target_url = previous.get("report_url") or previous.get("previous_report_url")
+    publication_id = previous["publication_id"] if retry_init else uuid.uuid4().hex
     receipt = {"status": "publishing", "summary_sha256": digest, "entity": entity,
-               "project": project, "publication_id": uuid.uuid4().hex,
-               "previous_report_url": previous.get("report_url")}
+               "project": project, "publication_id": publication_id,
+               "previous_report_url": target_url}
     baseline._write_json(receipt_path, receipt)
     run = None
     try:
         run = sdk.init(project=project, entity=entity, mode="online", dir=str(output.resolve()),
+                       id=receipt["publication_id"], resume="allow",
                        name=f"diagnostic-{'-'.join(summary['models'])}-{digest[:8]}",
                        job_type="diagnostic-evaluation", config={
                            "diagnostic_publication_id": receipt["publication_id"],
@@ -294,8 +299,8 @@ def publish_report(output: Path, *, sdk=None, reports_sdk=None) -> dict:
                           y=["B1/metrics/mAP50(B)", "B1/metrics/mAP50-95(B)"]))
         blocks = [reports_sdk.MarkdownBlock(text=(output / "report.md").read_text("utf-8")),
                   reports_sdk.PanelGrid(runsets=[runset], panels=panels)]
-        if previous.get("report_url"):
-            report = reports_sdk.Report.from_url(previous["report_url"])
+        if target_url:
+            report = reports_sdk.Report.from_url(target_url)
             report.blocks = blocks
         else:
             report = reports_sdk.Report(entity=run.entity, project=project,
@@ -307,8 +312,12 @@ def publish_report(output: Path, *, sdk=None, reports_sdk=None) -> dict:
                        completed_at=baseline._utc_now())
         baseline._write_json(receipt_path, receipt)
     except Exception as error:
-        receipt.update(status="failed", error_type=type(error).__name__)
+        receipt.update(status="init_failed" if run is None else "failed", error_type=type(error).__name__)
         baseline._write_json(receipt_path, receipt)
+        if run is None:
+            raise WandbStartError(
+                f"W&B could not open a report run in {entity}/{project} ({type(error).__name__}). "
+                "Verify your W&B login and project write access.") from error
         raise
     finally:
         if run is not None:

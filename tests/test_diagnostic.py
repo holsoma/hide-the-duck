@@ -1,6 +1,7 @@
 import copy
 import io
 import json
+import sys
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -267,6 +268,22 @@ def test_released_b1_checks_dataset_reviews_and_diagnostic_identity(monkeypatch)
                 diagnostic.check_b1_data(data, probe, released=True)
 
 
+def test_retry_saved_pair_only_publishes(tmp_path, monkeypatch):
+    summary = {"format": "hide-the-duck-diagnostic-report", "models": {"B0": {}, "B1": {}}}
+    diagnostic.baseline._write_json(tmp_path / "summary.json", summary)
+    (tmp_path / "report.md").write_text("Local paired results")
+    published = []
+    monkeypatch.setattr(sys, "argv", ["diagnostic", "report", "--publish", "--output", str(tmp_path)])
+    monkeypatch.setattr(diagnostic_report, "publish_report", lambda path: published.append(path))
+    diagnostic.main()
+    assert published == [tmp_path]
+    del summary["models"]["B1"]
+    diagnostic.baseline._write_json(tmp_path / "summary.json", summary)
+    with pytest.raises(SystemExit, match="2"):
+        diagnostic.main()
+    assert published == [tmp_path]
+
+
 def test_remote_report_is_aggregate_only_and_reuses_the_existing_report(tmp_path, monkeypatch):
     monkeypatch.setattr(diagnostic.baseline, "ROOT", tmp_path)
     monkeypatch.setattr(diagnostic_report, "load_environment", lambda: None)
@@ -312,6 +329,11 @@ def test_remote_report_is_aggregate_only_and_reuses_the_existing_report(tmp_path
 
     def init(**kwargs):
         calls["inits"] += 1
+        if calls["inits"] == 2:
+            calls["retry_id"] = kwargs["id"]
+            raise ConnectionError("Connection unavailable")
+        if calls["inits"] == 3:
+            assert kwargs["resume"] == "allow" and kwargs["id"] == calls["retry_id"]
         return run
 
     sdk = SimpleNamespace(init=init, Settings=lambda **k: k, Table=lambda **k: k, Artifact=Artifact)
@@ -328,6 +350,10 @@ def test_remote_report_is_aggregate_only_and_reuses_the_existing_report(tmp_path
                                            "edited_training_photographs": 14,
                                            "history": [{"epoch": 1, "metrics/mAP50(B)": .42}]}
     diagnostic.baseline._write_json(tmp_path / "summary.json", summary)
+    with pytest.raises(diagnostic_report.WandbStartError, match="test-entity/test-project"):
+        diagnostic_report.publish_report(tmp_path, sdk=sdk, reports_sdk=reports)
+    pending = json.loads((tmp_path / "publication.json").read_text())
+    assert pending["status"] == "init_failed" and pending["previous_report_url"] == Report.url
     diagnostic_report.publish_report(tmp_path, sdk=sdk, reports_sdk=reports)
     assert calls["saves"] == 2
     assert calls["existing"] == [Report.url]

@@ -339,8 +339,9 @@ def test_training_lifecycle_preserves_local_results_and_finishes_wandb(
         assert json.loads((Path(report["run_dir"]) / "run.json").read_text()) == report
 
 
-def test_login_failure_prevents_training_and_keeps_local_failure_report(
-    tmp_path, fake_environment, monkeypatch
+@pytest.mark.parametrize("b1_fallback", [False, True])
+def test_login_failure_preserves_strict_training_or_completes_b1_locally(
+    tmp_path, fake_environment, monkeypatch, b1_fallback
 ):
     audit = audited_dataset(tmp_path)
     monkeypatch.setattr("hide_duck.config.load_environment", lambda: None)
@@ -357,16 +358,19 @@ def test_login_failure_prevents_training_and_keeps_local_failure_report(
         ),
     )
     FakeYOLO.calls = []
-    with pytest.raises(RuntimeError, match="wandb login"):
-        baseline.train_baseline(
-            Path(audit["data_yaml"]),
-            output=tmp_path / "runs",
-            model_factory=FakeYOLO,
-            dataset_validator=lambda *args, **kwargs: audit,
-            torch_module=hardware(),
-            tracking="online",
-            wandb_entity="team",
-        )
-    assert not FakeYOLO.calls
+    options = dict(output=tmp_path / "runs", model_factory=FakeYOLO,
+                   dataset_validator=lambda *args, **kwargs: audit, torch_module=hardware(),
+                   tracking="online", wandb_entity="team", allow_local_tracking_fallback=b1_fallback)
+    if b1_fallback:
+        baseline.train_baseline(Path(audit["data_yaml"]), **options)
+    else:
+        with pytest.raises(RuntimeError, match="wandb login"):
+            baseline.train_baseline(Path(audit["data_yaml"]), **options)
     report = json.loads(next((tmp_path / "runs").glob("*/run.json")).read_text())
-    assert report["status"] == "failed"
+    if b1_fallback:
+        assert report["status"] == "complete"
+        assert report["tracking"]["mode"] == "disabled" and report["tracking"]["requested_mode"] == "online"
+        assert Path(report["best_checkpoint"]).is_file() and report["validation"]["metrics"]
+    else:
+        assert not FakeYOLO.calls
+        assert report["status"] == "failed"

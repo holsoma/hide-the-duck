@@ -25,6 +25,10 @@ if [[ ! -x "$python_bin" ]]; then
   exit 1
 fi
 export PYTORCH_ENABLE_MPS_FALLBACK=1
+if [[ "$mode" == b1-release || "$mode" == report ]]; then
+  export WANDB_ENTITY="${WANDB_ENTITY:-monkeyyey-singapore-institute-of-technology}"
+  export WANDB_PROJECT="${WANDB_PROJECT:-hide-the-duck}"
+fi
 case "$mode" in
   b1-release)
     if [[ ! -f data/b1-labelled-175-v1/data.yaml ]]; then
@@ -33,8 +37,6 @@ case "$mode" in
     if [[ ! -f data/diagnostic/v2/data.yaml ]]; then
       "$python_bin" scripts/download_diagnostic.py
     fi
-    export WANDB_ENTITY="${WANDB_ENTITY:-monkeyyey-singapore-institute-of-technology}"
-    export WANDB_PROJECT="${WANDB_PROJECT:-hide-the-duck}"
     exec "$python_bin" -m hide_duck.detection.diagnostic train-b1 --released --allow-pending-review "$@"
     ;;
   audit) exec "$python_bin" -m hide_duck.detection.diagnostic audit "$@" ;;

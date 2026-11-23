@@ -6,6 +6,7 @@ import argparse
 import hashlib
 import importlib.metadata
 import json
+import logging
 import os
 import platform
 import re
@@ -18,6 +19,8 @@ from pathlib import Path
 from typing import Any
 
 import yaml
+
+from hide_duck.tracking.wandb import WandbStartError
 
 ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_CONFIG = ROOT / "configs" / "baseline.yaml"
@@ -354,7 +357,7 @@ def train_baseline(
     checkpoint: str | Path | None = None, model_factory: Callable | None = None,
     dataset_validator: Callable | None = None, torch_module: Any = None,
     tracking: str | None = None, wandb_project: str | None = None,
-    wandb_entity: str | None = None,
+    wandb_entity: str | None = None, allow_local_tracking_fallback: bool = False,
 ) -> dict:
     """Audit data, fine-tune a generic pretrained detector, then validate best.pt."""
     audit = _audit_dataset(Path(data), reviews, dataset_validator)
@@ -414,11 +417,21 @@ def train_baseline(
         )
         report["status"] = "training"
         _write_json(report_file, report)
-        tracker = _start_tracking(run, effective, audit, report)
+        try:
+            tracker = _start_tracking(run, effective, audit, report)
+        except WandbStartError as error:
+            if options["mode"] != "online" or not allow_local_tracking_fallback:
+                raise
+            report["tracking"] = {"requested_mode": "online", "mode": "disabled",
+                                  "project": options["project"], "entity": options.get("entity"),
+                                  "error_type": type(error.__cause__ or error).__name__}
+            logging.getLogger(__name__).warning(
+                "%s Continuing B1 training locally. Metrics and checkpoints will be saved in %s.",
+                error, run)
         if tracker:
             tracker.attach(model)
             report["tracking"] = tracker.info()
-            _write_json(report_file, report)
+        _write_json(report_file, report)
         model.train(
             data=str(data_yaml), project=str(run), name="train", exist_ok=False, **arguments
         )

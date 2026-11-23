@@ -13,6 +13,10 @@ from typing import Any
 LOGGER = logging.getLogger(__name__)
 
 
+class WandbStartError(RuntimeError):
+    """W&B could not initialise a run."""
+
+
 def _public_run_details(report: dict) -> dict:
     """Copy only declared counters and hashes, never raw source audits or paths."""
     def integer(value):
@@ -151,13 +155,15 @@ class WandbTracker:
                 settings=sdk.Settings(init_timeout=30, console="off", disable_code=True),
             )
         except Exception as error:
-            raise RuntimeError(
-                f"W&B {options['mode']} logging could not start ({type(error).__name__}). "
+            raise WandbStartError(
+                f"W&B {options['mode']} logging could not start for "
+                f"{options.get('entity') or '(default entity)'}/{options['project']} "
+                f"({type(error).__name__}). "
                 "Check the W&B SDK's local logs. Online mode requires wandb login "
                 "and a valid project/entity. Local run files were retained."
             ) from error
         if self.run is None or self.run.disabled:
-            raise RuntimeError("W&B did not start an active run. Check W&B settings.")
+            raise WandbStartError("W&B did not start an active run. Check W&B settings.")
         self.run.define_metric("epoch")
         self.run.define_metric("*", step_metric="epoch")
 
