@@ -84,7 +84,7 @@
       <div class="period-detail">
         <a class="period-image" href="assets/flux2-klein/small-clutter.jpg" aria-label="Enlarge image: A synthetic training candidate from the clutter trial"><img src="assets/flux2-klein/small-clutter.jpg" alt="A synthetic training candidate from the clutter trial" width="500" height="330" loading="lazy"></a>
         <ul class="archive-notes">
-          <li><details><summary>Change the comparison</summary><div><p>Counting generated images could not tell us whether targeting an error helped. We fixed both batch sizes at 40 and started each run from the same B1 weights.</p></div></details></li>
+          <li><details><summary>Change the comparison</summary><div><p>Counting generated images could not tell us whether targeting an error helped. We planned two 40-image batches, with both training runs starting from the same B1 weights.</p></div></details></li>
           <li><details><summary>Separate general and targeted images</summary><div><p>Choose the general batch independently of diagnostic errors. For the targeted batch, favour the recurring condition and retain ordinary or duck-free examples.</p></div></details></li>
           <li><details><summary>Match the training settings</summary><div><p>Hold the number of updates, batch size, learning rate and transformations constant. Record shared images and prompts so the selection can be reproduced.</p><a class="reading-link" href="index.html#feedback-loop">View the batch diagram <span aria-hidden="true">↗</span></a></div></details></li>
         </ul>
@@ -102,14 +102,55 @@
       </div>
     </details>
     <details class="period" id="interpret">
-      <summary><span class="period-date">November</span><img class="period-thumb" src="assets/timeline/bicycle-clear-index.jpg" alt="" decoding="sync" width="96" height="58"><strong>Explain a recurring miss</strong><span class="disclosure" aria-hidden="true"></span></summary>
+      <summary><span class="period-date">24 November</span><img class="period-thumb" src="assets/timeline/week8/bicycle-cam.jpg" alt="" width="96" height="58"><strong>Explain two obscured misses</strong><span class="disclosure" aria-hidden="true"></span></summary>
       <div class="period-detail">
-        <a class="period-image" href="assets/walkthrough/bicycle-clear.jpg" aria-label="Enlarge image: The same bicycle setup with the duck’s head visible"><img src="assets/walkthrough/bicycle-clear.jpg" alt="The same bicycle setup with the duck’s head visible" width="500" height="330" loading="lazy"></a>
-        <ul class="archive-notes">
-          <li><details><summary>Check misses across setups</summary><div><p>Group B1 misses by condition, compare with ordinary views and choose one repeated weakness. A single difficult photograph cannot establish a pattern.</p></div></details></li>
-          <li><details><summary>Test the Grad-CAM explanation</summary><div><p>For a hidden-head hypothesis, inspect the matched box score on a clear view. Cover equal areas of head, body and background and compare the score changes.</p><p class="archive-slot">Grad-CAM and occlusion panel <span>Placeholder</span></p></div></details></li>
-          <li><details><summary>Check small ducks by size</summary><div><p>Measure the duck at the detector’s input resolution. A heatmap covering the entire duck gives little information about individual features.</p></div></details></li>
-        </ul>
+        <figure class="cam-sheet">
+          <div class="cam-pair">
+            <h3>Missed</h3>
+            <a href="assets/timeline/week8/bicycle-comparison.jpg"><img src="assets/timeline/week8/bicycle-cam.jpg" alt="Heatmap on the duck fragment beneath a bicycle handlebar cover" width="188" height="188" loading="lazy"><span>Bicycle <b>0.133</b></span></a>
+            <a href="assets/timeline/week8/poles-comparison.jpg"><img src="assets/timeline/week8/poles-cam.jpg" alt="Heatmap on the blurred duck between poles" width="188" height="188" loading="lazy"><span>Poles <b>0.114</b></span></a>
+          </div>
+          <div class="cam-pair">
+            <h3>Detected</h3>
+            <a href="assets/timeline/week8/pipe-comparison.jpg"><img src="assets/timeline/week8/pipe-cam.jpg" alt="Heatmap on the visible duck beside a pipe" width="188" height="188" loading="lazy"><span>Pipe <b>0.703</b></span></a>
+            <a href="assets/timeline/week8/leaves-comparison.jpg"><img src="assets/timeline/week8/leaves-cam.jpg" alt="Heatmap on the duck partly hidden by leaves" width="188" height="188" loading="lazy"><span>Leaves <b>0.625</b></span></a>
+          </div>
+          <figcaption>Cyan outlines the labelled duck. Each heatmap has its own colour scale. Select a crop to see the full photo and its clear view.</figcaption>
+        </figure>
+        <div class="evidence-notes">
+          <h3>Why both boxes fell short</h3>
+          <p>B1 detected <strong>8 of 10 head-obscured ducks</strong>. In the two misses, B1 placed a box over the visible fragment, but its confidence fell below the <strong>0.25</strong> detection threshold. Grad-CAM peaked inside the labelled duck in both misses and seven of the eight detections.</p>
+          <table class="mask-results">
+            <caption>Week 8 occlusion experiment</caption>
+            <thead><tr><th scope="col">Patch on clear photo</th><th scope="col">Head</th><th scope="col">Body</th><th scope="col">Background</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Grey</th><td>9/10</td><td>4/10</td><td>10/10</td></tr>
+              <tr><th scope="row">Local mean colour</th><td>10/10</td><td>10/10</td><td>10/10</td></tr>
+            </tbody>
+          </table>
+          <p>We covered equal areas in the ten clear photos and counted how many ducks B1 still detected. The grey body patch disrupted the most detections. Filling the same patches with the average colour of the pixels underneath kept all ten ducks detectable at every position.</p>
+          <p>The two misses also had the smallest visible duck areas. These photos alone cannot tell us how much of the score drop came from head cover, size or blur.</p>
+          <a class="reading-link" href="diagnostic.html?category=head-occluded">See all ten obscured views <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </details>
+    <details class="period" id="lookalikes">
+      <summary><span class="period-date">24 November</span><img class="period-thumb" src="assets/timeline/week8/yellow-block.jpg" alt="" width="96" height="58"><strong>Target duck lookalikes</strong><span class="disclosure" aria-hidden="true"></span></summary>
+      <div class="period-detail">
+        <figure class="false-alarm">
+          <img src="assets/timeline/week8/yellow-block.jpg" alt="B1’s red prediction box around a rounded yellow block in a duck-free photo" width="640" height="512" loading="lazy">
+          <figcaption>Rounded yellow block <b>0.987</b></figcaption>
+          <a class="reading-link" href="assets/timeline/week8/false-boxes.jpg">Inspect all 16 false boxes <span aria-hidden="true">↗</span></a>
+        </figure>
+        <div class="evidence-notes">
+          <h3>What B1 mistook for ducks</h3>
+          <p>B1 found <strong>71 of 75 labelled ducks</strong> across 80 diagnostic photos. It also returned <strong>16 false boxes</strong>. Six appeared in three duck-free photos, including the yellow block. Two more landed on nearby objects in photos with ducks. Of the rest, four were duplicates, two covered part of a labelled duck and two marked a window reflection.</p>
+          <p>The block scored higher than either missed duck. Raising the threshold enough to remove it would also discard genuine detections. Our next batch will test whether examples of duck-like objects in new surroundings can reduce false alarms while preserving detections of partly hidden ducks.</p>
+          <ul class="archive-notes">
+            <li><details><summary>Compare two synthetic batches</summary><div><p>Start both candidates from B1. Each 40-image batch will share 20 images containing ducks, including partly hidden ducks, and five ordinary duck-free images. For the remaining 15, use varied duck-free scenes in one batch and duck-free lookalikes in the other. Keep the training settings equal.</p></div></details></li>
+            <li><details><summary>Test on real photos</summary><div><p>B1 raised no false alarms on the eight duck-free photos in the 50-photo validation set. Freeze a fresh set of real duck-free scenes with lookalikes before training. Count false alarms there, and compare ordinary and obscured duck detections on the existing 50 at the same threshold. Keep B1 if the trade-off is poor.</p></div></details></li>
+          </ul>
+        </div>
       </div>
     </details>
     <details class="period" id="retraining">
