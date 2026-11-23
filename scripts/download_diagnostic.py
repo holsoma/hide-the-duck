@@ -24,9 +24,9 @@ def main() -> None:
     args = parser.parse_args()
     if args.b1:
         release = json.loads((ROOT / "experiments/b1-labelled-v1/release.json").read_text("utf-8"))
-        tag, filename = release["tag"], "b1-real-v1.zip"
+        tag, filename = release["tag"], "b1-labelled-175-v1.zip"
         expected = release["assets"][filename]["sha256"]
-        destination, folder, extras = ROOT / "data", "b1-real-v1", set()
+        destination, folder, extras = ROOT / "data", Path(filename).stem, set()
     else:
         tag, filename = TAG, TAG + ".zip"
         checksum = (ROOT / "experiments/diagnostic-v2/SHA256SUMS.txt").read_text("utf-8")

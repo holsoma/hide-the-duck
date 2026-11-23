@@ -32,7 +32,7 @@ model training or an unattended generation service.
 | Model | Training | Status |
 | --- | --- | --- |
 | B0 | Existing YOLO11n baseline, trained on 45 real images | Completed; preserve its checkpoint |
-| B1 | Same architecture, 111 real training photos in the first release and 50 real validation photos for checkpoint selection | Dataset released |
+| B1 | Same architecture, 125 training photographs (14 lightly edited) and 50 real validation photos for checkpoint selection | Dataset released |
 | B1 + general synthetic | Start independently from B1; fine-tune on 40 reviewed, varied synthetic images | Planned comparison |
 | B1 + targeted synthetic | Start independently from B1; fine-tune on 40 reviewed synthetic images selected around B1 diagnostic failures | Planned candidate |
 
@@ -79,8 +79,8 @@ classes. The detector still predicts one class, duck.
    generation dates, source identities and labels. Complete independent review.
 2. Collect, annotate and review the 80 diagnostic photographs. Evaluate B0 and
    retain successes, missing boxes, false detections and poor box placement.
-3. Train B1 on the 111 real training photos in the first release. They include
-   66 new photos. Use the 50 real validation photos for checkpoint selection and
+3. Train B1 on the 125 training photos in the first release. They include
+   80 new photos. Use the 50 real validation photos for checkpoint selection and
    keep the final test sealed.
 4. Evaluate B1 on the same diagnostic version. Write one or two
    [generation rationales](generation-rationale.md) supported by counts and

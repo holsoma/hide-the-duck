@@ -118,6 +118,8 @@ def markdown(summary: dict) -> str:
             if counts := training.get("image_counts"):
                 lines.append(f"The run used {counts['train']} reviewed real training images "
                              f"and {counts['val']} reviewed real validation images.")
+            if edited := training.get("edited_training_photographs"):
+                lines.append(f"The training set includes {edited} lightly edited photographs.")
             if metrics := training.get("validation_metrics"):
                 lines += ["", "Best checkpoint on real validation", "",
                           "| Precision | Recall | mAP50 | mAP50-95 |",
@@ -158,6 +160,8 @@ def write_report(paths: list[Path], output: Path) -> dict:
                 "run_url", "dataset_fingerprint", "starting_checkpoint_sha256", "arguments", "history")}
             if "image_counts" in source:
                 public["training"]["image_counts"] = source["image_counts"]
+            if "edited_training_photographs" in source:
+                public["training"]["edited_training_photographs"] = source["edited_training_photographs"]
             if metrics := source.get("validation", {}).get("metrics"):
                 public["training"]["validation_metrics"] = {
                     k: metrics[k] for k in ("precision", "recall", "map50", "map50_95")}

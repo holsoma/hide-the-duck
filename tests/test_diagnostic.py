@@ -324,7 +324,8 @@ def test_remote_report_is_aggregate_only_and_reuses_the_existing_report(tmp_path
     assert diagnostic_report.publish_report(tmp_path, sdk=sdk, reports_sdk=reports) == first
     assert calls["inits"] == 1
     summary["models"]["B1"] = copy.deepcopy(summary["models"]["B0"])
-    summary["models"]["B1"]["training"] = {"image_counts": {"train": 111, "val": 50},
+    summary["models"]["B1"]["training"] = {"image_counts": {"train": 125, "val": 50},
+                                           "edited_training_photographs": 14,
                                            "history": [{"epoch": 1, "metrics/mAP50(B)": .42}]}
     diagnostic.baseline._write_json(tmp_path / "summary.json", summary)
     diagnostic_report.publish_report(tmp_path, sdk=sdk, reports_sdk=reports)
@@ -332,3 +333,4 @@ def test_remote_report_is_aggregate_only_and_reuses_the_existing_report(tmp_path
     assert calls["existing"] == [Report.url]
     uploaded = json.loads((tmp_path / "aggregate-summary.json").read_text())
     assert uploaded["models"]["B1"]["training"]["history"][0]["metrics/mAP50(B)"] == .42
+    assert uploaded["models"]["B1"]["training"]["edited_training_photographs"] == 14

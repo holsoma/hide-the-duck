@@ -1,4 +1,4 @@
-# The v1 release trains on 111 real images and validates on 50.
+# The v1 release trains on 125 photographs (14 lightly edited) and validates on 50.
 experiment:
   name: b1-real
   stage: b1-real

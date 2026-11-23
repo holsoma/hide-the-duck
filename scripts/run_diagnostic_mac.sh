@@ -27,7 +27,7 @@ fi
 export PYTORCH_ENABLE_MPS_FALLBACK=1
 case "$mode" in
   b1-release)
-    if [[ ! -f data/b1-real-v1/data.yaml ]]; then
+    if [[ ! -f data/b1-labelled-175-v1/data.yaml ]]; then
       "$python_bin" scripts/download_diagnostic.py --b1
     fi
     if [[ ! -f data/diagnostic/v2/data.yaml ]]; then

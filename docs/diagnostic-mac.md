@@ -51,12 +51,14 @@ validation and rerun both models if it changes.
 
 ## Train B1 and update the report
 
-The release contains **111 real training photos and 50 real validation photos**.
+The release contains **125 training photos and 50 validation photos** in one ZIP.
 The 55 pilot photos keep their original labels and assignments. The new batch adds
-66 training photos from ten setups, including five CG15 carpark photos, and 40
-validation photos from five setups. A separate asset contains the 14 annotated
-synthetic images. The [release manifest](../experiments/b1-labelled-v1/release.json)
-records the file checksums and the number of new photos per group.
+80 training photos from ten setups and 40 validation photos from five setups.
+All eight CG15 carpark photos belong to training. The contributor confirmed that
+14 training images are lightly edited photographs. Each carries an
+`imageOrigin` value of `edited-photograph` in the annotations.
+The [release manifest](../experiments/b1-labelled-v1/release.json) records the
+archive checksum and the number of new photos per group.
 
 From the repository on the Mac, use Python 3.11 and GitHub CLI with access to the
 private repository. Sign in to W&B with an account that can edit the existing report.

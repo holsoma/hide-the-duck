@@ -22,7 +22,7 @@ SETTINGS = {"confidence": 0.25, "match_iou": 0.5, "confidence_floor": 0.001,
             "batch_size": 1, "rect": False, "augment": False}
 OVERLAY_STYLE = "dotted-truth-solid-prediction-v1"
 B1_RELEASE = baseline.ROOT / "experiments/b1-labelled-v1/release.json"
-B1_RELEASE_DATA = baseline.ROOT / "data/b1-real-v1/data.yaml"
+B1_RELEASE_DATA = baseline.ROOT / "data/b1-labelled-175-v1/data.yaml"
 
 
 def localise_errors(records: list[dict], predictions: list[dict], confidence: float) -> list[dict]:
@@ -248,6 +248,9 @@ def evaluate(*, data: Path = DEFAULT_DATA, role: str = "B0", checkpoint: Path | 
         record["training"] = None if training is None else {
             "run_url": training.get("tracking", {}).get("url"),
             "image_counts": {split: b1_data["counts"][split]["images"] for split in ("train", "val")},
+            "edited_training_photographs": sum(r["split"] == "train" and
+                                               r.get("imageOrigin") == "edited-photograph"
+                                               for r in b1_data["records"]),
             "dataset_fingerprint": training["dataset_fingerprint"],
             "starting_checkpoint_sha256": training["starting_checkpoint_sha256"],
             "arguments": training["training_arguments"], "validation": training["validation"],
