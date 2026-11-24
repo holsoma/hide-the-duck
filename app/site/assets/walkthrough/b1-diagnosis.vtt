@@ -1,25 +1,33 @@
 WEBVTT
 
-00:00:00.000 --> 00:00:08.000
-We want fewer false alarms on duck lookalikes, and we still want to find partly hidden ducks.
+00:00:00.000 --> 00:00:06.000
+We check recent photos for lookalikes
+that fool B1 and ducks it misses.
 
-00:00:08.000 --> 00:00:16.000
-These photos represent recent field images. B1 confidently called this yellow block a duck.
+00:00:06.000 --> 00:00:09.500
+Across three duck-free photos,
+B1 raised six false alarms.
 
-00:00:16.000 --> 00:00:24.000
-B1 missed the duck at the bicycle. Beside the pipe, it detected another partly hidden duck.
+00:00:09.500 --> 00:00:13.000
+This yellow block got the highest score.
 
-00:00:24.000 --> 00:00:32.000
-Both misses lit up inside the label. A bright heatmap can still come with a low detection score.
+00:00:13.000 --> 00:00:16.500
+B1 missed the duck under the handlebar.
 
-00:00:32.000 --> 00:00:37.000
-Covering the body with grey disrupted more detections than covering the head.
+00:00:16.500 --> 00:00:20.000
+It picked out the one beside the pipe.
 
-00:00:37.000 --> 00:00:42.000
-When the patch matched the local colour, all ten ducks stayed detectable.
+00:00:20.000 --> 00:00:23.500
+The two misses had the smallest visible fragments.
 
-00:00:42.000 --> 00:00:48.000
-We’ll train on separate lookalikes, then check false alarms and hidden ducks on real photos.
+00:00:23.500 --> 00:00:27.000
+Their heatmaps peaked on the ducks,
+but their scores stayed low.
 
-00:00:48.000 --> 00:00:54.000
-B1 found six of seven blue ducks. New toy colours can appear after deployment.
+00:00:27.000 --> 00:00:32.000
+Grey head masks left nine detections.
+Body masks left four.
+
+00:00:32.000 --> 00:00:36.000
+Matching the patch to the local colour
+kept all ten.
