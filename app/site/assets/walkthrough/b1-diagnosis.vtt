@@ -25,9 +25,9 @@ Their heatmaps peaked on the ducks,
 but their scores stayed low.
 
 00:00:27.000 --> 00:00:32.000
-Grey head masks left nine detections.
-Body masks left four.
+With the grey square on the head,
+B1 still found nine of the ten ducks.
 
 00:00:32.000 --> 00:00:36.000
-Matching the patch to the local colour
-kept all ten.
+Covering the body had a bigger effect.
+B1 found only four.

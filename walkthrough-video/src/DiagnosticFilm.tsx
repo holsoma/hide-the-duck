@@ -5,6 +5,9 @@ import pipe from "../../app/site/assets/timeline/week8/pipe-cam.jpg";
 import poles from "../../app/site/assets/timeline/week8/poles-cam.jpg";
 import leaves from "../../app/site/assets/timeline/week8/leaves-cam.jpg";
 import block from "../../app/site/assets/timeline/week8/yellow-block.jpg";
+import headMask from "./assets/cg02-head-mask.jpg";
+import bodyMask from "./assets/cg02-body-mask.jpg";
+import backgroundMask from "./assets/cg02-context-mask.jpg";
 import "./film.css";
 
 function Slide({ title, note, children }: { title: string; note: string; children: ReactNode }) {
@@ -57,14 +60,21 @@ export function DiagnosticFilm() {
       </Slide>
     </Series.Sequence>
     <Series.Sequence name="Mask a clear duck" durationInFrames={9 * fps} premountFor={fps}>
-      <Slide title="Does B1 need the head?" note="With local mean-colour patches · 10 of 10 detections at every position">
+      <Slide title="Does B1 need the head?" note="When the square matched the average colour underneath, B1 found all ten ducks in every position.">
         <div className="masks">
-          <strong>Ducks still detected with a grey patch</strong>
-          {[["Head", 9], ["Body", 4], ["Background", 10]].map(([region, count]) =>
-            <div className="mask-row" key={region}>
-              <span>{region}</span><div className="bar"><i style={{width: String(Number(count) * 10) + "%"}} /></div><b>{count}/10</b>
-            </div>)}
-          <small>Same grey square size on each photo</small>
+          <p>B1 found all 10 ducks. We tested each photo again with one grey square at a time.</p>
+          <div className="mask-examples">
+            {[
+              {image:headMask, label:"On the head", found:9},
+              {image:bodyMask, label:"On the body", found:4},
+              {image:backgroundMask, label:"Beside the duck", found:10},
+            ].map(({image, label, found}) => (
+              <figure key={label}>
+                <Img src={image} alt={`Grey square ${label.toLowerCase()}`} />
+                <figcaption>{label}<strong>{found} of 10 found</strong></figcaption>
+              </figure>
+            ))}
+          </div>
         </div>
       </Slide>
     </Series.Sequence>
