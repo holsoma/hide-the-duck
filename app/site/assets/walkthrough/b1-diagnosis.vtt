@@ -1,33 +1,39 @@
 WEBVTT
 
-00:00:00.000 --> 00:00:06.000
+00:00:00.320 --> 00:00:04.920
 We check recent photos for lookalikes
 that fool B1 and ducks it misses.
 
-00:00:06.000 --> 00:00:09.500
-Across three duck-free photos,
+00:00:05.760 --> 00:00:07.860
 B1 raised six false alarms.
 
-00:00:09.500 --> 00:00:13.000
+00:00:08.000 --> 00:00:09.830
 This yellow block got the highest score.
 
-00:00:13.000 --> 00:00:16.500
+00:00:10.760 --> 00:00:12.790
 B1 missed the duck under the handlebar.
 
-00:00:16.500 --> 00:00:20.000
-It picked out the one beside the pipe.
+00:00:13.260 --> 00:00:15.430
+However, it picked out the one
+beside the pipe.
 
-00:00:20.000 --> 00:00:23.500
-The two misses had the smallest visible fragments.
+00:00:16.300 --> 00:00:18.950
+The two misses had the smallest
+visible fragments.
 
-00:00:23.500 --> 00:00:27.000
+00:00:19.430 --> 00:00:22.810
 Their heatmaps peaked on the ducks,
 but their scores stayed low.
 
-00:00:27.000 --> 00:00:32.000
-With the grey square on the head,
-B1 still found nine of the ten ducks.
+00:00:23.950 --> 00:00:26.250
+Some ducks were occluded by a grey square.
 
-00:00:32.000 --> 00:00:36.000
+00:00:26.700 --> 00:00:29.950
+On the head, B1 still found
+nine of the ten ducks.
+
+00:00:30.850 --> 00:00:32.960
 Covering the body had a bigger effect.
-B1 found only four.
+
+00:00:33.030 --> 00:00:34.600
+B1 only found four.
