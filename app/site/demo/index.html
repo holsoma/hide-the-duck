@@ -26,13 +26,25 @@
         </div>
       </div>
     </header>
-<main id="main" class="wrap demo-main"><header class="page-lead"><p class="category">Presenter dashboard</p><h1>Retraining run</h1><p id="demo-pass">B1 run record · Placeholder</p></header>
+<main id="main" class="wrap demo-main"><header class="page-lead"><p class="category">Presenter dashboard</p><h1>Retraining run</h1><p id="demo-pass">End-to-end run pending</p></header>
 <section class="connection-bar" aria-label="Scoring connection"><label for="demo-server">Local scoring server</label><input id="demo-server" type="url" value="http://127.0.0.1:8000" spellcheck="false"><button id="demo-connect" type="button" class="outline-button">Connect</button><p role="status" id="demo-status">Disconnected. Recorded evidence is available below.</p></section>
 <ol class="demo-stages">
-<li><div><span class="category" id="diagnostic-state">Placeholder</span><h2>Diagnose</h2><p>Run the saved B1 detector on 80 labelled real photos. Compare misses across physical setups.</p></div><div class="stage-body"><div id="record-diagnostic"><p>Diagnostic results placeholder.</p></div><a class="reading-link" href="../diagnostic.html">Open the diagnostic gallery</a><button class="primary-button" data-score="diagnostic" disabled>Run live diagnostics</button><div id="live-diagnostic" role="status"></div></div></li>
-<li><div><span class="category" id="generation-state">Placeholder</span><h2>Generate and review</h2><p>Trace one synthetic candidate through its brief, prompt and human review.</p></div><div class="stage-body"><div id="record-generation"><p>Generation brief and candidate placeholder.</p></div><div id="record-review"><p>Image review record placeholder.</p></div></div></li>
+<li id="diagnose"><div><span class="category" id="diagnostic-state">B1 diagnostic</span><h2>Diagnose</h2><p>Inspect a recorded example from the 80-photo diagnostic set. Connect the scoring server to replay B1 on your registered images.</p></div>
+<div class="stage-body">
+  <figure class="demo-film"><figcaption>Recorded B1 Grad-CAM · 45 seconds</figcaption>
+    <video class="diagnosis-film" controls playsinline preload="none" width="1080" height="600" poster="../assets/walkthrough/b1-diagnosis.jpg" aria-label="B1 Grad-CAM, masking and duck lookalikes">
+              <source src="../assets/walkthrough/b1-diagnosis.mp4" type="video/mp4">
+              <track kind="captions" srclang="en" label="English" src="../assets/walkthrough/b1-diagnosis.vtt">
+              <a href="../assets/walkthrough/b1-diagnosis.mp4">Watch the B1 slideshow</a>
+            </video>
+  </figure>
+  <p>The two missed ducks drew heatmap peaks inside their labels. A rounded yellow block drew a false box at 0.987. The next batch tests whether duck-free lookalikes reduce those alarms.</p>
+  <a class="reading-link" href="../timeline.html#interpret">Inspect the heatmaps</a> · <a class="reading-link" href="../diagnostic.html">Open the diagnostic gallery</a>
+  <div id="record-diagnostic"></div><button class="primary-button" data-score="diagnostic" disabled>Run live diagnostics</button><div id="live-diagnostic" role="status"></div>
+</div></li>
+<li><div><span class="category" id="generation-state">Placeholder</span><h2>Generate and review</h2><p>Check that a generated lookalike scene contains the intended object and no duck. Accept it with empty labels or reject it.</p></div><div class="stage-body"><div id="record-generation"><p>Generation brief and candidate placeholder.</p></div><div id="record-review"><p>Image review record placeholder.</p></div></div></li>
 <li><div><span class="category" id="training-state">Placeholder</span><h2>Retrain</h2><p>Identify the starting weights, approved training batch and resulting checkpoint.</p></div><div class="stage-body" id="record-training"><p>Approved batch and checkpoint placeholder.</p></div></li>
-<li><div><span class="category" id="evaluation-state">Placeholder</span><h2>Evaluate and decide</h2><p>Compare B1 and its candidate on the same 50 validation photos at a shared confidence threshold.</p></div><div class="stage-body"><div id="record-evaluation"><p>Validation and release record placeholder.</p></div><button class="primary-button" data-score="validation" disabled>Run live validation</button><div id="live-validation" role="status"></div></div></li></ol>
+<li><div><span class="category" id="evaluation-state">Placeholder</span><h2>Evaluate and decide</h2><p>Use the 50 real validation photos to check duck detections. Compare false alarms separately on fresh real lookalike scenes at the same threshold.</p></div><div class="stage-body"><div id="record-evaluation"><p>Validation and release record placeholder.</p></div><button class="primary-button" data-score="validation" disabled>Run live validation</button><div id="live-validation" role="status"></div></div></li></ol>
 <details class="presenter-notes"><summary>Presenter notes</summary><p>Connect to the local service and repeat B1’s diagnostic. Open the saved prompt, approval and checkpoint from the completed pass. Score the candidate and B1 live, then explain the original release decision. If scoring is unavailable, use the recorded results labelled with their run ID.</p><pre><code>python app/serve.py --demo-config path/to/local-run.json</code></pre><p>If your browser blocks the connection, use the dashboard served by the same local service at <a href="http://127.0.0.1:8000/demo/">127.0.0.1:8000/demo/</a>.</p></details></main>
 <footer class="wrap journal-footer"><a class="wordmark" href="../index.html">HIDE THE DUCK</a><span>AAI3001 · Computer Vision and Deep Learning</span><a href="../guide/">User guide</a></footer>
 </body></html>

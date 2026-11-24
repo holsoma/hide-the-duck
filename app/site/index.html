@@ -29,10 +29,10 @@
 <main id="main" class="wrap workflow-edition">
   <header class="cover">
     <h1 id="project-title"><img src="assets/hide-the-duck-wordmark.png" srcset="assets/wordmark-480.png 480w, assets/wordmark-800.png 800w, assets/hide-the-duck-wordmark.png 1287w" sizes="(max-width: 1348px) 92vw, 1240px" alt="Hide the Duck" width="1287" height="270" fetchpriority="high"></h1>
-    <div class="cover-copy"><p class="cover-question">How do you retrain a detector when the ducks it misses are the hardest to photograph?</p><a class="primary-button" href="#walkthrough">Explore the walkthrough <span aria-hidden="true">↓</span></a></div>
+    <div class="cover-copy"><p class="cover-question">How can synthetic data help when the scenes that confuse a detector are hard to collect?</p><a class="primary-button" href="#walkthrough">Explore the walkthrough <span aria-hidden="true">↓</span></a></div>
   </header>
   <section class="walkthrough" id="walkthrough" aria-labelledby="walkthrough-title">
-    <div class="walkthrough-heading"><h2 id="walkthrough-title">MLOps walkthrough</h2><p>We use B1’s misses to choose synthetic training images, then test what changed on real photos.</p></div>
+    <div class="walkthrough-heading"><h2 id="walkthrough-title">MLOps walkthrough</h2><p>Follow B1 from a missed duck and a false alarm to the next training batch. Real photos decide whether retraining helped.</p></div>
     <div class="walkthrough-layout">
       <nav class="chapter-index" aria-label="Walkthrough chapters">
         <a href="#diagnose"><span class="chapter-number">01</span><span>Find recurring misses</span><span class="chapter-arrow" aria-hidden="true">↗</span></a>
@@ -42,44 +42,57 @@
       </nav>
       <div class="chapter-screen">
         <article class="chapter" id="diagnose" aria-labelledby="diagnose-title">
-          <figure class="clip" data-workflow-clip="" data-captions="" data-poster="assets/walkthrough/bicycle-clear.jpg">
-            <div class="clip-bar"><span>Chapter 01 / 04</span><span class="clip-status"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="3" width="16" height="14" rx="1"/><path d="M6 3v14m8-14v14M2 7h4m-4 6h4m8-6h4m-4 6h4"/></svg> Video placeholder</span></div>
-            <div class="clip-frame"><div class="photo-pair"><figure><img src="assets/walkthrough/bicycle-clear.jpg" srcset="assets/walkthrough/bicycle-clear-small.jpg 480w, assets/walkthrough/bicycle-clear.jpg 826w" sizes="(max-width: 780px) 46vw, 405px" alt="The duck sits in front of a bicycle handlebar with its head visible" width="826" height="1100"><figcaption>Head visible</figcaption></figure><figure><img src="assets/walkthrough/bicycle-covered.jpg" srcset="assets/walkthrough/bicycle-covered-small.jpg 480w, assets/walkthrough/bicycle-covered.jpg 826w" sizes="(max-width: 780px) 46vw, 405px" alt="A black bicycle lock covers the head of the same duck" width="826" height="1100"><figcaption>Head covered</figcaption></figure></div><button type="button" class="zoom-control" id="detail-view" aria-label="Enlarge the ducks" title="Enlarge the ducks" aria-pressed="false" hidden><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 5 5M7.5 10h5"/><path class="zoom-plus" d="M10 7.5v5"/></svg></button></div>
+          <figure class="clip">
+            <div class="clip-bar"><span>Chapter 01 / 04</span><span>Grad-CAM · 45 seconds</span></div>
+            <video class="diagnosis-film" controls playsinline preload="none" width="1080" height="600" poster="assets/walkthrough/b1-diagnosis.jpg" aria-label="B1 Grad-CAM, masking and duck lookalikes">
+              <source src="assets/walkthrough/b1-diagnosis.mp4" type="video/mp4">
+              <track kind="captions" srclang="en" label="English" src="assets/walkthrough/b1-diagnosis.vtt">
+              <a href="assets/walkthrough/b1-diagnosis.mp4">Watch the B1 slideshow</a>
+            </video>
           </figure>
-          <div class="chapter-notes"><h3 id="diagnose-title">Find a pattern across setups</h3><p>Score B1 on 80 labelled photos. If hidden heads cause misses across setups, use Grad-CAM and compare the effect of masking the head, body and background.</p><dl><div><dt>Automated</dt><dd>Score the photos</dd></div><div><dt>Reviewer</dt><dd>Choose a condition</dd></div></dl></div>
+          <div class="chapter-notes">
+            <h3 id="diagnose-title">Read the heatmap</h3>
+            <p>Brighter areas show what contributed to the score of one proposed box. B1 highlighted the visible duck in both misses, but neither score reached 0.25. It detected eight other ducks with obscured heads.</p>
+            <p>Reviewing the false boxes gave us a training target. A duck-free photo of a yellow block scored 0.987. Can examples like this reduce false alarms while keeping partly hidden ducks detectable?</p>
+            <dl><div><dt>Automated</dt><dd>Score each labelled photo</dd></div><div><dt>Reviewer</dt><dd>Choose the training target</dd></div></dl>
+            <a class="reading-link" href="timeline.html#interpret">Inspect the four heatmaps and masking results</a>
+          </div>
+          <details class="original-views"><summary>Compare the original bicycle photos</summary>
+            <div class="clip-frame"><div class="photo-pair"><figure><img src="assets/walkthrough/bicycle-clear.jpg" srcset="assets/walkthrough/bicycle-clear-small.jpg 480w, assets/walkthrough/bicycle-clear.jpg 826w" sizes="(max-width: 780px) 46vw, 405px" alt="The duck sits in front of a bicycle handlebar with its head visible" width="826" height="1100"><figcaption>Head visible</figcaption></figure><figure><img src="assets/walkthrough/bicycle-covered.jpg" srcset="assets/walkthrough/bicycle-covered-small.jpg 480w, assets/walkthrough/bicycle-covered.jpg 826w" sizes="(max-width: 780px) 46vw, 405px" alt="A black bicycle lock covers the head of the same duck" width="826" height="1100"><figcaption>Head covered</figcaption></figure></div><button type="button" class="zoom-control" id="detail-view" aria-label="Enlarge the ducks" title="Enlarge the ducks" aria-pressed="false" hidden><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 5 5M7.5 10h5"/><path class="zoom-plus" d="M10 7.5v5"/></svg></button></div>
+          </details>
         </article>
         <article class="chapter" id="generate" aria-labelledby="generate-title">
-          <figure class="clip" data-workflow-clip="" data-captions="" data-poster="assets/flux2-klein/partial-occlusion.jpg">
+          <figure class="clip" data-workflow-clip="" data-captions="" data-poster="assets/timeline/week8/yellow-block.jpg">
             <div class="clip-bar"><span>Chapter 02 / 04</span><span class="clip-status"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="3" width="16" height="14" rx="1"/><path d="M6 3v14m8-14v14M2 7h4m-4 6h4m8-6h4m-4 6h4"/></svg> Video placeholder</span></div>
-            <div class="clip-frame"><div class="photo-pair generation-pair"><figure><img decoding="sync" src="assets/flux2-klein/partial-occlusion.jpg" width="768" height="768" alt="Generated toy duck beside a blue mug"><figcaption>Foreground object</figcaption></figure><figure><img decoding="sync" src="assets/flux2-klein/distant-target.jpg" width="768" height="768" alt="Generated scene from the distant-target trial"><figcaption>Distance trial</figcaption></figure></div></div>
+            <div class="clip-frame"><div class="photo-pair generation-pair"><figure><img decoding="sync" src="assets/timeline/week8/yellow-block.jpg" width="640" height="512" alt="B1 drew a box around a rounded yellow block"><figcaption>Real false alarm · block</figcaption></figure><figure><img decoding="sync" src="assets/diagnostic/b1/d46ebf8f192f1395.jpg" alt="B1 predictions in the duck-free ledge scene where it flagged a leaf"><figcaption>Real false alarms · ledge</figcaption></figure></div></div>
           </figure>
-          <div class="chapter-notes"><h3 id="generate-title">Generate the missing views</h3><p>Check the reviewed pool for the chosen condition. Generate missing views in new surroundings and save each prompt, seed and source image.</p><dl><div><dt>Automated</dt><dd>Generate candidates</dd></div><div><dt>Reviewer</dt><dd>Set the brief</dd></div></dl></div>
+          <div class="chapter-notes"><h3 id="generate-title">Choose duck-free lookalikes</h3><p>Check which lookalikes are missing from the reviewed pool. Generate rounded blocks, curved signs or curled leaves in new settings. Vary colour, scale and lighting. Record the prompt, seed and source for each image.</p><dl><div><dt>Automated</dt><dd>Generate candidates</dd></div><div><dt>Reviewer</dt><dd>Set the brief</dd></div></dl></div>
         </article>
         <article class="chapter" id="review" aria-labelledby="review-title">
-          <figure class="clip" data-workflow-clip="" data-captions="" data-poster="assets/diagnostic/b0/c4f74fa66e53657c.jpg">
+          <figure class="clip" data-workflow-clip="" data-captions="" data-poster="assets/diagnostic/b1/c4f74fa66e53657c.jpg">
             <div class="clip-bar"><span>Chapter 03 / 04</span><span class="clip-status"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="3" width="16" height="14" rx="1"/><path d="M6 3v14m8-14v14M2 7h4m-4 6h4m8-6h4m-4 6h4"/></svg> Video placeholder</span></div>
-            <div class="clip-frame"><div class="review-still"><figure><img decoding="sync" src="assets/diagnostic/b0/c4f74fa66e53657c.jpg" width="541" height="720" alt="Human annotation around the visible yellow part of the duck"><figcaption>Reviewed box · real example</figcaption></figure><ol aria-label="Review sequence"><li>Inspect the image</li><li>Correct the box</li><li>Accept or reject</li></ol></div></div>
+            <div class="clip-frame"><div class="review-still"><figure><img decoding="sync" src="assets/diagnostic/b1/c4f74fa66e53657c.jpg" width="541" height="720" alt="Human annotation around the visible yellow part of the duck"><figcaption>Reviewed box · real example</figcaption></figure><ol aria-label="Review sequence"><li>Inspect the image</li><li>Correct the box</li><li>Accept or reject</li></ol></div></div>
           </figure>
-          <div class="chapter-notes"><h3 id="review-title">Approve the training images</h3><p>Correct the proposed labels or reject the image. Approval resumes the run from the saved B1 weights.</p><dl><div><dt>Automated</dt><dd>Fine-tune from B1</dd></div><div><dt>Reviewer</dt><dd>Check every box</dd></div></dl></div>
+          <div class="chapter-notes"><h3 id="review-title">Approve the training images</h3><p>For a lookalike scene, confirm the intended object is visible and there is no duck. Accept it with an empty label file. In scenes with ducks, box every visible duck. Reject ambiguous images, then train each candidate from B1.</p><dl><div><dt>Automated</dt><dd>Fine-tune from B1</dd></div><div><dt>Reviewer</dt><dd>Check every box</dd></div></dl></div>
         </article>
         <article class="chapter" id="decide" aria-labelledby="decide-title">
           <figure class="clip" data-workflow-clip="" data-captions="" data-poster="assets/walkthrough/bicycle-covered.jpg">
             <div class="clip-bar"><span>Chapter 04 / 04</span><span class="clip-status"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="3" width="16" height="14" rx="1"/><path d="M6 3v14m8-14v14M2 7h4m-4 6h4m8-6h4m-4 6h4"/></svg> Video placeholder</span></div>
-            <div class="clip-frame"><div class="decision-still"><p>Validation record</p><table><caption class="visually-hidden">Validation results for each detector</caption><thead><tr><th scope="col">Measure</th><th scope="col">B1</th><th scope="col">General</th><th scope="col">Targeted</th></tr></thead><tbody><tr><th scope="row">Targeted misses</th><td>···</td><td>···</td><td>···</td></tr><tr><th scope="row">Ordinary ducks found</th><td>···</td><td>···</td><td>···</td></tr><tr><th scope="row">False alarms</th><td>···</td><td>···</td><td>···</td></tr></tbody></table><span class="record-slot">Validation counts and release decision not supplied</span></div></div>
+            <div class="clip-frame"><div class="decision-still"><p>Validation record</p><table><caption class="visually-hidden">Validation results for each detector</caption><thead><tr><th scope="col">Measure</th><th scope="col">B1</th><th scope="col">General</th><th scope="col">Targeted</th></tr></thead><tbody><tr><th scope="row">Partly hidden ducks missed</th><td>···</td><td>···</td><td>···</td></tr><tr><th scope="row">Ordinary ducks found</th><td>···</td><td>···</td><td>···</td></tr><tr><th scope="row">False alarms</th><td>···</td><td>···</td><td>···</td></tr></tbody></table><span class="record-slot">Validation counts and release decision not supplied</span></div></div>
           </figure>
-          <div class="chapter-notes"><h3 id="decide-title">Keep or replace B1</h3><p>Compare target misses, ordinary ducks found and false alarms in duck-free scenes. Release a candidate or keep B1.</p><dl><div><dt>Automated</dt><dd>Score all three models</dd></div><div><dt>Reviewer</dt><dd>Record the decision</dd></div></dl></div>
+          <div class="chapter-notes"><h3 id="decide-title">Keep or replace B1</h3><p>At one fixed threshold, compare false alarms on fresh real lookalike scenes. Use the same 50 real validation photos to check ordinary and partly hidden ducks. Keep B1 if fewer false alarms cost too many genuine detections.</p><dl><div><dt>Automated</dt><dd>Score all three models</dd></div><div><dt>Reviewer</dt><dd>Record the decision</dd></div></dl></div>
         </article>
       </div>
     </div>
   </section>
   <section class="comparison" id="feedback-loop" aria-labelledby="comparison-title">
-    <div class="comparison-heading"><h2 id="comparison-title">Two batches, one comparison</h2><p>Does targeting a recurring miss help more than adding the same number of general examples?</p></div>
+    <div class="comparison-heading"><h2 id="comparison-title">Two batches, one comparison</h2><p>Do duck-free lookalikes reduce false alarms more than the same number of general duck-free scenes?</p></div>
     <figure class="batch-diagram" aria-label="Matched synthetic training comparison">
       <div class="flow-terminal"><span>Starting weights</span><strong>B1</strong><small>Real photos only</small></div>
-      <div class="flow-lanes"><div><strong>40</strong><span>General images<small>Varied scenes and lighting</small></span></div><div><strong>40</strong><span>Targeted images<small>New scenes for the chosen condition</small></span></div></div>
+      <div class="flow-lanes"><div><strong>40</strong><span>General images<small>25 shared + 15 varied duck-free scenes</small></span></div><div><strong>40</strong><span>Targeted images<small>25 shared + 15 duck-free lookalikes</small></span></div></div>
       <div class="flow-terminal"><span>Validation</span><strong>50</strong><small>Same real photos for B1 and both candidates</small></div>
     </figure>
-    <div class="comparison-foot"><p>Both runs use the same training settings. The final test stays sealed until the release choice is fixed.</p><a class="reading-link" href="timeline.html#pivot">Explore the experiment timeline <span aria-hidden="true">↗</span></a></div>
+    <div class="comparison-foot"><p>Both batches share 20 images with ducks and five ordinary duck-free scenes. Both runs use the same training settings. Freeze the fresh real lookalike set before training and keep the final test sealed.</p><a class="reading-link" href="timeline.html#lookalikes">Explore the experiment timeline <span aria-hidden="true">↗</span></a></div>
   </section>
 </main>
 <footer class="wrap journal-footer"><a class="wordmark" href="index.html">HIDE THE DUCK</a><span>AAI3001 · Computer Vision and Deep Learning</span><a href="guide/">User guide</a></footer>

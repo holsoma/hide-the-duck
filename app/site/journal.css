@@ -121,6 +121,8 @@ summary { cursor:pointer; }
 .thumb-frame>small { position:absolute; inset:42% 8px auto; text-align:center; color:var(--muted); }
 .journal [id],.collection-plan-page :target { scroll-margin-top:12px; }
 .journal video { display:block; width:100%; height:auto; }
+.demo-film { margin:0 0 16px; }
+.demo-film figcaption { font-weight:650; margin-bottom:8px; }
 .workflow-photo { margin:24px 0 0; }
 .workflow-photo img { width:100%; max-height:310px; object-fit:cover; object-position:50% 42%; border-radius:4px; }
 .workflow-photo figcaption { margin-top:8px; color:var(--muted); font-size:.9rem; }

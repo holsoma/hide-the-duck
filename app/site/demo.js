@@ -48,10 +48,13 @@ function sameRecordedInputs(stage) {
 function paintReplay(run) {
   checkRecordedLinks(run);
   replay=run;
-  element("demo-pass").textContent=run.run_id ? "Recorded pass · "+run.run_id : "B1 run record · Placeholder";
+  element("demo-pass").textContent=run.run_id ? "Recorded pass · "+run.run_id : "End-to-end run pending";
   for(const stage of Object.keys(waiting)) {
     const box=element("record-"+stage), item=run[stage]; box.replaceChildren();
-    if(!item) {write(box,"p",waiting[stage]);continue;}
+    if(!item) {
+      if(stage !== "diagnostic") write(box,"p",waiting[stage]);
+      continue;
+    }
     const badge=element(stage+"-state") || element("generation-state"); badge.textContent="Recorded";
     const dl=document.createElement("dl"); box.append(dl);
     for(const [key,label] of Object.entries(labels)) if(item[key] !== undefined) {write(dl,"dt",label);write(dl,"dd",item[key]);}
