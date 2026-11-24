@@ -24,3 +24,10 @@
 .batch { align-self:stretch; flex:1; display:flex; flex-direction:column; justify-content:center; border-top:4px solid #aac775; }
 .batch b { font:700 54px/1.1 Barlow,sans-serif; margin:12px 0; }
 .batch p { font-size:29px; line-height:1.25; margin:0; }
+.goals { display:grid; gap:14px; }
+.goals > div { display:flex; align-items:center; gap:24px; }
+.goals img { width:118px; height:106px; object-fit:cover; }
+.goals p { display:grid; gap:2px; margin:0; }
+.goals strong { font:700 55px/1 Barlow,sans-serif; }
+.goals span { color:#cfdbcd; font-size:30px; }
+.film-footnote { color:#cfdbcd; font-size:24px; line-height:1.22; margin-top:8px; }

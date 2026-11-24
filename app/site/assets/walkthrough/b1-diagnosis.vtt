@@ -1,31 +1,25 @@
 WEBVTT
 
-00:00:00.000 --> 00:00:04.000
-Bicycle, missed at 0.133. Pipe, detected at 0.703.
+00:00:00.000 --> 00:00:08.000
+We want fewer false alarms on duck lookalikes, and we still want to find partly hidden ducks.
 
-00:00:04.000 --> 00:00:08.000
-Cyan marks the human label. B1 reports boxes scoring at least 0.25.
+00:00:08.000 --> 00:00:16.000
+These photos represent recent field images. B1 confidently called this yellow block a duck.
 
-00:00:08.000 --> 00:00:12.500
-Poles, missed at 0.114. Leaves, detected at 0.625.
+00:00:16.000 --> 00:00:24.000
+B1 missed the duck at the bicycle. Beside the pipe, it detected another partly hidden duck.
 
-00:00:12.500 --> 00:00:17.000
-Grad-CAM peaked on both misses and seven of eight hits. Each map has its own scale.
+00:00:24.000 --> 00:00:32.000
+Both misses lit up inside the label. A bright heatmap can still come with a low detection score.
 
-00:00:17.000 --> 00:00:21.500
-On ten clear photos, grey head masks left nine detections, body masks four, and background masks ten.
+00:00:32.000 --> 00:00:37.000
+Covering the body with grey disrupted more detections than covering the head.
 
-00:00:21.500 --> 00:00:26.000
-With the local average colour, all ten ducks stayed detectable in every position.
+00:00:37.000 --> 00:00:42.000
+When the patch matched the local colour, all ten ducks stayed detectable.
 
-00:00:26.000 --> 00:00:30.500
-The red prediction box surrounds a rounded yellow block. B1 scored it 0.987.
+00:00:42.000 --> 00:00:48.000
+We’ll train on separate lookalikes, then check false alarms and hidden ducks on real photos.
 
-00:00:30.500 --> 00:00:35.000
-Six false boxes appeared across three duck-free diagnostic photos.
-
-00:00:35.000 --> 00:00:40.000
-Share 20 images with ducks and five duck-free images. Vary the remaining 15 duck-free scenes.
-
-00:00:40.000 --> 00:00:45.000
-Test false alarms on new real scenes and check detections of ordinary and partly hidden ducks.
+00:00:48.000 --> 00:00:54.000
+B1 found six of seven blue ducks. New toy colours can appear after deployment.

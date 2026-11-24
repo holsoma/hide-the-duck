@@ -43,7 +43,7 @@
       <div class="chapter-screen">
         <article class="chapter" id="diagnose" aria-labelledby="diagnose-title">
           <figure class="clip">
-            <div class="clip-bar"><span>Chapter 01 / 04</span><span>Grad-CAM · 45 seconds</span></div>
+            <div class="clip-bar"><span>Chapter 01 / 04</span><span>Grad-CAM · 54 seconds</span></div>
             <video class="diagnosis-film" controls playsinline preload="none" width="1080" height="600" poster="assets/walkthrough/b1-diagnosis.jpg" aria-label="B1 Grad-CAM, masking and duck lookalikes">
               <source src="assets/walkthrough/b1-diagnosis.mp4" type="video/mp4">
               <track kind="captions" srclang="en" label="English" src="assets/walkthrough/b1-diagnosis.vtt">
@@ -51,11 +51,13 @@
             </video>
           </figure>
           <div class="chapter-notes">
-            <h3 id="diagnose-title">Read the heatmap</h3>
+            <h3 id="diagnose-title">Two goals for retraining</h3>
+            <p>Raise fewer false alarms on duck lookalikes and keep finding ducks when objects partly hide them. The diagnostic batch represents recent field photos, including failures. We train on separate, reviewed examples of those conditions.</p>
             <p>Brighter areas show what contributed to the score of one proposed box. B1 highlighted the visible duck in both misses, but neither score reached 0.25. It detected eight other ducks with obscured heads.</p>
             <p>Reviewing the false boxes gave us a training target. A duck-free photo of a yellow block scored 0.987. Can examples like this reduce false alarms while keeping partly hidden ducks detectable?</p>
             <dl><div><dt>Automated</dt><dd>Score each labelled photo</dd></div><div><dt>Reviewer</dt><dd>Choose the training target</dd></div></dl>
             <a class="reading-link" href="timeline.html#interpret">Inspect the four heatmaps and masking results</a>
+            <p class="field-footnote"><small>Field note · B1 found 6 of 7 digitally recoloured blue ducks in the Library 1 setup. It missed the small duck. A new toy colour is one example of how recognition requirements can change after deployment.</small></p>
           </div>
           <details class="original-views"><summary>Compare the original bicycle photos</summary>
             <div class="clip-frame"><div class="photo-pair"><figure><img src="assets/walkthrough/bicycle-clear.jpg" srcset="assets/walkthrough/bicycle-clear-small.jpg 480w, assets/walkthrough/bicycle-clear.jpg 826w" sizes="(max-width: 780px) 46vw, 405px" alt="The duck sits in front of a bicycle handlebar with its head visible" width="826" height="1100"><figcaption>Head visible</figcaption></figure><figure><img src="assets/walkthrough/bicycle-covered.jpg" srcset="assets/walkthrough/bicycle-covered-small.jpg 480w, assets/walkthrough/bicycle-covered.jpg 826w" sizes="(max-width: 780px) 46vw, 405px" alt="A black bicycle lock covers the head of the same duck" width="826" height="1100"><figcaption>Head covered</figcaption></figure></div><button type="button" class="zoom-control" id="detail-view" aria-label="Enlarge the ducks" title="Enlarge the ducks" aria-pressed="false" hidden><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 5 5M7.5 10h5"/><path class="zoom-plus" d="M10 7.5v5"/></svg></button></div>
