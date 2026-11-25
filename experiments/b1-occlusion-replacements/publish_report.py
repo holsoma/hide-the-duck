@@ -254,6 +254,7 @@ def publish():
             else wr.Report(entity=entity, project=PROJECT, title=TITLE)
         )
     report.description = "Original B1 and B1 fine-tuned on 40 synthetic images, evaluated on the same diagnostic and validation photos."
+    report.width = "fluid"
     report.blocks = report_blocks(wr, entity, record, evidence, paired)
     report.save()
     url = report.url.replace("\\", "/")
