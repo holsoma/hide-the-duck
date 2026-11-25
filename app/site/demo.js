@@ -3,13 +3,13 @@
 (() => {
   const stages = [
     {id:"dataset", nav:"Diagnostic set", title:"Inspect the diagnostic set", kind:"Field data", detail:"Diagnostic v2", cue:"Browse 80 photographs from ten capture groups. Each group includes a duck-free scene and several views of the duck.", next:"Score 80 photos"},
-    {id:"diagnosis", nav:"B1 report", title:"Find the recurring misses", kind:"Detector report", detail:"Checkpoint comparison", cue:"Compare false boxes and duck recall before and after synthetic fine-tuning. Open the original B1 results to inspect a failure by condition or photo.", next:"Inspect Grad-CAM"},
-    {id:"interpret", nav:"Grad-CAM", title:"Which part of the duck mattered?", kind:"Interpretation", detail:"Heatmaps and masks", cue:"Inspect where B1 drew evidence for a predicted duck. Then cover the head or body in matched views and compare what happened to the detections.", next:"Generate replacements"},
+    {id:"diagnosis", nav:"B1 report", title:"Where did original B1 fail?", kind:"Automated evaluation", detail:"Original B1", cue:"Find the recurring misses across the 80 diagnostic photos, then inspect the individual cases.", next:"Inspect Grad-CAM"},
+    {id:"interpret", nav:"Grad-CAM", title:"Which ducks did B1 miss?", kind:"Analyst review", detail:"Grad-CAM", cue:"Compare the labelled duck with B1’s reported box. Use the heatmaps and masking results to choose a failure to investigate.", next:"Generate replacements"},
     {id:"curate", nav:"FLUX batch", title:"Choose the training images", kind:"Human review", detail:"Eight FLUX replacements", cue:"Inspect each composite. Keep images with a small visible duck and a convincing join between the obstruction and its surroundings.", next:"Propose boxes with B1"},
-    {id:"label", nav:"Box corrections", title:"Correct B1’s proposed boxes", kind:"Annotation", detail:"Original B1 proposals", cue:"The saved B1 predictions are the starting labels. Check every accepted image, remove duplicate boxes and draw any missed ducks.", next:"Sign and hand over"},
+    {id:"label", nav:"Box corrections", title:"Correct B1’s proposed boxes", kind:"Annotator review", detail:"Original B1 proposals", cue:"Check each proposed box, remove duplicates and draw any visible duck B1 missed.", next:"Sign and hand over"},
     {id:"review", nav:"Second review", title:"Pass the labels to a second person", kind:"Independent review", detail:"Classroom handoff", cue:"Pass the device to a reviewer. Check the submitted boxes against each visible duck, then approve, return them for correction or withhold the batch.", next:"Review decision"},
-    {id:"results", nav:"Experiment result", title:"Four fewer false boxes after synthetic fine-tuning", kind:"Experiment result", detail:"Recorded comparison", cue:"Inspect the sticker that lost its false box. Both models still missed the same two hidden ducks. Compare the follow-up training runs to see whether changing the loss helped recover either duck.", next:"Discuss production scale"},
-    {id:"scale", nav:"Production scale", title:"Would the improvement repeat?", kind:"Production practice", detail:"Audit and scale", cue:"Decide what evidence would justify moving this candidate beyond a classroom experiment.", next:""}
+    {id:"results", nav:"Experiment result", title:"Four fewer false boxes after synthetic fine-tuning", kind:"Release decision", detail:"Recorded comparison", cue:"The candidate still found the shelf duck. It stopped drawing a second box around the sticker.", next:"Compare workflows"},
+    {id:"scale", nav:"Production scale", title:"From our project to production", kind:"Workflow comparison", detail:"Project and industry", cue:"Switch between the two diagrams to see how each step scales and where people make decisions.", next:""}
   ];
   const jobs = {
     score:{destination:"diagnosis", title:"Scoring the diagnostic set", details:["Load the fixed B1 checkpoint","Read 80 images across ten capture groups","Match detections against the duck labels"], photo:"demo-diagnostic/cg04-04.jpg", caption:"Diagnostic v2 · capture group 04", ms:2700},
@@ -120,7 +120,8 @@
     try {
       if(["dataset","diagnosis","interpret"].includes(s.id))await window.DemoDiagnostics.mount(panel,s.id);
       else if(["curate","label","review"].includes(s.id))await window.DemoCuration.mount(panel,s.id,session,changed);
-      else await window.DemoOutcomes.mount(panel,s.id,window.DemoCuration.matchesRecorded(session));
+      else if(s.id==="results") await window.DemoOutcomes.mount(panel);
+      else if(s.id==="scale") window.DemoPipeline.mount(panel);
       if(token!==rendering)return;
       if (s.id==="results" && session.approved) {
         const count=window.DemoCuration.summary(session).accepted;

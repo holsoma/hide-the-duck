@@ -8,17 +8,18 @@ window.DemoDiagnostics = (() => {
     "low-light":"Low light", clutter:"Clutter", "multiple-ducks":"Multiple ducks"
   };
   let collection;
+  let camEvidence;
   const pad = number => String(number).padStart(2, "0");
   const code = r => "CG" + pad(r.group) + " · " + pad(r.shot);
   const rawImage = r => assets + "demo-diagnostic/cg" + pad(r.group) + "-" + pad(r.shot) + ".jpg";
   const overlay = r => assets + "diagnostic/b1/" + r.id.slice(0, 16) + ".jpg";
 
+  async function get(path) {
+    const response = await fetch(assets + path);
+    if (!response.ok) throw Error("Diagnostic evidence unavailable");
+    return response.json();
+  }
   async function load() {
-    const get = async path => {
-      const response = await fetch(assets + path);
-      if (!response.ok) throw Error("Diagnostic evidence unavailable");
-      return response.json();
-    };
     const [index, report] = await Promise.all([get("demo-diagnostic/index.json"), get("diagnostic/summary.json")]);
     if (index.dataset_fingerprint !== report.dataset_fingerprint) throw Error("Dataset versions differ");
     const fixed = report.models.B1.fixed;
@@ -162,126 +163,22 @@ window.DemoDiagnostics = (() => {
     for (const value of values) tr.insertCell().textContent = value;
   }
 
-  function comparisonChart(title, models, recall) {
-    const chart = make("figure", undefined, "dd-chart");
-    chart.append(make("figcaption", title));
-    const scale = recall ? 100 : Math.max(1, ...models.flatMap(m => [m.diagnostic.fp, m.validation.fp]));
-    for (const [key, label] of [["diagnostic", "Diagnostic"], ["validation", "Validation"]]) {
-      const group = make("div", undefined, "dd-chart-group");
-      group.append(make("strong", label));
-      for (const [i, model] of models.entries()) {
-        const m = model[key];
-        const value = recall ? 100 * m.tp / m.objects : m.fp;
-        const row = make("div", undefined, "dd-chart-row");
-        const name = i === 0 ? "Original B1" : "Fine-tuned B1";
-        row.append(make("span", name + ": ", "visually-hidden"));
-        const track = make("div", undefined, "dd-chart-track");
-        track.setAttribute("aria-hidden", "true");
-        const bar = make("div", undefined, i === 0 ? "dd-bar-original" : "dd-bar-tuned");
-        bar.style.width = (100 * value / scale) + "%";
-        track.append(bar);
-        const display = recall ? m.tp + "/" + m.objects + " (" + value.toFixed(1) + "%)" : String(value);
-        row.append(track, make("span", display, "dd-chart-value"));
-        group.append(row);
-      }
-      chart.append(group);
-    }
-    return chart;
-  }
-
-  async function loadComparison(section) {
-    try {
-      const response = await fetch(assets + "demo-run.json");
-      if (!response.ok) throw Error("Comparison unavailable");
-      const run = await response.json();
-      const models = [run.models.B1, run.models["revised-40"]];
-      const heading = make("h2", "B1 before and after synthetic fine-tuning");
-      const note = make("p", "Both checkpoints used confidence " + run.evaluation_settings.confidence
-        + " on the same " + models[0].diagnostic.images + " diagnostic and "
-        + models[0].validation.images + " validation photos.", "dd-note");
-      const legend = make("div", undefined, "dd-chart-legend");
-      for (const [label, style] of [["Original B1","dd-bar-original"], ["B1 fine-tuned on 40 synthetic images","dd-bar-tuned"]]) {
-        const item = make("span");
-        const mark = make("i", undefined, style);
-        mark.setAttribute("aria-hidden", "true");
-        item.append(mark, label);
-        legend.append(item);
-      }
-      const grid = make("div", undefined, "dd-chart-grid");
-      grid.append(comparisonChart("False boxes", models, false), comparisonChart("Ducks found (recall)", models, true));
-      section.replaceChildren(heading, note, legend, grid);
-    } catch {
-      section.replaceChildren(make("p", "The saved comparison could not be loaded."),
-        button("Retry comparison", () => loadComparison(section)));
-    }
-  }
-
-  function publishedReport(entry) {
-    const link = new URL(entry.url);
-    const embed = new URL(entry.embed_url || entry.url);
-    for (const url of [link, embed]) {
-      if (url.protocol !== "https:" || !["forge.coreweave.com", "wandb.ai"].includes(url.host)
-          || url.username || url.password || !url.pathname.includes("/reports/")) throw Error("Invalid report URL");
-    }
-    if (!entry.embed_url) embed.searchParams.set("view", "embed");
-    const box = make("details", undefined, "dd-report");
-    box.append(make("summary", "View the full CoreWeave report"));
-    const direct = make("a", "Open the comparison report in a new tab", "dd-source");
-    direct.href = link.href;
-    direct.target = "_blank";
-    direct.rel = "noopener noreferrer";
-    box.append(direct);
-    box.addEventListener("toggle", () => {
-      if (!box.open) {
-        box.querySelector("iframe")?.remove();
-        return;
-      }
-      if (box.querySelector("iframe")) return;
-      const frame = document.createElement("iframe");
-      frame.title = "CoreWeave report comparing original B1 with B1 fine-tuned on 40 synthetic images";
-      frame.referrerPolicy = "no-referrer";
-      frame.src = embed.href;
-      box.append(frame);
-    });
-    return box;
-  }
-
-  async function loadReport(container) {
-    try {
-      const response = await fetch(assets + "reports.json");
-      if (!response.ok) throw Error("Report index unavailable");
-      const records = await response.json();
-      const entry = records.find(r => r.id === "b1-synthetic-40-comparison");
-      if (entry) container.replaceChildren(publishedReport(entry));
-    } catch {
-      container.replaceChildren(button("Retry CoreWeave report link", () => loadReport(container)));
-    }
-  }
-
   function diagnosis(root, data) {
     const {fixed, report} = data;
-    const charts = make("section", undefined, "dd-comparison");
-    charts.setAttribute("aria-label", "Checkpoint performance comparison");
-    const reportPanel = make("div");
-    root.append(charts, reportPanel);
-    loadComparison(charts);
-    loadReport(reportPanel);
     const metrics = make("dl",undefined,"dd-metrics");
     for (const [title,value] of [["Ducks found", fixed.overall.tp + " / " + fixed.overall.objects],["Ducks missed",fixed.overall.fn],["False boxes",fixed.overall.fp]]) {
       const group=make("div");
       group.append(make("dt",title),make("dd",value));
       metrics.append(group);
     }
-    const {el,body} = table(["Condition","Photos","Ducks found","Misses","False boxes"], "Recorded diagnostic results by primary condition");
+    const {el,body} = table(["Condition","Photos","Ducks found","Misses","False boxes"], "Original B1 diagnostic results by primary condition");
     for (const [key,label] of Object.entries(categories)) {
       const c = fixed.by_category[key];
       tableRow(body,label,[c.images,c.objects ? c.tp + "/" + c.objects : "0 ducks",c.fn,c.fp]);
     }
-    const note = make("p", "All 80 photos · confidence " + report.settings.confidence + " · match IoU " + report.settings.match_iou.toFixed(2) + ". Three of ten duck-free photos triggered B1.","dd-note");
-    const liveReport = make("a", "Open the original diagnostic report ↗","dd-source");
-    liveReport.href = report.report_url;
-    liveReport.target = "_blank";
-    liveReport.rel = "noopener noreferrer";
+    const note = make("p", "Original B1 on " + fixed.overall.images + " diagnostic photos at confidence " +
+      report.settings.confidence + " and matching IoU " + report.settings.match_iou.toFixed(2) + ". " +
+      fixed.overall.false_positive_negative_images + " of " + fixed.overall.negative_images + " duck-free photos triggered a false alarm.","dd-note");
     const open = viewer(root,data);
     const all = make("details",undefined,"dd-all");
     all.append(make("summary","Inspect individual results · 80 photos"));
@@ -306,17 +203,8 @@ window.DemoDiagnostics = (() => {
       });
     }
     render();
-    const baseline = make("details", undefined, "dd-original");
-    baseline.append(make("summary", "Original B1 results by condition"), metrics, el, note, liveReport);
-    root.append(baseline, all);
+    root.append(metrics, note, make("h3", "Results by condition", "dd-subheading"), el, all);
   }
-
-  const cases = {
-    bicycle:{name:"Bicycle",group:"CG04",clear:"0.951",score:"0.133",size:"50 × 24",outcome:"Missed"},
-    poles:{name:"Poles",group:"CG07",clear:"0.899",score:"0.114",size:"34 × 66",outcome:"Missed"},
-    pipe:{name:"Pipe",group:"CG03",score:"0.703",outcome:"Detected"},
-    leaves:{name:"Leaves",group:"CG06",score:"0.625",outcome:"Detected"}
-  };
 
   function figure(src, alt, caption) {
     const f = make("figure");
@@ -324,37 +212,94 @@ window.DemoDiagnostics = (() => {
     return f;
   }
 
-  function interpretation(root) {
-    const bar = make("div",undefined,"dd-toolbar");
-    const picker = select(bar,"Inspect a diagnostic case",Object.entries(cases).map(([k,c]) => [k,c.group+" · "+c.name+" · "+c.outcome]),render);
-    const context = make("p",undefined,"dd-note");
-    const pair = make("div",undefined,"dd-pair");
-    const explain = make("p","Grad-CAM highlights regions contributing to one selected box’s duck score. The heatmap peaked inside the visible fragment in both misses. Each heatmap has its own colour scale.");
-    function render() {
-      const k = picker.value, c = cases[k];
-      pair.replaceChildren(
-        figure(assets+"demo-diagnostic/"+k+"-fragment.jpg",c.name+" photograph cropped around the visible duck","Photograph · visible fragment"),
-        figure(assets+"timeline/week8/"+k+"-cam.jpg","Grad-CAM for the same "+c.name.toLowerCase()+" crop, with a cyan annotation around the duck","Grad-CAM · "+c.outcome.toLowerCase()+" at "+c.score)
-      );
-      context.textContent = c.size ? "At detector input, the fragment was "+c.size+" pixels. The clear view scored "+c.clear+". With the head covered, the score fell to "+c.score+", below 0.25." : "In this head-obscured photo the matching box scored "+c.score+", above the 0.25 reporting threshold.";
+  function targetFigure(item, name, heatmap) {
+    const frame = make("div", undefined, "dd-target-frame");
+    const kind = heatmap ? "Grad-CAM" : "Photograph";
+    frame.append(photo(assets + "demo-diagnostic/" + item.case + (heatmap ? "-gradcam.jpg" : "-fragment.jpg"),
+      name + " " + kind.toLowerCase() + " crop. " + (item.reported_match
+        ? "The solid red B1 detection overlaps the dotted cyan annotation."
+        : "The dotted cyan annotation marks the missed target.")));
+    const [left, top, right, bottom] = item.crop;
+    function box(coords, style) {
+      const mark = make("span", undefined, "dd-box " + style);
+      mark.setAttribute("aria-hidden", "true");
+      const [x1, y1, x2, y2] = coords;
+      mark.style.left = (100 * (x1 - left) / (right - left)) + "%";
+      mark.style.top = (100 * (y1 - top) / (bottom - top)) + "%";
+      mark.style.width = (100 * (x2 - x1) / (right - left)) + "%";
+      mark.style.height = (100 * (y2 - y1) / (bottom - top)) + "%";
+      frame.append(mark);
     }
-    render();
+    if (item.reported_match) box(item.reported_match, "dd-prediction");
+    box(item.annotation, "dd-annotation");
+    const panel = make("figure");
+    panel.append(frame, make("figcaption", kind));
+    return panel;
+  }
+
+  function interpretation(root, evidence) {
+    const names = {bicycle:"Bicycle", poles:"Poles", pipe:"Pipe", leaves:"Leaves"};
+    const picker = make("fieldset", undefined, "dd-cases");
+    picker.append(make("legend", "Inspect a head-obscured target"));
+    const options = make("div", undefined, "dd-case-options");
+    picker.append(options);
+    const legend = make("div", undefined, "dd-legend");
+    for (const [style, text] of [["dd-annotation","Annotation · dotted cyan"],["dd-prediction","B1 detection · solid red"]]) {
+      const key = make("span");
+      const mark = make("i", undefined, style);
+      mark.setAttribute("aria-hidden", "true");
+      key.append(mark, text);
+      legend.append(key);
+    }
+    const pair = make("div", undefined, "dd-pair");
+    const context = make("p", undefined, "dd-verdict");
+    context.setAttribute("role", "status");
+    function render(item) {
+      const name = names[item.case];
+      const verdict = item.reported_match ? "Detected" : "Missed";
+      pair.replaceChildren(targetFigure(item, name, false), targetFigure(item, name, true));
+      context.replaceChildren(make("strong", name + " · " + verdict + ". "), "The matching proposal scored " +
+        item.score.toFixed(3) + (item.reported_match ? ", above " : ", below ") + "the reporting threshold of " +
+        evidence.threshold + ". The clear view in this group scored " + item.clear_score.toFixed(3) + ".");
+    }
+    evidence.cases.forEach((item, index) => {
+      const choice = make("label");
+      const radio = make("input");
+      radio.type = "radio";
+      radio.name = "diagnostic-target";
+      radio.checked = index === 0;
+      const face = make("span", undefined, "dd-case-face");
+      face.append(make("strong", names[item.case]), make("small", "CG" + pad(item.group) + " · " + (item.reported_match ? "Detected" : "Missed")));
+      choice.append(radio, face);
+      radio.addEventListener("change", () => render(item));
+      options.append(choice);
+    });
+    render(evidence.cases[0]);
+    const explain = make("p", "Both crops show the same labelled target. Grad-CAM highlights the regions contributing to its proposal score, including scores below the reporting threshold. Each heatmap has its own colour scale.", "dd-note");
     const masks=make("section",undefined,"dd-masking");
-    masks.append(make("h3","Test the head-versus-body hypothesis"),make("p","An initial guess was that hiding the face would matter most. We placed equal-sized grey patches on ten clear controls and scored each photograph again."));
+    masks.append(make("h3","Test the head-versus-body hypothesis"),make("p","We expected a hidden head to matter most. We covered the head, body or background with equal-sized grey patches in ten clear photos."));
     const images=make("div",undefined,"dd-mask-photos");
-    const options=[["head","Head",9],["body","Body",4],["context","Background",10]];
-    for(const [key,name,found] of options)
+    const maskOptions=[["head","Head",9],["body","Body",4],["context","Background",10]];
+    for(const [key,name,found] of maskOptions)
       images.append(figure(assets+"demo-diagnostic/"+key+"-mask.jpg","The same clear duck with a grey square over the "+name.toLowerCase(),name+" masked · "+found+"/10 found"));
-    masks.append(images,make("p","With the larger grey patch, B1 lost six detections when the body was covered and one when the head was covered. With a patch filled with the local mean colour, all ten were detected at every location. The effect depends on the artificial mask. In natural photos, size, blur and occlusion vary together.","dd-note"));
-    root.append(bar,pair,context,explain,masks);
+    masks.append(images,make("p","Grey body patches disrupted six detections. When each patch used the mean colour of the pixels it covered, B1 found all ten at every position. The result depended on the mask.","dd-note"));
+    root.append(picker,legend,pair,context,explain,masks);
   }
 
   async function mount(container,stage) {
     const root=make("div",undefined,"dd-panel");
     container.replaceChildren(root);
-    if (stage === "interpret") {interpretation(root);return;}
     root.append(make("p","Opening the saved diagnostic collection…","dd-note"));
     try {
+      if (stage === "interpret") {
+        camEvidence ||= get("demo-diagnostic/gradcam.json").catch(error => {camEvidence=undefined;throw error;});
+        const evidence = await camEvidence;
+        if (container.contains(root)) {
+          root.replaceChildren();
+          interpretation(root, evidence);
+        }
+        return;
+      }
       collection ||= load().catch(error => {collection=undefined;throw error;});
       const data=await collection;
       if(!container.contains(root))return;

@@ -1,0 +1,97 @@
+{
+  "checkpoint_sha256": "00d06d2ed754f1ab1230cd199baf7b3dca2d3b40fb78a58e174fcaacca5ad48b",
+  "threshold": 0.25,
+  "match_iou": 0.5,
+  "cases": [
+    {
+      "case": "bicycle",
+      "group": 4,
+      "image_id": "c4f74fa66e53657c96fe19aaef7cf8a71fb4ec2de00c7dd6770bda570a16b9ae",
+      "crop": [
+        1722,
+        1464,
+        2550,
+        2292
+      ],
+      "annotation": [
+        1956,
+        1792,
+        2316,
+        1964
+      ],
+      "reported_match": null,
+      "score": 0.1334053874015808,
+      "clear_score": 0.9508882761001587
+    },
+    {
+      "case": "poles",
+      "group": 7,
+      "image_id": "b97ed19649a428b2dce79abd6b647bd59d5cdf915696cda7de00fc492e08ad3a",
+      "crop": [
+        1410,
+        1810,
+        2505,
+        2905
+      ],
+      "annotation": [
+        1836,
+        2120,
+        2080,
+        2596
+      ],
+      "reported_match": null,
+      "score": 0.1140715703368187,
+      "clear_score": 0.8987656235694885
+    },
+    {
+      "case": "pipe",
+      "group": 3,
+      "image_id": "0cbb2839cf154099a76a06f5a4de247e6ce6fbd4c2806dd919a29bbbc1ace80e",
+      "crop": [
+        460,
+        688,
+        1536,
+        1764
+      ],
+      "annotation": [
+        828,
+        992,
+        1168,
+        1460
+      ],
+      "reported_match": [
+        876.2177734375,
+        1048.025146484375,
+        1179.0009765625,
+        1478.145263671875
+      ],
+      "score": 0.7034074664115906,
+      "clear_score": 0.9988932013511658
+    },
+    {
+      "case": "leaves",
+      "group": 6,
+      "image_id": "a9fbb7938d815d304ae46f3b3d18ac0395e13cffffee1ae4ed260acd0e33993f",
+      "crop": [
+        1150,
+        2116,
+        2217,
+        3183
+      ],
+      "annotation": [
+        1452,
+        2460,
+        1916,
+        2840
+      ],
+      "reported_match": [
+        1606.9151611328125,
+        2537.21142578125,
+        1918.7728271484375,
+        2849.555908203125
+      ],
+      "score": 0.6248568296432495,
+      "clear_score": 0.9923669695854187
+    }
+  ]
+}
