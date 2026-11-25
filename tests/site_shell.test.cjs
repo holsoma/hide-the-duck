@@ -131,7 +131,7 @@ test("public navigation and the footer demo link preserve the Pages base path", 
     const demoLink = app.html.match(/class="footer-demo" href="([^"]+)" aria-label="Open the live MLOps workflow"/);
     assert.ok(demoLink, page);
     assert.equal(new URL(demoLink[1], base).pathname, "/hide-the-duck/demo/");
-    assert.match(app.header, /Semi-automated retraining/);
+    assert.match(app.header, /Rubber Duck MLOps/);
   }
 });
 
