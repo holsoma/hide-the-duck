@@ -1,39 +1,60 @@
 WEBVTT
 
 00:00:00.320 --> 00:00:04.920
-We check recent photos for lookalikes
-that fool B1 and ducks it misses.
+We check recent photos for lookalikes that
+fool B1 and ducks it misses.
 
-00:00:05.760 --> 00:00:07.860
+00:00:05.270 --> 00:00:08.358
+First, we checked the photos with no ducks
+in them.
+
+00:00:08.688 --> 00:00:10.788
 B1 raised six false alarms.
 
-00:00:08.000 --> 00:00:09.830
+00:00:10.928 --> 00:00:12.758
 This yellow block got the highest score.
 
-00:00:10.760 --> 00:00:12.790
+00:00:13.038 --> 00:00:16.271
+Now, what happened when part of the duck
+was hidden?
+
+00:00:16.631 --> 00:00:18.661
 B1 missed the duck under the handlebar.
 
-00:00:13.260 --> 00:00:15.430
-However, it picked out the one
-beside the pipe.
+00:00:19.131 --> 00:00:21.301
+However, it picked out the one beside the
+pipe.
 
-00:00:16.300 --> 00:00:18.950
-The two misses had the smallest
-visible fragments.
+00:00:21.601 --> 00:00:23.133
+There was one more miss.
 
-00:00:19.430 --> 00:00:22.810
-Their heatmaps peaked on the ducks,
-but their scores stayed low.
+00:00:23.165 --> 00:00:24.618
+What did they have in common?
 
-00:00:23.950 --> 00:00:26.250
+00:00:24.968 --> 00:00:27.618
+The two misses had the smallest visible
+fragments.
+
+00:00:28.098 --> 00:00:31.478
+Their heatmaps peaked on the ducks, but
+their scores stayed low.
+
+00:00:31.768 --> 00:00:34.173
+Could the hidden head explain those low
+scores?
+
+00:00:34.205 --> 00:00:36.169
+We tested that on ten clear photos.
+
+00:00:36.449 --> 00:00:38.749
 Some ducks were occluded by a grey square.
 
-00:00:26.700 --> 00:00:29.950
-On the head, B1 still found
-nine of the ten ducks.
+00:00:39.199 --> 00:00:42.449
+On the head, B1 still found nine of the
+ten ducks.
 
-00:00:30.850 --> 00:00:32.960
+00:00:43.349 --> 00:00:45.459
 Covering the body had a bigger effect.
 
-00:00:33.030 --> 00:00:34.600
+00:00:45.529 --> 00:00:47.099
 B1 only found four.

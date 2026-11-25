@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { AbsoluteFill, Html5Audio, Img, Series, interpolate, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, Html5Audio, Img, Sequence, interpolate, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import bicycle from "../../app/site/assets/timeline/week8/bicycle-cam.jpg";
 import pipe from "../../app/site/assets/timeline/week8/pipe-cam.jpg";
 import poles from "../../app/site/assets/timeline/week8/poles-cam.jpg";
@@ -10,13 +10,13 @@ import bodyMask from "./assets/cg02-body-mask.jpg";
 import backgroundMask from "./assets/cg02-context-mask.jpg";
 import "./film.css";
 
-function Slide({ title, note, children }: { title: string; note: string; children: ReactNode }) {
+function Slide({ title, note, children, first = false }: { title: string; note: string; children: ReactNode; first?: boolean }) {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
-  const opacity = interpolate(frame, [0, fps / 3], [0.7, 1], { extrapolateRight: "clamp" });
-  return <AbsoluteFill className="slide">
+  const opacity = interpolate(frame, [0, fps / 3 - 1], [0, 1], { extrapolateRight: "clamp" });
+  return <AbsoluteFill className="slide" style={{opacity: first ? 1 : opacity}}>
     <h1>{title}</h1>
-    <div className="evidence" style={{opacity}}>{children}</div>
+    <div className="evidence">{children}</div>
     <p className="note">{note}</p>
   </AbsoluteFill>;
 }
@@ -32,34 +32,34 @@ function Specimen({ image, label, score, outcome }: {
 
 export function DiagnosticFilm() {
   const {fps} = useVideoConfig();
-  return <AbsoluteFill style={{backgroundColor: "#14241d"}}><Series>
-    <Series.Sequence name="Find recurring errors" durationInFrames={5.5 * fps} premountFor={fps}>
-      <Slide title="Which errors recur?" note="Diagnostic set · 80 labelled field photos">
+  return <AbsoluteFill style={{backgroundColor: "#14241d"}}>
+    <Sequence name="Find recurring errors" durationInFrames={149} premountFor={fps}>
+      <Slide first title="Which errors recur?" note="Diagnostic set · 80 labelled field photos">
         <div className="goals">
           <div><Img src={block} alt="A block mistaken for a duck" /><p><strong>False alarms</strong><span>Which objects does B1 mistake for ducks?</span></p></div>
           <div><Img src={bicycle} alt="A partly hidden duck" /><p><strong>Missed ducks</strong><span>Which ducks does B1 miss across different setups?</span></p></div>
         </div>
       </Slide>
-    </Series.Sequence>
-    <Series.Sequence name="Inspect the false alarm" durationInFrames={5 * fps} premountFor={fps}>
+    </Sequence>
+    <Sequence name="Inspect the false alarm" from={141} durationInFrames={193} premountFor={fps}>
       <Slide title="A block scored 0.987" note="Six false boxes across three duck-free photos">
         <Img className="block-photo" src={block} alt="B1's box on a rounded yellow block" />
         <div className="block-label"><span>Duck-free photo</span><strong>0 ducks</strong><span>Red box = B1 prediction</span></div>
       </Slide>
-    </Series.Sequence>
-    <Series.Sequence name="Two outcomes" durationInFrames={5.5 * fps} premountFor={fps}>
+    </Sequence>
+    <Sequence name="Two outcomes" from={326} durationInFrames={221} premountFor={fps}>
       <Slide title="When does B1 miss a duck?" note="Reporting threshold · 0.25     /     Cyan box · human label">
         <Specimen image={bicycle} label="Bicycle" score="0.133" outcome="Missed" />
         <Specimen image={pipe} label="Pipe" score="0.703" outcome="Detected" />
       </Slide>
-    </Series.Sequence>
-    <Series.Sequence name="Read the heatmap" durationInFrames={7.5 * fps} premountFor={fps}>
+    </Sequence>
+    <Sequence name="Read the heatmap" from={539} durationInFrames={262} premountFor={fps}>
       <Slide title="Where did Grad-CAM peak?" note="Peak inside the label · 2 of 2 misses and 7 of 8 detections. Each map has its own scale.">
         <Specimen image={poles} label="Poles" score="0.114" outcome="Missed" />
         <Specimen image={leaves} label="Leaves" score="0.625" outcome="Detected" />
       </Slide>
-    </Series.Sequence>
-    <Series.Sequence name="Mask a clear duck" durationInFrames={12.5 * fps} premountFor={fps}>
+    </Sequence>
+    <Sequence name="Mask a clear duck" from={793} durationInFrames={359} premountFor={fps}>
       <Slide title="Does B1 need the head?" note="When the square matched the average colour underneath, B1 found all ten ducks in every position.">
         <div className="masks">
           <p>B1 found all 10 ducks. We tested each photo again with one grey square at a time.</p>
@@ -77,8 +77,7 @@ export function DiagnosticFilm() {
           </div>
         </div>
       </Slide>
-    </Series.Sequence>
-  </Series>
+    </Sequence>
     <Html5Audio src={staticFile("b1-narration.flac")} name="Presenter narration" />
   </AbsoluteFill>;
 }
