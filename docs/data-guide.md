@@ -305,12 +305,9 @@ conditions by collecting new independent groups, not by moving near-duplicates
 across splits. Record actual counts and deviations rather than claiming exact
 balance. Keep the real test data sealed against tuning and generation.
 
-Gallery placeholders are configured in `app/site/assets/collection.json`. Replace
-them only with deliberately selected publication examples from reviewed training
-data. Add the asset path, `split: "train"` and `reviewStatus: "approved"` for each
-example. A public gallery is not a storage location for the full dataset or the
-sealed test set. Populate matrix counts from the full reviewed manifest, not from
-the gallery sample.
+The public gallery shows approved examples from the training split. Each entry
+in `app/site/assets/collection.json` records its image path, split and review
+status. Use the full reviewed manifest to calculate the coverage counts.
 
 ## Negative images
 
