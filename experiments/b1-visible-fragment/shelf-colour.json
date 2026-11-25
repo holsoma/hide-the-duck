@@ -1,0 +1,141 @@
+{
+  "question": "Does the same hidden-head duck cross the detection threshold in the original yellow photo and the blue diagnostic edit?",
+  "scope": "Post-hoc comparison of one photo. The same visible-body label is used for both colours. This check does not change the registered release decision.",
+  "measure": "Highest detection confidence among boxes with IoU of at least 0.50 against the visible-body label. Zero denotes no qualifying box above the inference floor.",
+  "settings": {
+    "confidence": 0.25,
+    "match_iou": 0.5,
+    "confidence_floor": 0.001,
+    "nms_iou": 0.7,
+    "max_detections": 100,
+    "image_size": 640,
+    "batch_size": 1,
+    "rect": false,
+    "augment": false
+  },
+  "ultralytics": "8.4.157",
+  "torch": "2.14.0+cu126",
+  "device": "0",
+  "photo": {
+    "original_name": "IMG_20261110_143756.jpg",
+    "camera_jpeg_sha256": "77e5c70c88c3fc1dc170cd1126a68b555c37105b43d5e037221cf7b3c9b06549",
+    "diagnostic_png_sha256": "ab5933de1f8453c924c6937f3fa1eddcbc4c31e16508b4a0915660af51990ccd",
+    "diagnostic_label_sha256": "9ecf5a13b33f0a5e5756a835b812ce285dc9f5d4a472959679a49708d7a3f31c",
+    "visible_box_xyxy": [
+      1540,
+      2796,
+      2164,
+      3204
+    ],
+    "width": 3472,
+    "height": 4624,
+    "changed_pixel_bounds_xyxy": [
+      1500,
+      2759,
+      2205,
+      3251
+    ],
+    "changed_rgb_pixels": 261814,
+    "identical_rgb_pixels": 15792714
+  },
+  "rows": [
+    {
+      "model": "B1",
+      "checkpoint_sha256": "00d06d2ed754f1ab1230cd199baf7b3dca2d3b40fb78a58e174fcaacca5ad48b",
+      "yellow": {
+        "confidence": 0.986457,
+        "iou": 0.938447,
+        "found": true
+      },
+      "blue": {
+        "confidence": 0.49415,
+        "iou": 0.918694,
+        "found": true
+      }
+    },
+    {
+      "model": "standard-17",
+      "checkpoint_sha256": "ca2410439a3cb467eaedc0334902773c92cacf1072ccff5a3f28a6c870d1bb02",
+      "yellow": {
+        "confidence": 0.950368,
+        "iou": 0.926193,
+        "found": true
+      },
+      "blue": {
+        "confidence": 0.120087,
+        "iou": 0.880294,
+        "found": false
+      }
+    },
+    {
+      "model": "weighted-17",
+      "checkpoint_sha256": "e506a1f55c6ea975cd37181e28645ed18c665ac5a639e85da941791e67182afd",
+      "yellow": {
+        "confidence": 0.953733,
+        "iou": 0.926183,
+        "found": true
+      },
+      "blue": {
+        "confidence": 0.127578,
+        "iou": 0.880314,
+        "found": false
+      }
+    },
+    {
+      "model": "standard-42",
+      "checkpoint_sha256": "f30716a3b5edb5cb996c174fd1a221087abb8d0496ad07fd1010f0b6a5234060",
+      "yellow": {
+        "confidence": 0.957807,
+        "iou": 0.928025,
+        "found": true
+      },
+      "blue": {
+        "confidence": 0.189302,
+        "iou": 0.925458,
+        "found": false
+      }
+    },
+    {
+      "model": "weighted-42",
+      "checkpoint_sha256": "0f5e5cdc9899e6d3b71ef81c5fa0d8d0173eaf742b55972ae91d310ba358c4ac",
+      "yellow": {
+        "confidence": 0.961119,
+        "iou": 0.928828,
+        "found": true
+      },
+      "blue": {
+        "confidence": 0.208044,
+        "iou": 0.925929,
+        "found": false
+      }
+    },
+    {
+      "model": "standard-83",
+      "checkpoint_sha256": "01daa7ac28fe18bea4d79b491853952e405c134980c9bb9128186a64bb976e86",
+      "yellow": {
+        "confidence": 0.955267,
+        "iou": 0.929936,
+        "found": true
+      },
+      "blue": {
+        "confidence": 0.183321,
+        "iou": 0.91679,
+        "found": false
+      }
+    },
+    {
+      "model": "weighted-83",
+      "checkpoint_sha256": "39cd5ef71c51dc12ce87d7bc8f9779303a9f6579d824f2e0aea11ddbba8d87db",
+      "yellow": {
+        "confidence": 0.959841,
+        "iou": 0.930582,
+        "found": true
+      },
+      "blue": {
+        "confidence": 0.210378,
+        "iou": 0.91841,
+        "found": false
+      }
+    }
+  ]
+}

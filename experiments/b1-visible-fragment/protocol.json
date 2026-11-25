@@ -1,0 +1,22 @@
+{
+  "question": "With the same real and synthetic training examples, does doubling the classification loss on small matched positives recover either of B1's two hidden-head misses?",
+  "baseline_sha256": "00d06d2ed754f1ab1230cd199baf7b3dca2d3b40fb78a58e174fcaacca5ad48b",
+  "real_dataset": "6026594989d919ceee1925c3c88ad815495db8e8ea7d12654b6e27c23cc8e6ec",
+  "synthetic_dataset": "d6e81c82300fee17a874ab19afba2f248ee90eefff920a29af5a2b51f1dfe0dc",
+  "diagnostic_dataset": "00c966c23261a676ed29be078ca08cfa6e93f696b3f6e8f8f03fcb5e98308d4c",
+  "target_ids": {
+    "bicycle": "c4f74fa66e53657c96fe19aaef7cf8a71fb4ec2de00c7dd6770bda570a16b9ae",
+    "poles": "b97ed19649a428b2dce79abd6b647bd59d5cdf915696cda7de00fc492e08ad3a"
+  },
+  "arms": {"standard": 1.0, "weighted": 2.0},
+  "seeds": [17, 42, 83],
+  "epochs": 2,
+  "training_images_per_epoch": 165,
+  "batch_size": 8,
+  "learning_rate": 0.00001,
+  "small_area_at_640": 2304,
+  "endpoint": "Use the final checkpoint of epoch two in every run. Compare all three matched seed pairs. Do not select a seed by its diagnostic outcomes.",
+  "release_rule": "Recover at least one of bicycle and poles, retain all eight other hidden-head hits, reach at least 72/75 diagnostic ducks and at most 16 false boxes, and reach at least 40/44 validation ducks and at most six false boxes.",
+  "replication": "Advance a recipe to an independent-scene test only if all three seeds pass the existing release rule. If both pass, advance the standard loss unless the weighted loss recovers more target ducks in a majority of seed pairs. No automatic deployment.",
+  "interpretation": "Scores on the two misses are secondary evidence about the mechanism. The datasets informed the hypothesis and do not establish performance on new scenes."
+}

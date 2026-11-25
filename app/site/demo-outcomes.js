@@ -49,9 +49,11 @@
         <thead><tr><th scope="col">Measure</th><th scope="col">B1 without further training</th><th scope="col">B1 fine-tuned on 40 synthetic images</th></tr></thead>
         <tbody></tbody></table><p class="outcome-reading" role="status">Loading recorded counts…</p>
         <a class="outcome-link" href="${receiptURL.href}" target="_blank" rel="noopener">Open the saved results</a></div>
-      <aside class="outcome-decision"><h4>Deployment decision</h4>
-        <p>Synthetic fine-tuning reduced false boxes on these photos. Our release rule also required recovering at least one of the two hidden ducks. The candidate recovered neither, so the project retained original B1.</p>
-        <p>A separate rehearsal with the same box produced 13 false boxes. Repeating across independent capture setups would test how often the gain holds.</p></aside></div>`;
+      <aside class="outcome-decision"><h4>Decision on the synthetic batch</h4>
+        <p>The 40 synthetic images reduced false boxes on these photos. The release rule required the model to recover at least one hidden duck. It missed both, so we kept B1 as the reference for the next training experiment.</p>
+        <p>A separate rehearsal with the same box produced 13 false boxes. Independent capture setups would help establish how often the reduction holds.</p></aside></div>
+      <section class="fragment-evidence" aria-label="Model development experiment"></section>`;
+    window.FragmentEvidence.mount(section.querySelector(".fragment-evidence"));
     fetch(receiptURL).then(response => {
       if (!response.ok) throw Error("Missing recorded comparison");
       return response.json();

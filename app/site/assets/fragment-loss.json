@@ -1,0 +1,396 @@
+{
+  "question": "With the same real and synthetic training examples, does doubling the classification loss on small matched positives recover either of B1's two hidden-head misses?",
+  "decision": "All six models detected the labelled bicycle fragment, missed the poles fragment and lost the duck B1 had found behind a library shelf. Keep B1 in use. The weighted loss produced more validation false boxes than the standard loss in every pair.",
+  "next_step": "First, have a second reviewer check the provisional bicycle and poles labels against the other photos in each series. Then test colour with the standard loss. Create two 40-image synthetic batches with 32 images in common. In the other eight training scenes, use yellow or blue versions of partly hidden ducks at the poles and shelf sizes. Keep their positions, obstructions, backgrounds and training settings identical. Check whether the model keeps the bicycle and shelf detections together, then test the result on independent scenes.",
+  "recipe_pass_counts": {
+    "Standard": 0,
+    "Small-box weighted": 0
+  },
+  "weighted_pairs_with_more_targets": 0,
+  "recipe_for_independent_test": null,
+  "rows": [
+    {
+      "checkpoint_sha256": "ca2410439a3cb467eaedc0334902773c92cacf1072ccff5a3f28a6c870d1bb02",
+      "diag_found": 72,
+      "diag_fp": 14,
+      "head_hits_retained": 7,
+      "previous_head_hits_lost": [
+        "ab5933de1f8453c924c6937f3fa1eddcbc4c31e16508b4a0915660af51990ccd"
+      ],
+      "recovered": [
+        "bicycle"
+      ],
+      "bicycle": 0.34524357318878174,
+      "poles": 0.09834956377744675,
+      "val_found": 40,
+      "val_fp": 5,
+      "passes": false,
+      "seed": 17,
+      "arm": "Standard",
+      "multiplier": 1.0,
+      "batches": 42,
+      "optimiser_updates": 42,
+      "sample_draws": 330,
+      "weighted_positive_terms": 0,
+      "all_positive_terms": null,
+      "augmented_inputs_sha256": "783d1914f5e25d7007c8000c554bcf20f11dafd25508332e379dc665539a8f47"
+    },
+    {
+      "checkpoint_sha256": "e506a1f55c6ea975cd37181e28645ed18c665ac5a639e85da941791e67182afd",
+      "diag_found": 71,
+      "diag_fp": 17,
+      "head_hits_retained": 6,
+      "previous_head_hits_lost": [
+        "a9fbb7938d815d304ae46f3b3d18ac0395e13cffffee1ae4ed260acd0e33993f",
+        "ab5933de1f8453c924c6937f3fa1eddcbc4c31e16508b4a0915660af51990ccd"
+      ],
+      "recovered": [
+        "bicycle"
+      ],
+      "bicycle": 0.39204949140548706,
+      "poles": 0.11230383813381195,
+      "val_found": 40,
+      "val_fp": 8,
+      "passes": false,
+      "seed": 17,
+      "arm": "Small-box weighted",
+      "multiplier": 2.0,
+      "batches": 42,
+      "optimiser_updates": 42,
+      "sample_draws": 330,
+      "weighted_positive_terms": 756,
+      "all_positive_terms": 2656,
+      "augmented_inputs_sha256": "783d1914f5e25d7007c8000c554bcf20f11dafd25508332e379dc665539a8f47"
+    },
+    {
+      "checkpoint_sha256": "f30716a3b5edb5cb996c174fd1a221087abb8d0496ad07fd1010f0b6a5234060",
+      "diag_found": 72,
+      "diag_fp": 10,
+      "head_hits_retained": 7,
+      "previous_head_hits_lost": [
+        "ab5933de1f8453c924c6937f3fa1eddcbc4c31e16508b4a0915660af51990ccd"
+      ],
+      "recovered": [
+        "bicycle"
+      ],
+      "bicycle": 0.3677322566509247,
+      "poles": 0.10803519934415817,
+      "val_found": 40,
+      "val_fp": 5,
+      "passes": false,
+      "seed": 42,
+      "arm": "Standard",
+      "multiplier": 1.0,
+      "batches": 42,
+      "optimiser_updates": 42,
+      "sample_draws": 330,
+      "weighted_positive_terms": 0,
+      "all_positive_terms": null,
+      "augmented_inputs_sha256": "e383805185d3c8cb428bf6f923130b91b6a1c0a7c9848d770547fa535ab02a56"
+    },
+    {
+      "checkpoint_sha256": "0f5e5cdc9899e6d3b71ef81c5fa0d8d0173eaf742b55972ae91d310ba358c4ac",
+      "diag_found": 72,
+      "diag_fp": 12,
+      "head_hits_retained": 7,
+      "previous_head_hits_lost": [
+        "ab5933de1f8453c924c6937f3fa1eddcbc4c31e16508b4a0915660af51990ccd"
+      ],
+      "recovered": [
+        "bicycle"
+      ],
+      "bicycle": 0.4181986451148987,
+      "poles": 0.12089817970991135,
+      "val_found": 40,
+      "val_fp": 7,
+      "passes": false,
+      "seed": 42,
+      "arm": "Small-box weighted",
+      "multiplier": 2.0,
+      "batches": 42,
+      "optimiser_updates": 42,
+      "sample_draws": 330,
+      "weighted_positive_terms": 759,
+      "all_positive_terms": 2679,
+      "augmented_inputs_sha256": "e383805185d3c8cb428bf6f923130b91b6a1c0a7c9848d770547fa535ab02a56"
+    },
+    {
+      "checkpoint_sha256": "01daa7ac28fe18bea4d79b491853952e405c134980c9bb9128186a64bb976e86",
+      "diag_found": 70,
+      "diag_fp": 14,
+      "head_hits_retained": 6,
+      "previous_head_hits_lost": [
+        "a9fbb7938d815d304ae46f3b3d18ac0395e13cffffee1ae4ed260acd0e33993f",
+        "ab5933de1f8453c924c6937f3fa1eddcbc4c31e16508b4a0915660af51990ccd"
+      ],
+      "recovered": [
+        "bicycle"
+      ],
+      "bicycle": 0.39163702726364136,
+      "poles": 0.12085626274347305,
+      "val_found": 40,
+      "val_fp": 7,
+      "passes": false,
+      "seed": 83,
+      "arm": "Standard",
+      "multiplier": 1.0,
+      "batches": 42,
+      "optimiser_updates": 42,
+      "sample_draws": 330,
+      "weighted_positive_terms": 0,
+      "all_positive_terms": null,
+      "augmented_inputs_sha256": "e3dab48e574cc0f5f90ad9ef13896700fcfb857a344d7e578c1b4d8d80b277d4"
+    },
+    {
+      "checkpoint_sha256": "39cd5ef71c51dc12ce87d7bc8f9779303a9f6579d824f2e0aea11ddbba8d87db",
+      "diag_found": 71,
+      "diag_fp": 18,
+      "head_hits_retained": 6,
+      "previous_head_hits_lost": [
+        "a9fbb7938d815d304ae46f3b3d18ac0395e13cffffee1ae4ed260acd0e33993f",
+        "ab5933de1f8453c924c6937f3fa1eddcbc4c31e16508b4a0915660af51990ccd"
+      ],
+      "recovered": [
+        "bicycle"
+      ],
+      "bicycle": 0.43899235129356384,
+      "poles": 0.13376303017139435,
+      "val_found": 40,
+      "val_fp": 10,
+      "passes": false,
+      "seed": 83,
+      "arm": "Small-box weighted",
+      "multiplier": 2.0,
+      "batches": 42,
+      "optimiser_updates": 42,
+      "sample_draws": 330,
+      "weighted_positive_terms": 773,
+      "all_positive_terms": 2683,
+      "augmented_inputs_sha256": "e3dab48e574cc0f5f90ad9ef13896700fcfb857a344d7e578c1b4d8d80b277d4"
+    }
+  ],
+  "baseline": {
+    "checkpoint_sha256": "00d06d2ed754f1ab1230cd199baf7b3dca2d3b40fb78a58e174fcaacca5ad48b",
+    "diag_found": 71,
+    "diag_fp": 16,
+    "head_hits_retained": 8,
+    "previous_head_hits_lost": [],
+    "recovered": [],
+    "bicycle": 0.1334053874015808,
+    "poles": 0.1140715703368187,
+    "val_found": 40,
+    "val_fp": 6,
+    "passes": false
+  },
+  "evaluation": {
+    "confidence": 0.25,
+    "match_iou": 0.5,
+    "confidence_floor": 0.001,
+    "nms_iou": 0.7,
+    "max_detections": 100,
+    "image_size": 640,
+    "batch_size": 1,
+    "rect": false,
+    "augment": false,
+    "diagnostic": {
+      "photos": 80,
+      "ducks": 75
+    },
+    "validation": {
+      "photos": 50,
+      "ducks": 44
+    },
+    "baseline_head_hit_ids": [
+      "0c402c5b3503612292f39b2f330fefd68ec236a1377c9acec853c6f6011fa85d",
+      "0cbb2839cf154099a76a06f5a4de247e6ce6fbd4c2806dd919a29bbbc1ace80e",
+      "15e39045cc289e95fa64fd6794e3482037dc1db865c821962c4136e1e9b720dd",
+      "4ebc54d299b28cbca1f091e6acd92503fea0ba4cf235a5bc3337e60ff43032f0",
+      "77ca9a7a6f1f2457a85f99f56bf58758b22565c470abd2d735e13f6c8a9c0982",
+      "8f7ae3c4667386da609d76a6054b7081fa7039ec15a6786478915fd8c95abbb4",
+      "a9fbb7938d815d304ae46f3b3d18ac0395e13cffffee1ae4ed260acd0e33993f",
+      "ab5933de1f8453c924c6937f3fa1eddcbc4c31e16508b4a0915660af51990ccd"
+    ]
+  },
+  "training_images": {
+    "real": 125,
+    "synthetic": 40
+  },
+  "protocol": {
+    "question": "With the same real and synthetic training examples, does doubling the classification loss on small matched positives recover either of B1's two hidden-head misses?",
+    "baseline_sha256": "00d06d2ed754f1ab1230cd199baf7b3dca2d3b40fb78a58e174fcaacca5ad48b",
+    "real_dataset": "6026594989d919ceee1925c3c88ad815495db8e8ea7d12654b6e27c23cc8e6ec",
+    "synthetic_dataset": "d6e81c82300fee17a874ab19afba2f248ee90eefff920a29af5a2b51f1dfe0dc",
+    "diagnostic_dataset": "00c966c23261a676ed29be078ca08cfa6e93f696b3f6e8f8f03fcb5e98308d4c",
+    "target_ids": {
+      "bicycle": "c4f74fa66e53657c96fe19aaef7cf8a71fb4ec2de00c7dd6770bda570a16b9ae",
+      "poles": "b97ed19649a428b2dce79abd6b647bd59d5cdf915696cda7de00fc492e08ad3a"
+    },
+    "arms": {
+      "standard": 1.0,
+      "weighted": 2.0
+    },
+    "seeds": [
+      17,
+      42,
+      83
+    ],
+    "epochs": 2,
+    "training_images_per_epoch": 165,
+    "batch_size": 8,
+    "learning_rate": 1e-05,
+    "small_area_at_640": 2304,
+    "endpoint": "Use the final checkpoint of epoch two in every run. Compare all three matched seed pairs. Do not select a seed by its diagnostic outcomes.",
+    "release_rule": "Recover at least one of bicycle and poles, retain all eight other hidden-head hits, reach at least 72/75 diagnostic ducks and at most 16 false boxes, and reach at least 40/44 validation ducks and at most six false boxes.",
+    "replication": "Advance a recipe to an independent-scene test only if all three seeds pass the existing release rule. If both pass, advance the standard loss unless the weighted loss recovers more target ducks in a majority of seed pairs. No automatic deployment.",
+    "interpretation": "Scores on the two misses are secondary evidence about the mechanism. The datasets informed the hypothesis and do not establish performance on new scenes."
+  },
+  "provenance": {
+    "device": "0",
+    "torch": "2.14.0+cu126",
+    "ultralytics": "8.4.157",
+    "loss_code": "f99713ed8a8f29e5708040c2e8ba47d4222da3a9d07715d7a533f96e083d900c",
+    "runner_code": "dbc00382b62ec1336775eb42650ff6c90223ca8d6a34211bfad5184ff4d8fb8d",
+    "training_config": "af779951a304de2c7a262fd3646ea81dd98abdc4941b25ffe533ebe9f8de75d4"
+  },
+  "exploratory_shelf_colour": {
+    "question": "Does the same hidden-head duck cross the detection threshold in the original yellow photo and the blue diagnostic edit?",
+    "scope": "Post-hoc comparison of one photo. The same visible-body label is used for both colours. This check does not change the registered release decision.",
+    "measure": "Highest detection confidence among boxes with IoU of at least 0.50 against the visible-body label. Zero denotes no qualifying box above the inference floor.",
+    "settings": {
+      "confidence": 0.25,
+      "match_iou": 0.5,
+      "confidence_floor": 0.001,
+      "nms_iou": 0.7,
+      "max_detections": 100,
+      "image_size": 640,
+      "batch_size": 1,
+      "rect": false,
+      "augment": false
+    },
+    "ultralytics": "8.4.157",
+    "torch": "2.14.0+cu126",
+    "device": "0",
+    "photo": {
+      "original_name": "IMG_20261110_143756.jpg",
+      "camera_jpeg_sha256": "77e5c70c88c3fc1dc170cd1126a68b555c37105b43d5e037221cf7b3c9b06549",
+      "diagnostic_png_sha256": "ab5933de1f8453c924c6937f3fa1eddcbc4c31e16508b4a0915660af51990ccd",
+      "diagnostic_label_sha256": "9ecf5a13b33f0a5e5756a835b812ce285dc9f5d4a472959679a49708d7a3f31c",
+      "visible_box_xyxy": [
+        1540,
+        2796,
+        2164,
+        3204
+      ],
+      "width": 3472,
+      "height": 4624,
+      "changed_pixel_bounds_xyxy": [
+        1500,
+        2759,
+        2205,
+        3251
+      ],
+      "changed_rgb_pixels": 261814,
+      "identical_rgb_pixels": 15792714
+    },
+    "rows": [
+      {
+        "model": "B1",
+        "checkpoint_sha256": "00d06d2ed754f1ab1230cd199baf7b3dca2d3b40fb78a58e174fcaacca5ad48b",
+        "yellow": {
+          "confidence": 0.986457,
+          "iou": 0.938447,
+          "found": true
+        },
+        "blue": {
+          "confidence": 0.49415,
+          "iou": 0.918694,
+          "found": true
+        }
+      },
+      {
+        "model": "standard-17",
+        "checkpoint_sha256": "ca2410439a3cb467eaedc0334902773c92cacf1072ccff5a3f28a6c870d1bb02",
+        "yellow": {
+          "confidence": 0.950368,
+          "iou": 0.926193,
+          "found": true
+        },
+        "blue": {
+          "confidence": 0.120087,
+          "iou": 0.880294,
+          "found": false
+        }
+      },
+      {
+        "model": "weighted-17",
+        "checkpoint_sha256": "e506a1f55c6ea975cd37181e28645ed18c665ac5a639e85da941791e67182afd",
+        "yellow": {
+          "confidence": 0.953733,
+          "iou": 0.926183,
+          "found": true
+        },
+        "blue": {
+          "confidence": 0.127578,
+          "iou": 0.880314,
+          "found": false
+        }
+      },
+      {
+        "model": "standard-42",
+        "checkpoint_sha256": "f30716a3b5edb5cb996c174fd1a221087abb8d0496ad07fd1010f0b6a5234060",
+        "yellow": {
+          "confidence": 0.957807,
+          "iou": 0.928025,
+          "found": true
+        },
+        "blue": {
+          "confidence": 0.189302,
+          "iou": 0.925458,
+          "found": false
+        }
+      },
+      {
+        "model": "weighted-42",
+        "checkpoint_sha256": "0f5e5cdc9899e6d3b71ef81c5fa0d8d0173eaf742b55972ae91d310ba358c4ac",
+        "yellow": {
+          "confidence": 0.961119,
+          "iou": 0.928828,
+          "found": true
+        },
+        "blue": {
+          "confidence": 0.208044,
+          "iou": 0.925929,
+          "found": false
+        }
+      },
+      {
+        "model": "standard-83",
+        "checkpoint_sha256": "01daa7ac28fe18bea4d79b491853952e405c134980c9bb9128186a64bb976e86",
+        "yellow": {
+          "confidence": 0.955267,
+          "iou": 0.929936,
+          "found": true
+        },
+        "blue": {
+          "confidence": 0.183321,
+          "iou": 0.91679,
+          "found": false
+        }
+      },
+      {
+        "model": "weighted-83",
+        "checkpoint_sha256": "39cd5ef71c51dc12ce87d7bc8f9779303a9f6579d824f2e0aea11ddbba8d87db",
+        "yellow": {
+          "confidence": 0.959841,
+          "iou": 0.930582,
+          "found": true
+        },
+        "blue": {
+          "confidence": 0.210378,
+          "iou": 0.91841,
+          "found": false
+        }
+      }
+    ]
+  }
+}
