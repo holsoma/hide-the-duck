@@ -96,7 +96,7 @@
       if (!response.ok) throw new Error("The local model check failed. Check the server and try again.");
       const status = await response.json();
       if (sequence !== modelSequence) return;
-      if (!status.checkpoint_loaded) throw new Error("The server is running without a duck checkpoint. Start it with checkpoints/baseline-20261006.pt.");
+      if (!status.checkpoint_loaded) throw new Error("The server is running without a duck checkpoint. Start it with checkpoints/b1.pt.");
       if (typeof status.model !== "string" || !status.model || !/^sha256:[a-f0-9]{64}$/.test(status.version)) {
         throw new Error("The local server did not return a valid checkpoint identity. Update and restart it.");
       }

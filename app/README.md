@@ -62,7 +62,7 @@ without the new fields still load without guessed categories. See the
 [category and collection guide](../docs/data-guide.md#photo-categories-and-collection-tracking).
 
 For **Baseline box suggestions**, run the local
-server with `checkpoints/baseline-20261006.pt`. Choose **Check model**,
+server with `checkpoints/b1.pt`. Choose **Check model**,
 then **Suggest boxes for current image**. Review the proposals and choose **Add
 selected suggestions** before editing boxes and drawing missed ducks. Existing
 labels remain. A zero-detection result never confirms a negative, and adding
@@ -109,12 +109,10 @@ on known training images and do not measure accuracy on unseen photographs.
 
 ## Detector uploads and website presets
 
-The trained baseline is included at `checkpoints/baseline-20261006.pt`. Install
-the dependencies in the [Apple Silicon baseline guide](../docs/baseline.md),
-then run from the repository root:
+Original B1 is included at `checkpoints/b1.pt`. Follow the [Windows setup guide](https://holsoma.github.io/hide-the-duck/guide/#local-setup) or the [Apple Silicon setup guide](../docs/baseline.md#install-on-the-mac). In the prepared environment, run this command from the repository root.
 
 ```bash
-python app/serve.py --checkpoint checkpoints/baseline-20261006.pt --device auto
+python app/serve.py --checkpoint checkpoints/b1.pt --device auto
 ```
 
 For a new training run, replace the checkpoint path with its saved
@@ -140,7 +138,7 @@ The local API allows the exact Pages origin `https://holsoma.github.io`. For a
 preview served on another origin, add its exact scheme, host and port:
 
 ```bash
-python app/serve.py --checkpoint checkpoints/baseline-20261006.pt \
+python app/serve.py --checkpoint checkpoints/b1.pt \
   --device auto --allowed-origin http://127.0.0.1:8080
 ```
 
@@ -239,10 +237,10 @@ manifest remains visible as incomplete evidence, rather than a successful batch.
 
 ## Detector and training results
 
-Live detection is implemented. Start the server with the included duck checkpoint:
+Start the server with the retained original B1 checkpoint.
 
 ```bash
-python app/serve.py --checkpoint checkpoints/baseline-20261006.pt --device auto
+python app/serve.py --checkpoint checkpoints/b1.pt --device auto
 ```
 
 Open `detector.html` on Pages or locally. Select **Check connection**, then choose

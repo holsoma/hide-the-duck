@@ -152,9 +152,11 @@
       serverStatus = status;
       connected = status.configured === true && status.live_inference === true && status.state === "checkpoint_loaded"
         && typeof status.model === "string" && typeof status.version === "string";
-      connection(connected ? "connected" : "unloaded", connected ? "DUCK CHECKPOINT LOADED" : "SERVER RUNNING / NO CHECKPOINT",
+      const modelLabel = status.version === "sha256:00d06d2ed754f1ab1230cd199baf7b3dca2d3b40fb78a58e174fcaacca5ad48b"
+        ? "ORIGINAL B1 LOADED" : "DUCK CHECKPOINT LOADED";
+      connection(connected ? "connected" : "unloaded", connected ? modelLabel : "SERVER RUNNING / NO CHECKPOINT",
         connected ? `${status.model} · ${status.device} · confidence ${status.confidence} · overlap threshold ${status.iou} · ${status.image_size} px`
-          : "The Python server is reachable. Restart it with --checkpoint pointing to your trained duck best.pt.");
+          : "The Python server is reachable. Start it with --checkpoint checkpoints/b1.pt to load original B1.");
     } catch (error) {
       if (version === connectionVersion) {
         connected = false; serverStatus = null;

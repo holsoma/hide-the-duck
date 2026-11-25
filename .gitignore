@@ -32,9 +32,10 @@ wandb/
 *.onnx
 *.engine
 
-# Saved baseline supplied with the local detector; keep other checkpoints ignored.
+# Selected B1 detector and original pilot; keep other checkpoints ignored.
 !/checkpoints/
 /checkpoints/*
+!/checkpoints/b1.pt
 !/checkpoints/baseline-20261006.pt
 !/checkpoints/README.md
 

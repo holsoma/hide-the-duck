@@ -5,9 +5,7 @@ import the website's YOLO ZIP, review labels, train YOLO11n and serve its saved
 duck checkpoint locally. Synthetic examples belong in the later comparison.
 The repository includes the 55-image real pilot dataset with approved review
 records, the trained checkpoint and saved validation metrics and plots from the
-27-epoch baseline run `y9c7q3bn`. Use `checkpoints/baseline-20261006.pt` with
-[the detector instructions](#use-the-detector) without retraining. Its source and
-checksum are recorded in [the checkpoint README](../checkpoints/README.md).
+27-epoch baseline run `y9c7q3bn`. The pilot weights are preserved as `checkpoints/baseline-20261006.pt`. For current local detection, use original B1 at `checkpoints/b1.pt`. [Detector instructions](#use-the-detector) · [Checkpoint identities](../checkpoints/README.md)
 Follow [the Mac pilot instructions](mac-pilot.md) to train a new local checkpoint.
 
 ## Install on the Mac
@@ -195,15 +193,13 @@ synthetic continuations and repeated-seed comparisons remain separate work.
 
 ## Use the detector
 
-The committed `checkpoints/baseline-20261006.pt` is ready for local inference
-after installing the dependencies above. Run these commands from the repository
-root.
+The project retained original B1 for local inference. Install the dependencies above and run these commands from the repository root. Windows users can follow the [PowerShell setup](https://holsoma.github.io/hide-the-duck/guide/#local-setup).
 
 Single image or a folder of JPEG/PNG images:
 
 ```bash
 python -m hide_duck.detection.predict \
-  checkpoints/baseline-20261006.pt \
+  checkpoints/b1.pt \
   data/demo-images --output outputs/demo-predictions --device mps
 ```
 
@@ -216,7 +212,7 @@ For detector uploads and website presets:
 
 ```bash
 python app/serve.py \
-  --checkpoint checkpoints/baseline-20261006.pt \
+  --checkpoint checkpoints/b1.pt \
   --device auto --conf 0.25
 ```
 
@@ -251,7 +247,7 @@ origin, explicitly allow its scheme, host and port:
 
 ```bash
 python app/serve.py \
-  --checkpoint checkpoints/baseline-20261006.pt \
+  --checkpoint checkpoints/b1.pt \
   --device auto --allowed-origin http://127.0.0.1:8080
 ```
 

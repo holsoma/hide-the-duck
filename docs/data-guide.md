@@ -174,7 +174,7 @@ Install the [baseline dependencies](baseline.md#install-on-the-mac), then start
 the local detector from the repository root:
 
 ```bash
-python app/serve.py --checkpoint checkpoints/baseline-20261006.pt --device auto
+python app/serve.py --checkpoint checkpoints/b1.pt --device auto
 ```
 
 1. Open the annotation workspace and choose **Check model** under **Baseline
