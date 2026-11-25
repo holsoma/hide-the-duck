@@ -1,10 +1,110 @@
 {
-  "version": 1,
-  "run_id": null,
-  "target_category": null,
-  "diagnostic": null,
-  "generation": null,
-  "review": null,
-  "training": null,
-  "evaluation": null
+  "version": 2,
+  "run_id": "b1-014-matched-five-updates",
+  "target_category": "head-occluded",
+  "evaluation_settings": {
+    "confidence": 0.25,
+    "match_iou": 0.5,
+    "confidence_floor": 0.001,
+    "nms_iou": 0.7,
+    "max_detections": 100,
+    "image_size": 640,
+    "batch_size": 1,
+    "rect": false,
+    "augment": false
+  },
+  "training": {
+    "replacement_slots": [
+      "014"
+    ],
+    "other_images": 39,
+    "seed": 42,
+    "updates": 5,
+    "learning_rate": 1e-05,
+    "parent_dataset_fingerprint": "db9ea99cb665c10f1ea91cd90858fc95265a685892da17a14b1d939221288d95",
+    "revised_dataset_fingerprint": "d6e81c82300fee17a874ab19afba2f248ee90eefff920a29af5a2b51f1dfe0dc"
+  },
+  "annotation_review": "First-pass labels. Independent review of the full collection is pending.",
+  "models": {
+    "B1": {
+      "weights_sha256": "00d06d2ed754f1ab1230cd199baf7b3dca2d3b40fb78a58e174fcaacca5ad48b",
+      "diagnostic": {
+        "images": 80,
+        "objects": 75,
+        "tp": 71,
+        "fp": 16,
+        "fn": 4,
+        "false_positive_negative_images": 3
+      },
+      "validation": {
+        "images": 50,
+        "objects": 44,
+        "tp": 40,
+        "fp": 6,
+        "fn": 4,
+        "false_positive_negative_images": 0
+      },
+      "head_occluded_found": 8
+    },
+    "previous-40": {
+      "weights_sha256": "a3d2a10b32ff6c46b530bdcefcc25638c5e3858fcbf701fa3888831542799bd7",
+      "diagnostic": {
+        "images": 80,
+        "objects": 75,
+        "tp": 71,
+        "fp": 13,
+        "fn": 4,
+        "false_positive_negative_images": 3
+      },
+      "validation": {
+        "images": 50,
+        "objects": 44,
+        "tp": 40,
+        "fp": 6,
+        "fn": 4,
+        "false_positive_negative_images": 0
+      },
+      "head_occluded_found": 8
+    },
+    "revised-40": {
+      "weights_sha256": "a3e7f15f49e25e5ad1f222caa76a209729759b6e34d1fdfc6c7f7c9517b2a337",
+      "diagnostic": {
+        "images": 80,
+        "objects": 75,
+        "tp": 71,
+        "fp": 12,
+        "fn": 4,
+        "false_positive_negative_images": 3
+      },
+      "validation": {
+        "images": 50,
+        "objects": 44,
+        "tp": 40,
+        "fp": 6,
+        "fn": 4,
+        "false_positive_negative_images": 0
+      },
+      "head_occluded_found": 8
+    }
+  },
+  "decision": "Retain original B1. Both targeted diagnostic misses remain.",
+  "automated_rehearsal": {
+    "run_id": "231bd877b4ac47a297334e3c7a2ca8ea",
+    "annotation": [
+      473,
+      520,
+      526,
+      557
+    ],
+    "review": "Two test identities exercised the approval controls.",
+    "checkpoint_sha256": "904d8a82bd5de22d842d5232fafaa85c226fddd76cf81d51d14ce12a6a2105d2",
+    "diagnostic": {
+      "ducks_found": 71,
+      "false_boxes": 13
+    },
+    "validation": {
+      "ducks_found": 40,
+      "false_boxes": 6
+    }
+  }
 }

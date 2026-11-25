@@ -2,7 +2,7 @@
 <html lang="en-GB" data-theme="dark" data-site-mode="local">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#13221c">
-<title>Workflow | Hide the Duck</title><meta name="description" content="How real detector misses guide synthetic training and the decision to release a model.">
+<title>Workflow | Hide the Duck</title><meta name="description" content="A semi-automated MLOps pipeline generates training images for hard-to-collect scenes, sends labels for human review and tests the retrained detector on real photos.">
 <link rel="preload" as="image" imagesrcset="assets/wordmark-480.png 480w, assets/wordmark-800.png 800w, assets/hide-the-duck-wordmark.png 1287w" imagesizes="(max-width: 1348px) 92vw, 1240px" fetchpriority="high">
 <link rel="icon" href="assets/favicon.svg">
 <link rel="stylesheet" href="styles.css">
@@ -14,7 +14,7 @@
 </head><body class="journal"><a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header">
       <div class="header-inner wrap">
-        <a class="wordmark" href="index.html" aria-label="Hide the Duck home">HIDE THE DUCK<span>MLOps · Synthetic data</span></a>
+        <a class="wordmark" href="index.html" aria-label="Hide the Duck home">HIDE THE DUCK<span>Semi-automated retraining</span></a>
         <button id="nav-menu" class="menu-button small-button nav-menu-button" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="navigation"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><path d="M2 4h12M2 8h12M2 12h12"/></svg>Menu</button>
         <nav id="navigation" class="primary-navigation" aria-label="Main navigation">
           <div class="nav-sections"><a href="index.html" aria-current="page">Workflow</a><a href="timeline.html">Timeline</a><a href="diagnostic.html">Gallery</a></div>
@@ -29,7 +29,7 @@
 <main id="main" class="wrap workflow-edition">
   <header class="cover">
     <h1 id="project-title"><img src="assets/hide-the-duck-wordmark.png" srcset="assets/wordmark-480.png 480w, assets/wordmark-800.png 800w, assets/hide-the-duck-wordmark.png 1287w" sizes="(max-width: 1348px) 92vw, 1240px" alt="Hide the Duck" width="1287" height="270" fetchpriority="high"></h1>
-    <div class="cover-copy"><p class="cover-question">How can synthetic data help when the scenes that confuse a detector are hard to collect?</p><a class="primary-button" href="#walkthrough">Explore the walkthrough <span aria-hidden="true">↓</span></a></div>
+    <div class="cover-copy"><div class="cover-problem"><p class="cover-question">How do you retrain a detector when its failures are hard to photograph?</p><p>Our semi-automated MLOps pipeline uses missed ducks to choose which synthetic scenes to generate. People review the images and boxes before training. The original and retrained detectors then face the same real photos.</p></div><a class="primary-button" href="#walkthrough">Explore the walkthrough <span aria-hidden="true">↓</span></a></div>
   </header>
   <section class="walkthrough" id="walkthrough" aria-labelledby="walkthrough-title">
     <div class="walkthrough-heading"><h2 id="walkthrough-title">MLOps walkthrough</h2><p>Follow B1 from a missed duck and a false alarm to the next training batch. Real photos decide whether retraining helped.</p></div>
@@ -38,7 +38,7 @@
         <a href="#diagnose"><span class="chapter-number">01</span><span>Find recurring misses</span><span class="chapter-arrow" aria-hidden="true">↗</span></a>
         <a href="#generate"><span class="chapter-number">02</span><span>Fill the data gap</span><span class="chapter-arrow" aria-hidden="true">↗</span></a>
         <a href="#review"><span class="chapter-number">03</span><span>Review and retrain</span><span class="chapter-arrow" aria-hidden="true">↗</span></a>
-        <a href="#decide"><span class="chapter-number">04</span><span>Compare and release</span><span class="chapter-arrow" aria-hidden="true">↗</span></a>
+        <a href="#decide"><span class="chapter-number">04</span><span>Measure the change</span><span class="chapter-arrow" aria-hidden="true">↗</span></a>
       </nav>
       <div class="chapter-screen">
         <article class="chapter" id="diagnose" aria-labelledby="diagnose-title">
@@ -60,38 +60,31 @@
           </details>
         </article>
         <article class="chapter" id="generate" aria-labelledby="generate-title">
-          <figure class="clip" data-workflow-clip="" data-captions="" data-poster="assets/timeline/week8/yellow-block.jpg">
-            <div class="clip-bar"><span>Chapter 02 / 04</span><span class="clip-status"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="3" width="16" height="14" rx="1"/><path d="M6 3v14m8-14v14M2 7h4m-4 6h4m8-6h4m-4 6h4"/></svg> Video placeholder</span></div>
-            <div class="clip-frame"><div class="photo-pair generation-pair"><figure><img decoding="sync" src="assets/timeline/week8/yellow-block.jpg" width="640" height="512" alt="B1 drew a box around a rounded yellow block"><figcaption>Real false alarm · block</figcaption></figure><figure><img decoding="sync" src="assets/diagnostic/b1/d46ebf8f192f1395.jpg" alt="B1 predictions in the duck-free ledge scene where it flagged a leaf"><figcaption>Real false alarms · ledge</figcaption></figure></div></div>
-          </figure>
-          <div class="chapter-notes"><h3 id="generate-title">Choose duck-free lookalikes</h3><p>Check which lookalikes are missing from the reviewed pool. Generate rounded blocks, curved signs or curled leaves in new settings. Vary colour, scale and lighting. Record the prompt, seed and source for each image.</p><dl><div><dt>Automated</dt><dd>Generate candidates</dd></div><div><dt>Reviewer</dt><dd>Set the brief</dd></div></dl></div>
+          <figure class="clip evidence-plate"><img decoding="sync" src="assets/walkthrough/b1-generate.jpg" width="1184" height="510" alt="Two versions of slot 014. A large, fully visible duck in the first batch and a small duck partly hidden at a stair rail in the replacement."><figcaption><span class="plate-labels"><strong>First batch · 014</strong><strong>Replacement · 014</strong></span><span class="plate-key">Green outlines mark the duck labels.</span></figcaption></figure>
+          <div class="chapter-notes"><h3 id="generate-title">An instruction is only the starting point</h3><p>Only two of the ten images requested as partly hidden in the first FLUX batch actually showed occlusion. The median visible duck width across the generated batch was 204 pixels. The two diagnostic misses measured just 50 × 24 and 34 × 66 pixels at detector input.</p><p>We requested six hidden heads and two hidden bodies. For each replacement, we kept a real duck fragment and its obstruction from a B1 training photo, changed its size and used FLUX to edit the surroundings.</p></div>
         </article>
         <article class="chapter" id="review" aria-labelledby="review-title">
-          <figure class="clip" data-workflow-clip="" data-captions="" data-poster="assets/diagnostic/b1/c4f74fa66e53657c.jpg">
-            <div class="clip-bar"><span>Chapter 03 / 04</span><span class="clip-status"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="3" width="16" height="14" rx="1"/><path d="M6 3v14m8-14v14M2 7h4m-4 6h4m8-6h4m-4 6h4"/></svg> Video placeholder</span></div>
-            <div class="clip-frame"><div class="review-still"><figure><img decoding="sync" src="assets/diagnostic/b1/c4f74fa66e53657c.jpg" width="541" height="720" alt="Human annotation around the visible yellow part of the duck"><figcaption>Reviewed box · real example</figcaption></figure><ol aria-label="Review sequence"><li>Inspect the image</li><li>Correct the box</li><li>Accept or reject</li></ol></div></div>
-          </figure>
-          <div class="chapter-notes"><h3 id="review-title">Approve the training images</h3><p>For a lookalike scene, confirm the intended object is visible and there is no duck. Accept it with an empty label file. In scenes with ducks, box every visible duck. Reject ambiguous images, then train each candidate from B1.</p><dl><div><dt>Automated</dt><dd>Fine-tune from B1</dd></div><div><dt>Reviewer</dt><dd>Check every box</dd></div></dl></div>
+          <figure class="clip evidence-plate"><img decoding="sync" src="assets/walkthrough/b1-review.jpg" width="1184" height="510" alt="Enlarged annotated crops. The duck in 014 sits beneath a taped card. In 022 a yellow ring of source pavement surrounds the duck on grey asphalt."><figcaption><span class="plate-labels"><strong>Keep · 014</strong><strong>Withhold · 022</strong></span><span class="plate-key">Green outlines mark the first-pass labels around the visible duck.</span></figcaption></figure>
+          <div class="chapter-notes"><h3 id="review-title">One of eight joined the batch</h3><p>All eight replacements showed the intended occlusion. Seven had visible seams or halos. Image 014 kept a plausible join at the stair rail. Its visible duck measured 44 × 31 pixels. B1 already found it.</p><p>We replaced slot 014 and kept the other 39 training images. We fine-tuned a copy of B1 on the revised batch and kept the original checkpoint as the comparison. The recorded annotations were first-pass labels.</p></div>
         </article>
         <article class="chapter" id="decide" aria-labelledby="decide-title">
-          <figure class="clip" data-workflow-clip="" data-captions="" data-poster="assets/walkthrough/bicycle-covered.jpg">
-            <div class="clip-bar"><span>Chapter 04 / 04</span><span class="clip-status"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="3" width="16" height="14" rx="1"/><path d="M6 3v14m8-14v14M2 7h4m-4 6h4m8-6h4m-4 6h4"/></svg> Video placeholder</span></div>
-            <div class="clip-frame"><div class="decision-still"><p>Validation record</p><table><caption class="visually-hidden">Validation results for each detector</caption><thead><tr><th scope="col">Measure</th><th scope="col">B1</th><th scope="col">General</th><th scope="col">Targeted</th></tr></thead><tbody><tr><th scope="row">Partly hidden ducks missed</th><td>···</td><td>···</td><td>···</td></tr><tr><th scope="row">Ordinary ducks found</th><td>···</td><td>···</td><td>···</td></tr><tr><th scope="row">False alarms</th><td>···</td><td>···</td><td>···</td></tr></tbody></table><span class="record-slot">Validation counts and release decision not supplied</span></div></div>
-          </figure>
-          <div class="chapter-notes"><h3 id="decide-title">Keep or replace B1</h3><p>At one fixed threshold, compare false alarms on fresh real lookalike scenes. Use the same 50 real validation photos to check ordinary and partly hidden ducks. Keep B1 if fewer false alarms cost too many genuine detections.</p><dl><div><dt>Automated</dt><dd>Score all three models</dd></div><div><dt>Reviewer</dt><dd>Record the decision</dd></div></dl></div>
+          <figure class="clip evidence-plate"><img decoding="sync" src="assets/walkthrough/b1-decide.jpg" width="1184" height="510" alt="Two crops of the same shelf. Both models detect the partly hidden blue duck. Only original B1 also boxes an orange sticker."><figcaption><span class="plate-labels"><strong>Original B1</strong><strong>Revised batch</strong></span><span class="plate-key">Model predictions. Green marks the duck. Orange marks a false box on a sticker.</span></figcaption></figure>
+          <div class="chapter-notes"><h3 id="decide-title">Four fewer false boxes, the same two misses</h3><p>Across the 80 diagnostic photos, the revised model found the same 71 of 75 ducks and drew 12 false boxes. Original B1 drew 16 on the same photos. Both hidden-head misses remained.</p><p>The orange sticker illustrates one removed box. The revised model still found the partly hidden duck below it. This diagnostic photo contains a digitally recoloured duck. Both models still flagged three of the ten duck-free photos.</p></div>
         </article>
+        <nav class="chapter-controls" aria-label="Step through evidence" hidden><button type="button" id="previous-chapter">← Previous</button><span id="chapter-count" role="status"></span><button type="button" id="next-chapter">Next →</button></nav>
       </div>
     </div>
   </section>
   <section class="comparison" id="feedback-loop" aria-labelledby="comparison-title">
-    <div class="comparison-heading"><h2 id="comparison-title">Two batches, one comparison</h2><p>Do duck-free lookalikes reduce false alarms more than the same number of general duck-free scenes?</p></div>
-    <figure class="batch-diagram" aria-label="Matched synthetic training comparison">
-      <div class="flow-terminal"><span>Starting weights</span><strong>B1</strong><small>Real photos only</small></div>
-      <div class="flow-lanes"><div><strong>40</strong><span>General images<small>25 shared + 15 varied duck-free scenes</small></span></div><div><strong>40</strong><span>Targeted images<small>25 shared + 15 duck-free lookalikes</small></span></div></div>
-      <div class="flow-terminal"><span>Validation</span><strong>50</strong><small>Same real photos for B1 and both candidates</small></div>
-    </figure>
-    <div class="comparison-foot"><p>Both batches share 20 images with ducks and five ordinary duck-free scenes. Both runs use the same training settings. Freeze the fresh real lookalike set before training and keep the final test sealed.</p><a class="reading-link" href="timeline.html#lookalikes">Explore the experiment timeline <span aria-hidden="true">↗</span></a></div>
+    <div class="comparison-heading"><h2 id="comparison-title">Four fewer false boxes after synthetic fine-tuning</h2><p>Did adding synthetic images help B1? On the 80 diagnostic photos, false boxes fell from 16 to 12. Both models found the same 71 of 75 ducks. On the 50 validation photos, both found 40 of 44 ducks and produced six false boxes.</p></div>
+    <table class="outcome-table">
+      <caption>Same photos and confidence threshold of 0.25</caption>
+      <colgroup span="1"></colgroup><colgroup span="2"></colgroup><colgroup span="2"></colgroup><thead><tr><th rowspan="2" scope="col">Model</th><th scope="colgroup" colspan="2">80 diagnostic photos</th><th scope="colgroup" colspan="2">50 validation photos</th></tr><tr><th scope="col">Ducks found</th><th scope="col">False boxes</th><th scope="col">Ducks found</th><th scope="col">False boxes</th></tr></thead>
+      <tbody><tr><th scope="row">B1 without further training</th><td>71/75</td><td>16</td><td>40/44</td><td>6</td></tr><tr><th scope="row">B1 fine-tuned on 40 synthetic images</th><td>71/75</td><td>12</td><td>40/44</td><td>6</td></tr></tbody>
+    </table>
+    <details class="run-detail"><summary>What does this mean for release?</summary><p>The revised model is worth testing for fewer false boxes. It still found eight of ten ducks with hidden heads and missed the same two as original B1. The project required it to recover at least one of those ducks before promotion, so B1 remains the reference checkpoint.</p></details>
+    <div class="comparison-foot"><div><h3>Would the gain repeat?</h3><p>A later rehearsal with the same training annotation produced 13 diagnostic false boxes and still missed both ducks. The size of the reduction needs checking on new scenes. A production team could inspect the changed predictions by capture setup, repeat each comparison across training seeds and confirm its chosen model once on fresh, independently labelled scenes. Repeatedly choosing a winner on these 80 photos could reward chance.</p><a class="reading-link" href="https://wandb.ai/monkeyyey-singapore-institute-of-technology/hide-the-duck-b1-synthetic-comparison/reports/B1-before-and-after-synthetic-fine-tuning--VmlldzoxODM2MjMxNA==">Read the CoreWeave comparison</a> · <a class="reading-link" href="assets/demo-run.json">Inspect the recorded counts and checkpoint IDs</a></div><div><h3>How a larger run could work</h3><p>Generate hundreds or thousands of candidates in versioned batches and run matched training jobs in parallel. In an automated ablation, one batch could include small occluded ducks and another replace them with the same number of ordinary ducks. Keep the starting weights, training budget, review rules and evaluation photos fixed. Record every run, including the ones that fail.</p><a class="reading-link" href="https://arxiv.org/abs/2103.03098">Study of variation across training runs</a> · <a class="reading-link" href="https://jmlr.org/papers/v11/cawley10a.html">Model selection bias</a></div></div>
   </section>
 </main>
-<footer class="wrap journal-footer"><a class="wordmark" href="index.html">HIDE THE DUCK</a><span>AAI3001 · Computer Vision and Deep Learning</span><a href="guide/">User guide</a></footer>
+<footer class="wrap journal-footer"><a class="wordmark" href="index.html">HIDE THE DUCK</a><span>AAI3001 · Computer Vision and Deep Learning</span><div class="footer-tools"><a href="guide/">User guide</a><a class="footer-demo" href="demo/" aria-label="Open the live MLOps workflow" title="Live MLOps workflow"><img src="assets/favicon.svg" width="21" height="21" alt=""></a></div></footer>
 </body></html>

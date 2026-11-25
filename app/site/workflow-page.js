@@ -3,9 +3,16 @@
 const chapterNav = document.querySelector(".chapter-index");
 const chapters = [...document.querySelectorAll(".chapter")];
 const chapterLinks = [...chapterNav.querySelectorAll("a")];
+const previous = document.getElementById("previous-chapter");
+const next = document.getElementById("next-chapter");
+let position = 0;
 
 function selectChapter(id) {
   const selected = chapters.find(chapter => chapter.id === id) || chapters[0];
+  position = chapters.indexOf(selected);
+  previous.disabled = position === 0;
+  next.disabled = position === chapters.length - 1;
+  document.getElementById("chapter-count").textContent = (position + 1) + " of " + chapters.length;
   for (const chapter of chapters) {
     chapter.hidden = chapter !== selected;
     if (chapter.hidden) chapter.querySelector("video")?.pause();
@@ -36,6 +43,20 @@ chapterNav.addEventListener("click", event => {
   selectChapter(link.hash.slice(1));
 });
 window.addEventListener("hashchange", followBookmark);
+window.addEventListener("popstate", followBookmark);
+document.querySelector(".chapter-controls").hidden = false;
+for (const [button, direction] of [[previous, -1], [next, 1]]) {
+  button.addEventListener("click", () => {
+    const chapter = chapters[position + direction];
+    if (!chapter) return;
+    history.pushState(null, "", "#" + chapter.id);
+    selectChapter(chapter.id);
+    const heading = chapter.querySelector("h3");
+    heading.tabIndex = -1;
+    heading.focus({preventScroll:true});
+    chapter.scrollIntoView({block:"start"});
+  });
+}
 followBookmark();
 
 const zoom = document.getElementById("detail-view");
@@ -54,21 +75,3 @@ zoom.addEventListener("click", () => {
   zoom.setAttribute("aria-pressed", String(enlarged));
   zoom.title = enlarged ? "Restore the full views" : "Enlarge the ducks";
 });
-
-for (const clip of document.querySelectorAll(".clip[data-workflow-clip]")) {
-  if (!clip.dataset.workflowClip || !clip.dataset.captions) continue;
-  const video = document.createElement("video");
-  video.controls = true;
-  video.playsInline = true;
-  video.preload = "none";
-  video.src = clip.dataset.workflowClip;
-  video.poster = clip.dataset.poster;
-  const track = document.createElement("track");
-  track.kind = "captions";
-  track.srclang = "en";
-  track.label = "English";
-  track.src = clip.dataset.captions;
-  video.append(track);
-  clip.querySelector(".clip-frame").replaceChildren(video);
-  clip.querySelector(".clip-status").textContent = "Guided video";
-}

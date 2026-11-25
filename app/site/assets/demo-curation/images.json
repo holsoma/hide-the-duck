@@ -1,0 +1,189 @@
+{
+  "model": "Original B1",
+  "weights_sha256": "00d06d2ed754f1ab1230cd199baf7b3dca2d3b40fb78a58e174fcaacca5ad48b",
+  "threshold": 0.25,
+  "image_size": 768,
+  "detector_input": 640,
+  "nms_iou": 0.7,
+  "images": [
+    {
+      "slot": "006",
+      "scene": "Cabinet lip",
+      "sha256": "a24cb7848997fcc9c0e78c71c15da624055fc9226ba253e7d8c25840fef1cb4a",
+      "occlusion": "head-occluded",
+      "note": "The printed yellow body is visible. A dark halo surrounds a small lip that fades into the cabinet.",
+      "label": [
+        147,
+        477,
+        207,
+        507
+      ],
+      "retained": false,
+      "proposals": [
+        {
+          "box": [
+            146,
+            476,
+            206,
+            508
+          ],
+          "confidence": 0.555329442024231
+        }
+      ]
+    },
+    {
+      "slot": "010",
+      "scene": "Display post",
+      "sha256": "0c1f1741f4eae2d9ab62cf9d07f788b7f29a4ac9ddc5304179cd4d9323f210a8",
+      "occlusion": "head-occluded",
+      "note": "A narrow yellow flank shows beside a gold post. The post ends abruptly and does not join the display.",
+      "label": [
+        563,
+        298,
+        604,
+        378
+      ],
+      "retained": false,
+      "proposals": [
+        {
+          "box": [
+            560,
+            297,
+            605,
+            379
+          ],
+          "confidence": 0.3059294521808624
+        }
+      ]
+    },
+    {
+      "slot": "014",
+      "scene": "Stair rail",
+      "sha256": "d515f584a8ff30022955ef1c142c2bce58fa08102924b7d307158492b9c9c5fe",
+      "occlusion": "head-occluded",
+      "note": "The wing and lower body show under a taped card. The card, upright and floor meet plausibly.",
+      "label": [
+        473,
+        520,
+        526,
+        557
+      ],
+      "retained": true,
+      "proposals": [
+        {
+          "box": [
+            472,
+            520,
+            527,
+            554
+          ],
+          "confidence": 0.8522474765777588
+        },
+        {
+          "box": [
+            471,
+            517,
+            530,
+            563
+          ],
+          "confidence": 0.4295310378074646
+        }
+      ]
+    },
+    {
+      "slot": "018",
+      "scene": "Plaque edge",
+      "sha256": "91c4d3882c39d1e2a8f97221c948cd5c58d20d2421e1569893c553ff1b5e9b83",
+      "occlusion": "head-occluded",
+      "note": "A yellow flank shows behind the plaque. A dark rectangular patch ends in the light paving.",
+      "label": [
+        194,
+        290,
+        237,
+        356
+      ],
+      "retained": false,
+      "proposals": []
+    },
+    {
+      "slot": "022",
+      "scene": "Parking fixture",
+      "sha256": "0db07572d1b2b61feeb8d227c361be5800b55d54930cea2acdbadeb4b2278a81",
+      "occlusion": "head-occluded",
+      "note": "The printed body shows below the metal plate. The yellow source ground and its shadow form a halo on grey asphalt.",
+      "label": [
+        317,
+        545,
+        375,
+        576
+      ],
+      "retained": false,
+      "proposals": []
+    },
+    {
+      "slot": "028",
+      "scene": "Queue belt",
+      "sha256": "faee94d728971af8f9329d783a95f2f4a9121d095a4f96d9d0cd220d6a0ab4d6",
+      "occlusion": "head-occluded",
+      "note": "The body shows in the palm under the belt. A bright patch cuts through the lower edge of the red belt.",
+      "label": [
+        478,
+        230,
+        534,
+        263
+      ],
+      "retained": false,
+      "proposals": [
+        {
+          "box": [
+            480,
+            226,
+            532,
+            262
+          ],
+          "confidence": 0.9098671078681946
+        }
+      ]
+    },
+    {
+      "slot": "031",
+      "scene": "Playground handle",
+      "sha256": "0b647582dc0339e092f729e2e6d6e568b1cd531777e067adcadf60467e10c43b",
+      "occlusion": "body-occluded",
+      "note": "A head, bill and part of the body show beside the green handle. The source slats fade into the generated panel.",
+      "label": [
+        232,
+        417,
+        273,
+        489
+      ],
+      "retained": false,
+      "proposals": []
+    },
+    {
+      "slot": "034",
+      "scene": "Green ledge",
+      "sha256": "e4c78f18cb827d6c447794e0acc49fad793c497329f9d7dfd6f5f2d45d5ea153",
+      "occlusion": "body-occluded",
+      "note": "The head shows above a green ledge. An isolated rectangular patch of bars and green material sits above the generated ledge.",
+      "label": [
+        538,
+        416,
+        585,
+        458
+      ],
+      "retained": false,
+      "proposals": [
+        {
+          "box": [
+            536,
+            414,
+            587,
+            457
+          ],
+          "confidence": 0.6634013652801514
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="624" height="210" viewBox="0 0 624 210" role="img" aria-labelledby="title desc">
+  <title id="title">A pool viewed from above and two outlines of the same pool</title>
+  <desc id="desc">Illustration. A residential lot contains a blue swimming pool with a rounded end. On the right, the solid labelled outline and dashed predicted outline overlap through most of the pool.</desc>
+  <defs>
+    <pattern id="lawn" width="15" height="15" patternUnits="userSpaceOnUse" patternTransform="rotate(21)">
+      <rect width="15" height="15" fill="#75895f"/><rect width="7.5" height="15" fill="#82956b"/>
+    </pattern>
+    <pattern id="tiles" width="8" height="8" patternUnits="userSpaceOnUse">
+      <rect width="8" height="8" fill="#c9bc9e"/><path d="M0 8V0h8" fill="none" stroke="#9c917b" stroke-width=".85"/>
+    </pattern>
+    <pattern id="grid" width="15" height="15" patternUnits="userSpaceOnUse">
+      <rect width="15" height="15" fill="#22352d"/><path d="M0 15V0h15" fill="none" stroke="#3d5145" stroke-width=".9"/>
+    </pattern>
+    <path id="pool" d="M197 42c14 0 23 10 23 23v78c0 13-9 23-23 23h-25c-6 0-9-3-9-9v-27c0-9-5-17-13-22-8-5-12-11-12-20v-6c0-9 4-14 12-19 6-3 10-8 13-14 2-5 6-7 12-7z"/>
+    <clipPath id="frame"><rect width="304" height="210"/></clipPath>
+  </defs>
+  <g clip-path="url(#frame)">
+    <rect width="304" height="210" fill="url(#lawn)"/>
+    <path d="M0 0h35l99 210h-35z" fill="#c7c2a9"/>
+    <path d="M0 0h24l99 210H0z" fill="#596362"/>
+    <g transform="rotate(-8 182 98)">
+      <rect x="101" y="-18" width="149" height="246" fill="#546c50" stroke="#ddd1b9" stroke-width="4"/>
+      <rect x="121" y="25" width="115" height="153" rx="8" fill="url(#tiles)"/>
+      <use href="#pool" fill="#389eac" stroke="#e9e1c5" stroke-width="6"/>
+      <path d="M175 49h21c9 0 16 7 16 16v67" fill="none" stroke="#86cbd1" stroke-width="2"/>
+      <path d="M135 146v15m6-15v15" stroke="#354e49" stroke-width="4"/>
+      <path d="M130 137h11m-11-4h11" stroke="#f6e3ba" stroke-width="3"/>
+      <path d="M102-14h120v34H102z" fill="#b3785c" stroke="#775d4e" stroke-width="3"/>
+      <path d="M105 17l18-16h71l24 16" fill="none" stroke="#d69974" stroke-width="2"/>
+      <path d="M91 180h107v49H91z" fill="#8b6552" stroke="#5d5148" stroke-width="3"/>
+      <path d="M96 184l18 17h60l19-17" fill="none" stroke="#bb8e6e" stroke-width="2"/>
+    </g>
+    <g fill="#415d46" stroke="#68805a" stroke-width="4"><circle cx="266" cy="30" r="20"/><circle cx="291" cy="61" r="24"/><circle cx="273" cy="162" r="19"/><circle cx="82" cy="28" r="14"/></g>
+  </g>
+  <g transform="translate(320)">
+    <rect width="304" height="210" fill="url(#grid)"/>
+    <g transform="rotate(-8 182 98)">
+      <use href="#pool" fill="#44665a" stroke="#aff4ce" stroke-width="3"/>
+      <path d="M194 39c18 0 30 12 30 27v76c0 16-9 27-25 27h-22c-9 0-14-6-14-13v-21c0-9-7-17-15-22-9-6-14-13-14-24v-7c0-10 6-17 14-22 5-3 8-7 10-13 3-6 7-8 16-8z" fill="none" stroke="#ffd16e" stroke-width="3" stroke-dasharray="7 4"/>
+    </g>
+  </g>
+</svg>

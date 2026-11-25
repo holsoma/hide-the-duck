@@ -114,7 +114,7 @@ test("menus close on Escape, outside clicks, links and desktop resizing without 
   }
 });
 
-test("public navigation and help preserve the Pages base path without advertising the presenter route", () => {
+test("public navigation and the footer demo link preserve the Pages base path", () => {
   for (const page of pages) {
     const app = shell(page), base = new URL(page, "https://holsoma.github.io/hide-the-duck/");
     const links = app.navigation.children.map(link => link.attributes);
@@ -128,6 +128,10 @@ test("public navigation and help preserve the Pages base path without advertisin
     assert.match(app.header, /<summary>Tools<\/summary>/);
     assert.match(app.html, /class="wrap journal-footer"/);
     assert.doesNotMatch(app.header, /href="[^"]*demo\//);
+    const demoLink = app.html.match(/class="footer-demo" href="([^"]+)" aria-label="Open the live MLOps workflow"/);
+    assert.ok(demoLink, page);
+    assert.equal(new URL(demoLink[1], base).pathname, "/hide-the-duck/demo/");
+    assert.match(app.header, /Semi-automated retraining/);
   }
 });
 

@@ -2,19 +2,25 @@
 <html lang="en-GB" data-theme="dark" data-site-mode="local">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#13221c">
-<title>Presenter dashboard | Hide the Duck</title><meta name="description" content="Replay a detector retraining pass and run diagnostics and validation locally.">
+<title>Live MLOps workflow | Hide the Duck</title><meta name="description" content="Inspect 80 diagnostic photographs, test an occlusion hypothesis and review a FLUX batch before comparing the recorded B1 results.">
 <link rel="icon" href="../assets/favicon.svg">
 <link rel="stylesheet" href="../styles.css">
 <link rel="stylesheet" href="../nav.css">
 <link rel="stylesheet" href="../journal.css">
+<link rel="stylesheet" href="../presenter.css">
 <script src="../site-shell.js" defer></script>
-<script src="../detector-core.js" defer></script>
+<link rel="stylesheet" href="../demo-diagnostics.css">
+<link rel="stylesheet" href="../demo-curation.css">
+<link rel="stylesheet" href="../demo-outcomes.css">
+<script src="../demo-diagnostics.js" defer></script>
+<script src="../demo-curation.js" defer></script>
+<script src="../demo-outcomes.js" defer></script>
 <script src="../demo.js" defer></script>
 <meta name="robots" content="noindex,nofollow">
 </head><body class="journal"><a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header">
       <div class="header-inner wrap">
-        <a class="wordmark" href="../index.html" aria-label="Hide the Duck home">HIDE THE DUCK<span>MLOps · Synthetic data</span></a>
+        <a class="wordmark" href="../index.html" aria-label="Hide the Duck home">HIDE THE DUCK<span>Semi-automated retraining</span></a>
         <button id="nav-menu" class="menu-button small-button nav-menu-button" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="navigation"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><path d="M2 4h12M2 8h12M2 12h12"/></svg>Menu</button>
         <nav id="navigation" class="primary-navigation" aria-label="Main navigation">
           <div class="nav-sections"><a href="../index.html">Workflow</a><a href="../timeline.html">Timeline</a><a href="../diagnostic.html">Gallery</a></div>
@@ -26,25 +32,35 @@
         </div>
       </div>
     </header>
-<main id="main" class="wrap demo-main"><header class="page-lead"><p class="category">Presenter dashboard</p><h1>Retraining run</h1><p id="demo-pass">End-to-end run pending</p></header>
-<section class="connection-bar" aria-label="Scoring connection"><label for="demo-server">Local scoring server</label><input id="demo-server" type="url" value="http://127.0.0.1:8000" spellcheck="false"><button id="demo-connect" type="button" class="outline-button">Connect</button><p role="status" id="demo-status">Disconnected. Recorded evidence is available below.</p></section>
-<ol class="demo-stages">
-<li id="diagnose"><div><span class="category" id="diagnostic-state">B1 diagnostic</span><h2>Diagnose</h2><p>Inspect a recorded example from the 80-photo diagnostic set. Connect the scoring server to replay B1 on your registered images.</p></div>
-<div class="stage-body">
-  <figure class="demo-film">
-    <video class="diagnosis-film" controls playsinline preload="none" width="1080" height="600" poster="../assets/walkthrough/b1-diagnosis.jpg" aria-label="Finding recurring B1 misses with Grad-CAM and masking">
-              <source src="../assets/walkthrough/b1-diagnosis.mp4" type="video/mp4">
-              <track kind="captions" srclang="en" label="English narration" default src="../assets/walkthrough/b1-diagnosis.vtt">
-              <a href="../assets/walkthrough/b1-diagnosis.mp4">Watch the B1 slideshow</a>
-            </video>
-  </figure>
-  <p>Compare the two head-obscured ducks B1 missed with two it found. The misses had the smallest visible fragments in the group. The heatmaps and masking experiment help us check whether hiding the head explains that pattern.</p>
-  <a class="reading-link" href="../timeline.html#interpret">Inspect the heatmaps</a> · <a class="reading-link" href="../diagnostic.html">Open the diagnostic gallery</a> · <a class="reading-link" href="../assets/walkthrough/b1-diagnosis.vtt" download>Download the narration script</a>
-  <div id="record-diagnostic"></div><button class="primary-button" data-score="diagnostic" disabled>Run live diagnostics</button><div id="live-diagnostic" role="status"></div>
-</div></li>
-<li><div><span class="category" id="generation-state">Placeholder</span><h2>Generate and review</h2><p>Check that a generated lookalike scene contains the intended object and no duck. Accept it with empty labels or reject it.</p></div><div class="stage-body"><div id="record-generation"><p>Generation brief and candidate placeholder.</p></div><div id="record-review"><p>Image review record placeholder.</p></div></div></li>
-<li><div><span class="category" id="training-state">Placeholder</span><h2>Retrain</h2><p>Identify the starting weights, approved training batch and resulting checkpoint.</p></div><div class="stage-body" id="record-training"><p>Approved batch and checkpoint placeholder.</p></div></li>
-<li><div><span class="category" id="evaluation-state">Placeholder</span><h2>Evaluate and decide</h2><p>Use the 50 real validation photos to check duck detections. Compare false alarms separately on fresh real lookalike scenes at the same threshold.</p></div><div class="stage-body"><div id="record-evaluation"><p>Validation and release record placeholder.</p></div><button class="primary-button" data-score="validation" disabled>Run live validation</button><div id="live-validation" role="status"></div></div></li></ol>
-<details class="presenter-notes"><summary>Presenter notes</summary><p>Connect to the local service and repeat B1’s diagnostic. Open the saved prompt, approval and checkpoint from the completed pass. Score the candidate and B1 live, then explain the original release decision. If scoring is unavailable, use the recorded results labelled with their run ID.</p><pre><code>python app/serve.py --demo-config path/to/local-run.json</code></pre><p>If your browser blocks the connection, use the dashboard served by the same local service at <a href="http://127.0.0.1:8000/demo/">127.0.0.1:8000/demo/</a>.</p></details></main>
-<footer class="wrap journal-footer"><a class="wordmark" href="../index.html">HIDE THE DUCK</a><span>AAI3001 · Computer Vision and Deep Learning</span><a href="../guide/">User guide</a></footer>
+<main id="main" class="replay wrap">
+  <noscript><p>This presentation uses JavaScript to navigate the photos and save review decisions. The <a href="../index.html#walkthrough">public walkthrough</a> also includes the recorded findings.</p></noscript>
+  <div class="replay-mast">
+    <div class="replay-identity"><span class="replay-lamp" aria-hidden="true"></span><strong>Live MLOps workflow</strong></div>
+    <div class="mast-actions"><details id="replay-about"><summary>About this run</summary><div><p>The diagnostic set stands in for new field data. The photos, model predictions, FLUX outputs and training results were prepared before the presentation.</p><p>Image choices, box edits and the second review happen here. Progress bars replay the jobs. This tab stores your classroom decisions until you restart.</p></div></details><button type="button" id="restart">Restart</button></div>
+  </div>
+  <div class="replay-layout">
+    <aside class="stage-index" aria-label="Experiment stages">
+      <div class="rail-title"><span>Run sequence</span><span id="rail-count">01 / 08</span></div>
+      <nav id="stages" aria-label="Go to a visited stage"></nav>
+      <label class="stage-picker">Run sequence<select id="stage-select" aria-label="Go to a visited stage"></select></label>
+    </aside>
+    <div class="stage-room">
+      <header class="room-heading">
+        <div class="room-kicker"><span id="phase-kind">Field data</span><span id="phase-detail">Diagnostic v2</span></div>
+        <h1 id="stage-title" tabindex="-1">Inspect the diagnostic set</h1>
+        <div class="room-intro"><p id="stage-cue">Browse 80 photographs from ten capture groups. Each group shows the duck under different conditions and includes a duck-free scene.</p><button type="button" id="advance-top" class="replay-primary">Score 80 photos <span aria-hidden="true">→</span></button></div>
+      </header>
+      <div id="stage-content" aria-busy="true"><p>Opening the diagnostic photographs…</p></div>
+      <section id="decision-box" class="decision-box" hidden aria-labelledby="gate-title">
+        <div><h2 id="gate-title">Submit your labels</h2><p id="gate-copy"></p></div>
+        <form id="gate-form"><label for="signer" id="signer-label">Presenter’s name</label><input id="signer" maxlength="64" autocomplete="off" required><button type="submit" id="gate-submit" class="replay-primary"></button></form>
+        <div id="return-actions" hidden><button type="button" id="request-changes" class="replay-secondary">Return for correction</button><button type="button" id="hold-batch" class="replay-secondary">Withhold batch</button></div>
+      </section>
+      <p id="flow-message" class="flow-message" role="status"></p>
+      <div id="stage-controls" class="stage-controls"><button type="button" class="back-stage" id="back">← Previous stage</button><button type="button" id="advance" class="replay-primary">Score 80 photos <span aria-hidden="true">→</span></button></div>
+    </div>
+  </div>
+  <dialog id="restart-dialog"><form method="dialog"><h2>Restart the replay?</h2><p>This clears the image choices, box edits and signatures in this tab.</p><div><button value="cancel" class="replay-secondary" autofocus>Keep this session</button><button value="restart" class="replay-primary">Restart replay</button></div></form></dialog>
+</main>
+<footer class="wrap journal-footer"><a class="wordmark" href="../index.html">HIDE THE DUCK</a><span>AAI3001 · Computer Vision and Deep Learning</span><div class="footer-tools"><a href="../guide/">User guide</a><a class="footer-demo" href="../demo/" aria-label="Open the live MLOps workflow" title="Live MLOps workflow" aria-current="page"><img src="../assets/favicon.svg" width="21" height="21" alt=""></a></div></footer>
 </body></html>

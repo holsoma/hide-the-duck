@@ -8,5 +8,12 @@
     "title": "Diagnostic v2 · pilot detector",
     "url": "https://wandb.ai/monkeyyey-singapore-institute-of-technology/hide-the-duck/reports/Hide-the-Duck:-B0-and-B1-diagnostic-failures--VmlldzoxODMxNjczNA==",
     "published": "2026-11-22T16:16:35.714909+00:00"
+  },
+  {
+    "id": "b1-synthetic-40-comparison",
+    "title": "B1 before and after synthetic fine-tuning",
+    "published": "2026-11-25T11:23:23.949627+00:00",
+    "url": "https://wandb.ai/monkeyyey-singapore-institute-of-technology/hide-the-duck-b1-synthetic-comparison/reports/B1-before-and-after-synthetic-fine-tuning--VmlldzoxODM2MjMxNA==",
+    "embed_url": "https://wandb.ai/monkeyyey-singapore-institute-of-technology/hide-the-duck-b1-synthetic-comparison/reports/B1-before-and-after-synthetic-fine-tuning--VmlldzoxODM2MjMxNA==?view=embed"
   }
 ]

@@ -14,10 +14,14 @@ The supplied photographic wordmark leads the page. Self-hosted Barlow Condensed 
 
 - Cover: full-width wordmark, project question and walkthrough link.
 - Walkthrough: chapter index beside a photographic frame. On phones the index becomes two rows above the still.
-- Comparison: the B1 checkpoint forks into two equal training batches and rejoins at one validation set. The fork runs vertically on narrow screens.
+- Comparison: a shared diagnostic and validation table puts all three matched runs in view.
 - Timeline: date, thumbnail and a title of up to five words. Opening a period reveals its source image and short, expandable notes.
 - Gallery and tools: preserve the actual checkpoint identities, diagnostic overlays and local inference. Published pilot examples retain their archival labels.
 
-## Evidence and replacements
+## The walkthrough and live review
 
-The walkthrough describes the completed process in the present tense. Each of its four chapters has an explicit video placeholder until the edited recording and English captions are supplied. The Grad-CAM panel, validation report and release decision use labelled placeholders. The stills are project photographs and trial images. They make no claim about B1 scores. The unlisted presenter route reads its real run registration independently.
+The three directions were a chronological run log, a results scoreboard and a photo inspection bench. The bench puts the actual decision in reach. A presenter can tighten the box on the same wing that visitors saw in the walkthrough. The log records evidence beneath it. The scoreboard alone would hide the two ducks the candidate still missed.
+
+The public page keeps the existing static chapter reader and diagnosis film. Three Remotion photographic plates pair the first attempt with the replacement, the retained image with a rejected one, and predictions on the same shelf. The presenter route uses a static eight-stage replay. A persistent stage index leaves room for the capture-group contact sheet, diagnostic report, heatmaps and the operator’s image decisions. Each automated stage opens its saved output after a brief, skippable progress bar. The box editor and independent review use the visitor’s choices. The final comparison identifies the historical training batch and distinguishes it from any classroom edits.
+
+The poster and the experiment conclusion compare original B1 with one copy of B1 fine-tuned on 40 synthetic images. The observed reduction in false boxes, unchanged duck count and decision about deployment appear separately.

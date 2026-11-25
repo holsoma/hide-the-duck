@@ -16,6 +16,19 @@
     }).format(new Date(latest.published));
     document.getElementById("report-link").href = url.href;
     url.searchParams.set("view","embed");
-    document.getElementById("report-frame").src = url.href;
+    const details = document.getElementById("latest-report-disclosure");
+    function toggleReport() {
+      if (!details.open) {
+        details.querySelector("iframe")?.remove();
+      } else if (!details.querySelector("iframe")) {
+        const frame = document.createElement("iframe");
+        frame.title = latest.title;
+        frame.referrerPolicy = "no-referrer";
+        frame.src = url.href;
+        details.append(frame);
+      }
+    }
+    details.addEventListener("toggle", toggleReport);
+    toggleReport();
   } catch { /* The page already includes the published report link. */ }
 })();

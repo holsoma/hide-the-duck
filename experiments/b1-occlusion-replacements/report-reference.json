@@ -1,0 +1,15 @@
+{
+  "status": "published",
+  "entity": "monkeyyey-singapore-institute-of-technology",
+  "project": "hide-the-duck-b1-synthetic-comparison",
+  "report_id": "VmlldzoxODM2MjMxNA==",
+  "title": "B1 before and after synthetic fine-tuning",
+  "report_url": "https://wandb.ai/monkeyyey-singapore-institute-of-technology/hide-the-duck-b1-synthetic-comparison/reports/B1-before-and-after-synthetic-fine-tuning--VmlldzoxODM2MjMxNA==",
+  "embed_url": "https://wandb.ai/monkeyyey-singapore-institute-of-technology/hide-the-duck-b1-synthetic-comparison/reports/B1-before-and-after-synthetic-fine-tuning--VmlldzoxODM2MjMxNA==?view=embed",
+  "published": "2026-11-25T11:23:23.949627+00:00",
+  "comparison": "b1-014-matched-five-updates",
+  "checkpoint_sha256": {
+    "B1": "00d06d2ed754f1ab1230cd199baf7b3dca2d3b40fb78a58e174fcaacca5ad48b",
+    "revised-40": "a3e7f15f49e25e5ad1f222caa76a209729759b6e34d1fdfc6c7f7c9517b2a337"
+  }
+}

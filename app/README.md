@@ -1,10 +1,10 @@
 # Local project documentation
 
-The redesigned site opens on the B1 workflow, with an experiment timeline, diagnostic gallery and user guide. The [presenter dashboard guide](../docs/presenter-dashboard.md) documents the unlisted replay page, optional local batch scoring, evidence formats and future video clips.
+The redesigned site opens on the B1 workflow, with an experiment timeline, diagnostic gallery and user guide. The [presenter dashboard guide](../docs/presenter-dashboard.md) explains the static experiment replay and the classroom review on the presenter page linked from the footer.
 
 ## Current website direction
 
-The homepage contains the four B1 walkthrough chapters and a diagram of the matched training runs. The experiment timeline holds generator trials, capture procedures and evaluation decisions. The old collection-plan URL redirects to the archive.
+The homepage contains the four B1 walkthrough chapters and a comparison of the matched training runs. The experiment timeline holds generator trials, capture procedures and evaluation decisions. The old collection-plan URL redirects to the archive.
 
 See [current workflow](../docs/diagnostic-workflow.md),
 [collection plan](../docs/collection-plan.md) and
