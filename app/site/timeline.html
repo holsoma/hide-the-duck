@@ -29,80 +29,79 @@
   <header class="page-lead"><h1>Experiment timeline</h1></header>
   <section class="field-archive" aria-label="Project records for 2026">
     <details class="period" id="proposal">
-      <summary><span class="period-date">September</span><img class="period-thumb" src="assets/timeline/original-proposal-index.jpg" alt="" decoding="sync" width="96" height="58"><strong>Frame the question</strong><span class="disclosure" aria-hidden="true"></span></summary>
+      <summary><span class="period-date">September</span><img class="period-thumb" src="assets/timeline/original-proposal-index.jpg" alt="" decoding="sync" width="96" height="58"><strong>Question Framing</strong><span class="disclosure" aria-hidden="true"></span></summary>
       <div class="period-detail">
         <a class="period-image" href="assets/timeline/original-proposal.png" aria-label="Enlarge image: The original project proposal and its suggested feedback loop"><img src="assets/timeline/proposal-preview.jpg" alt="The original project proposal and its suggested feedback loop" width="500" height="330" loading="lazy"></a>
         <ul class="archive-notes">
-          <li><details><summary>Start with a rubber duck</summary><div><p>One familiar object let us change size, clutter and occlusion while keeping the detection task fixed.</p></div></details></li>
-          <li><details><summary>Test the premise</summary><div><p>The proposal asked whether harder synthetic scenes could improve detection. First we needed to tell a useful training example from a convincing picture.</p><a class="reading-link" href="assets/timeline/original-proposal.png">Read the original poster <span aria-hidden="true">↗</span></a></div></details></li>
+          <li><details open><summary>The Research Question</summary><div><p>When a detector misses a partly hidden duck, can we generate examples of that failure, use them for training and find more ducks in real photographs? We chose a rubber duck because we could photograph the same object at different distances, move it into clutter and cover specific parts of it.</p></div></details></li>
+          <li><details><summary>Evidence of Improvement</summary><div><p>We needed a detector before and after retraining, the same labelled photos for both, and a count of false alarms. A newly detected duck would be useful only if we also knew which earlier detections the model had lost.</p><a class="reading-link" href="assets/timeline/original-proposal.png">Read the original poster <span aria-hidden="true">↗</span></a></div></details></li>
         </ul>
       </div>
     </details>
     <details class="period" id="generation">
-      <summary><span class="period-date">Early October</span><img class="period-thumb" src="assets/timeline/candidate-00-partial-occlusion-seed-51201-index.jpg" alt="" decoding="sync" width="96" height="58"><strong>Try three generators</strong><span class="disclosure" aria-hidden="true"></span></summary>
+      <summary><span class="period-date">Early October</span><img class="period-thumb" src="assets/timeline/small-clutter-index.jpg" alt="" decoding="sync" width="96" height="58"><strong>Generator Selection</strong><span class="disclosure" aria-hidden="true"></span></summary>
       <div class="period-detail">
-        <a class="period-image" href="evidence/generation/llamagen-xl-stage2-512/candidate-00-partial-occlusion-seed-51201.png" aria-label="Enlarge image: A LlamaGen candidate from the first toy-duck trial"><img src="evidence/generation/llamagen-xl-stage2-512/candidate-00-partial-occlusion-seed-51201.png" alt="A LlamaGen candidate from the first toy-duck trial" width="500" height="330" loading="lazy"></a>
+        <a class="period-image" href="assets/flux2-klein/small-clutter.jpg" aria-label="Enlarge the FLUX clutter example"><img src="assets/flux2-klein/small-clutter.jpg" alt="A yellow rubber duck among desk objects in a FLUX-generated scene" width="768" height="768" loading="lazy"></a>
         <ul class="archive-notes">
-          <li><details><summary>LlamaGen produced live-looking birds</summary><div><p>Two sets of five images showed that stronger toy prompts alone could still produce a live-looking duck.</p><a class="reading-link" href="https://github.com/holsoma/hide-the-duck/blob/main/experiments/llamagen-512-feasibility/results.md">LlamaGen trial <span aria-hidden="true">↗</span></a></div></details></li>
-          <li><details><summary>SDXL lost the setting</summary><div><p>An image reference helped preserve the toy. Across two retries, the requested surroundings were still unreliable.</p><a class="reading-link" href="https://github.com/holsoma/hide-the-duck/blob/main/experiments/sdxl-image-conditioned-feasibility/results.md">SDXL retries <span aria-hidden="true">↗</span></a></div></details></li>
-          <li><details><summary>FLUX kept the toy recognisable</summary><div><p>Image-conditioned trials gave us a usable rubber duck. We then tested whether the foreground object actually covered it.</p><a class="reading-link" href="https://github.com/holsoma/hide-the-duck/blob/main/experiments/flux2-klein-feasibility/report.md">FLUX examples <span aria-hidden="true">↗</span></a></div></details></li>
+          <li><details open><summary>Reference-Guided Generation with FLUX</summary><div><p>FLUX.2 Klein 4B is Black Forest Labs’ four-billion-parameter model for generating and editing images. We gave it a photograph of our rubber duck to show which toy to preserve, and a text prompt describing the scene to create. That let us ask for a smaller duck on a cluttered desk while keeping its bill, eyes and moulded body recognisable enough to label.</p><a class="reading-link" href="https://huggingface.co/black-forest-labs/FLUX.2-klein-4B">Read the FLUX model card <span aria-hidden="true">↗</span></a></div></details></li>
+          <li><details><summary>Evidence Behind the Choice</summary><div><p>Some LlamaGen outputs gave the toy feathers. SDXL used a reference and preserved more of the toy’s appearance, but two attempts at the mug scene omitted the mug. FLUX produced a recognisable toy in a new setting and ran on our 16 GB M4 Mac. A 4-bit version completed one 768 × 768 clutter trial in about 108 seconds. That made repeated local trials practical. We still had to check whether each requested obstruction appeared.</p><a class="reading-link" href="https://holsoma.github.io/hide-the-duck/source-docs/generator-evidence.md.txt">Compare the generator trials <span aria-hidden="true">↗</span></a> · <a class="reading-link" href="https://holsoma.github.io/hide-the-duck/source-docs/experiments/flux2-klein-feasibility/report.md.txt">Read the Mac trial record <span aria-hidden="true">↗</span></a></div></details></li>
         </ul>
       </div>
     </details>
     <details class="period" id="pilot">
-      <summary><span class="period-date">6 October</span><img class="period-thumb" src="assets/timeline/clear-view-index.jpg" alt="" decoding="sync" width="96" height="58"><strong>Train the first detector</strong><span class="disclosure" aria-hidden="true"></span></summary>
+      <summary><span class="period-date">6 October</span><img class="period-thumb" src="assets/timeline/clear-view-index.jpg" alt="" decoding="sync" width="96" height="58"><strong>B0 Baseline Testing</strong><span class="disclosure" aria-hidden="true"></span></summary>
       <div class="period-detail">
         <a class="period-image" href="assets/gallery/clear-view.jpg" aria-label="Enlarge image: A real duck from the pilot photo collection"><img src="assets/gallery/clear-view.jpg" alt="A real duck from the pilot photo collection" width="500" height="330" loading="lazy"></a>
         <ul class="archive-notes">
-          <li><details><summary>Train on 45 real photos</summary><div><p>A one-class YOLO11n detector gave us a reference checkpoint we could rerun on new scenes.</p></div></details></li>
-          <li><details><summary>Check the pilot split</summary><div><p>Ten validation photos included just seven labelled ducks. That made any single miss disproportionately important.</p><a class="reading-link" href="https://forge.coreweave.com/wandb/monkeyyey-singapore-institute-of-technology/hide-the-duck/reports/Hide-the-Duck-real-image-pilot-baseline--VmlldzoxODA3MTIzMg">CoreWeave training report <span aria-hidden="true">↗</span></a></div></details></li>
+          <li><details open><summary>A First End-to-End Test</summary><div><p>We created B0 as a simple baseline for initial testing. We took a pretrained YOLO11n detector and trained it to find one class, the rubber duck, on 45 reviewed real photos. With a first working checkpoint, we could run a photo through the detector, draw its predicted boxes and compare them with the labels before introducing synthetic images.</p></div></details></li>
+          <li><details><summary>Limits of the Pilot</summary><div><p>The ten validation photos came from one setup, contained seven labelled ducks and included no heavily occluded examples. A single miss could change the result substantially. This gave us a reason to collect more setups and keep the difficult cases available for diagnosis.</p><a class="reading-link" href="https://forge.coreweave.com/wandb/monkeyyey-singapore-institute-of-technology/hide-the-duck/reports/Hide-the-Duck-real-image-pilot-baseline--VmlldzoxODA3MTIzMg">Read the B0 training report <span aria-hidden="true">↗</span></a></div></details></li>
         </ul>
       </div>
     </details>
     <details class="period" id="local-tools">
-      <summary><span class="period-date">8 to 22 October</span><img class="period-thumb" src="assets/timeline/5813eda98597c35e-index.jpg" alt="" decoding="sync" width="96" height="58"><strong>Build the review tools</strong><span class="disclosure" aria-hidden="true"></span></summary>
+      <summary><span class="period-date">8 to 22 October</span><img class="period-thumb" src="assets/timeline/5813eda98597c35e-index.jpg" alt="" decoding="sync" width="96" height="58"><strong>In-House Review Tools</strong><span class="disclosure" aria-hidden="true"></span></summary>
       <div class="period-detail">
         <a class="period-image" href="assets/diagnostic/b0/5813eda98597c35e.jpg" aria-label="Enlarge image: Dotted human annotation and solid detector prediction on a pilot photograph"><img src="assets/diagnostic/b0/5813eda98597c35e.jpg" alt="Dotted human annotation and solid detector prediction on a pilot photograph" width="500" height="330" loading="lazy"></a>
         <ul class="archive-notes">
-          <li><details><summary>Keep inference local</summary><div><p>GitHub Pages serves the interface. A local Python service lets reviewers choose their checkpoint and process uploads on their own machine without a hosted GPU.</p><a class="reading-link" href="detector.html">Open the detector <span aria-hidden="true">↗</span></a></div></details></li>
-          <li><details><summary>Keep the reviewer in control</summary><div><p>The detector suggests boxes. The annotator lets reviewers add missed ducks, correct boxes, confirm negatives and export YOLO labels.</p><a class="reading-link" href="annotator.html">Open the annotator <span aria-hidden="true">↗</span></a></div></details></li>
+          <li><details open><summary>Local Inference During Development</summary><div><p>We expected to try several checkpoints on the same difficult photos. GitHub Pages serves the interface, and a Python service on the reviewer’s laptop runs the chosen weights. To try a candidate, we restart that service with its checkpoint and use the same interface. Hosting inference would have meant updating the weights on a remote service and keeping that service available throughout testing. The trade-off is that the reviewer needs the local service running to score a new photo.</p></div></details></li>
+          <li><details><summary>A Detector for Inspecting Failures</summary><div><p>We built the detector interface around the questions we asked after each run. Where did it draw a box? What confidence did it assign? Which model produced it? The interface shows the original photo, the predicted boxes, their scores and the model version together. That let us trace a false alarm to a particular checkpoint and inspect exactly which object it boxed.</p><a class="reading-link" href="detector.html">Open the detector <span aria-hidden="true">↗</span></a></div></details></li>
+          <li><details><summary>An Annotator for Visible Duck Parts</summary><div><p>Our labels cover only the visible part of a duck. We also needed to know which shots shared a setup, which set they belonged to and whether an empty image had been checked. We built the annotator so a reviewer could correct a proposed box, add a missed duck or confirm a duck-free image, then export YOLO labels alongside those review and capture records.</p><a class="reading-link" href="annotator.html">Open the annotator <span aria-hidden="true">↗</span></a></div></details></li>
         </ul>
       </div>
     </details>
     <details class="period" id="occlusion">
-      <summary><span class="period-date">22 October</span><img class="period-thumb" src="assets/timeline/partial-occlusion-index.jpg" alt="" decoding="sync" width="96" height="58"><strong>Check the generated scenes</strong><span class="disclosure" aria-hidden="true"></span></summary>
+      <summary><span class="period-date">22 October</span><img class="period-thumb" src="assets/timeline/partial-occlusion-index.jpg" alt="" decoding="sync" width="96" height="58"><strong>Synthetic Image Review</strong><span class="disclosure" aria-hidden="true"></span></summary>
       <div class="period-detail">
         <a class="period-image" href="assets/flux2-klein/partial-occlusion.jpg" aria-label="Enlarge image: FLUX trial with a rubber duck beside a blue mug"><img src="assets/flux2-klein/partial-occlusion.jpg" alt="FLUX trial with a rubber duck beside a blue mug" width="500" height="330" loading="lazy"></a>
         <ul class="archive-notes">
-          <li><details><summary>Inspect the 30-image pilot</summary><div><p>Prompts for occlusion often produced a foreground object beside the duck. Ten references came from only two physical setups.</p><a class="reading-link" href="https://github.com/holsoma/hide-the-duck/blob/main/experiments/flux2-occlusion-pilot-20261022-review/results.md">Pilot review <span aria-hidden="true">↗</span></a></div></details></li>
-          <li><details><summary>Reduce the next trial</summary><div><p>We stopped the larger run and designed a six-image check before spending more time generating unsuitable scenes.</p></div></details></li>
+          <li><details open><summary>Occlusion in the Generated Images</summary><div><p>We inspected 30 FLUX images to see whether the requested object actually hid part of the duck. In five documented cases, the duck sat on a book or box that was supposed to hide it. Accepting those images on the strength of the prompt would have filled an occlusion batch with fully visible ducks.</p><a class="reading-link" href="https://holsoma.github.io/hide-the-duck/source-docs/experiments/flux2-occlusion-pilot-20261022-review/results.md.txt">Read the pilot review <span aria-hidden="true">↗</span></a></div></details></li>
+          <li><details><summary>A Smaller Follow-Up Trial</summary><div><p>The ten reference photos came from only two physical setups. We paused the planned 53-image run and designed a six-image check so we could inspect the overlap and camera angle before spending time on a larger batch.</p></div></details></li>
         </ul>
       </div>
     </details>
     <details class="period" id="pivot">
-      <summary><span class="period-date">25 to 30 October</span><img class="period-thumb" src="assets/timeline/small-clutter-index.jpg" alt="" decoding="sync" width="96" height="58"><strong>Match the training batches</strong><span class="disclosure" aria-hidden="true"></span></summary>
+      <summary><span class="period-date">25 to 30 October</span><img class="period-thumb" src="assets/timeline/small-clutter-index.jpg" alt="" decoding="sync" width="96" height="58"><strong>Training Batch Design</strong><span class="disclosure" aria-hidden="true"></span></summary>
       <div class="period-detail">
         <a class="period-image" href="assets/flux2-klein/small-clutter.jpg" aria-label="Enlarge image: A synthetic training candidate from the clutter trial"><img src="assets/flux2-klein/small-clutter.jpg" alt="A synthetic training candidate from the clutter trial" width="500" height="330" loading="lazy"></a>
         <ul class="archive-notes">
-          <li><details><summary>Change the comparison</summary><div><p>Counting generated images could not tell us whether targeting an error helped. We planned two 40-image batches, with both training runs starting from the same B1 weights.</p></div></details></li>
-          <li><details><summary>Separate general and targeted images</summary><div><p>Choose the general batch independently of diagnostic errors. For the targeted batch, favour the recurring condition and retain ordinary or duck-free examples.</p></div></details></li>
-          <li><details><summary>Match the training settings</summary><div><p>Hold the number of updates, batch size, learning rate and transformations constant. Record shared images and prompts so the selection can be reproduced.</p><a class="reading-link" href="index.html#feedback-loop">View the batch diagram <span aria-hidden="true">↗</span></a></div></details></li>
+          <li><details open><summary>A Matched Comparison</summary><div><p>We proposed two batches of 40 so a larger batch could not win simply by supplying more examples. One batch would contain general scenes. The other would target a recurring detector error. Both candidates would start from the same B1 weights and receive the same number of training updates.</p></div></details></li>
+          <li><details><summary>The Comparison We Ran</summary><div><p>For the completed comparison, we asked whether fine-tuning B1 on 40 selected synthetic images improved its detections over the original B1. We scored both checkpoints on the same photos at the same confidence threshold. The later experiment on small ducks used a separate pair of training methods.</p><a class="reading-link" href="index.html#feedback-loop">See the synthetic fine-tuning results <span aria-hidden="true">↗</span></a></div></details></li>
         </ul>
       </div>
     </details>
     <details class="period" id="capture">
-      <summary><span class="period-date">13 to 16 November</span><img class="period-thumb" src="assets/timeline/bicycle-covered-index.jpg" alt="" decoding="sync" width="96" height="58"><strong>Group the real photos</strong><span class="disclosure" aria-hidden="true"></span></summary>
+      <summary><span class="period-date">13 to 16 November</span><img class="period-thumb" src="assets/timeline/bicycle-covered-index.jpg" alt="" decoding="sync" width="96" height="58"><strong>Dataset Collection and Splitting</strong><span class="disclosure" aria-hidden="true"></span></summary>
       <div class="period-detail">
         <a class="period-image" href="assets/walkthrough/bicycle-covered.jpg" aria-label="Enlarge image: The duck partly hidden by a lock in the bicycle setup"><img src="assets/walkthrough/bicycle-covered.jpg" alt="The duck partly hidden by a lock in the bicycle setup" width="500" height="330" loading="lazy"></a>
         <ul class="archive-notes">
-          <li><details><summary>Keep related shots together</summary><div><p>A capture group keeps variations of one scene in the same data split. Several café groups shared a physical setup, so we checked recurrence by setup as well as group.</p></div></details></li>
-          <li><details><summary>Pair ordinary and difficult views</summary><div><p>The 80 diagnostic photos include ordinary, obscured, small, low-light, cluttered and duck-free scenes. Keeping the easy views shows which changes actually affect detection.</p><a class="reading-link" href="diagnostic.html">Filter the diagnostic gallery <span aria-hidden="true">↗</span></a></div></details></li>
-          <li><details><summary>Separate the four photo sets</summary><div><p>The study design allocates 165 real training photos, 80 for diagnosis and 50 for validation. The sealed 100-photo final test uses new setups.</p><a class="reading-link" href="https://wandb.ai/monkeyyey-singapore-institute-of-technology/hide-the-duck/reports/Hide-the-Duck:-B0-and-B1-diagnostic-failures--VmlldzoxODMxNjczNA==">Diagnostic report <span aria-hidden="true">↗</span></a></div></details></li>
+          <li><details open><summary>Training and Validation for B1</summary><div><p>B1 started from pretrained YOLO11n weights. Its 125 real training photos comprised 45 from the B0 pilot and 80 from ten new capture groups. Validation kept the ten original validation photos and added 40 from five other groups. Those same 50 photos, containing 44 labelled ducks, let us check each later candidate against B1.</p></div></details></li>
+          <li><details><summary>Separation by Capture Group</summary><div><p>We kept views of the same setup together so a near-copy of a training photo could not enter validation. Several café groups shared a physical setup, so we also checked the location when counting how often an error recurred.</p></div></details></li>
+          <li><details><summary>Diagnostic Photos and the Final Test</summary><div><p>A separate 80 diagnostic photos paired clear views with obscured, small, low-light, cluttered and duck-free views. These pairs helped us investigate failures and choose training changes. The study reserved a separate 100-photo final test for new setups. It played no part in the results reported here.</p><a class="reading-link" href="diagnostic.html">Explore the diagnostic gallery <span aria-hidden="true">↗</span></a></div></details></li>
         </ul>
       </div>
     </details>
     <details class="period" id="interpret">
-      <summary><span class="period-date">24 November</span><img class="period-thumb" src="assets/timeline/week8/bicycle-cam.jpg" alt="" width="96" height="58"><strong>Explain two obscured misses</strong><span class="disclosure" aria-hidden="true"></span></summary>
+      <summary><span class="period-date">24 November</span><img class="period-thumb" src="assets/timeline/week8/bicycle-cam.jpg" alt="" width="96" height="58"><strong>Analysis of Missed Detections</strong><span class="disclosure" aria-hidden="true"></span></summary>
       <div class="period-detail">
         <figure class="cam-sheet">
           <div class="cam-pair">
@@ -118,8 +117,8 @@
           <figcaption>Cyan outlines the labelled duck. Each heatmap has its own colour scale. Select a crop to see the full photo and its clear view.</figcaption>
         </figure>
         <div class="evidence-notes">
-          <h3>Why both boxes fell short</h3>
-          <p>B1 detected <strong>8 of 10 head-obscured ducks</strong>. In the two misses, B1 placed a box over the visible fragment, but its confidence fell below the <strong>0.25</strong> detection threshold. Grad-CAM peaked inside the labelled duck in both misses and seven of the eight detections.</p>
+          <h3>Box Placement and Duck Confidence</h3>
+          <p>B1 detected <strong>8 of 10 head-obscured ducks</strong>. For the two misses, we inspected both the box coordinates and the score. B1 placed a box over each labelled fragment, but the bicycle scored 0.133 and the poles scored 0.114. Both fell below the <strong>0.25</strong> reporting threshold. Grad-CAM, a heatmap of the regions contributing to a prediction, peaked inside the labelled region in both misses and seven of the eight detections.</p>
           <table class="mask-results">
             <caption>Week 8 occlusion experiment</caption>
             <thead><tr><th scope="col">Patch on clear photo</th><th scope="col">Head</th><th scope="col">Body</th><th scope="col">Background</th></tr></thead>
@@ -129,13 +128,13 @@
             </tbody>
           </table>
           <p>We covered equal areas in the ten clear photos and counted how many ducks B1 still detected. The grey body patch disrupted the most detections. Filling the same patches with the average colour of the pixels underneath kept all ten ducks detectable at every position.</p>
-          <p>The two misses also had the smallest visible duck areas. These photos alone cannot tell us how much of the score drop came from head cover, size or blur.</p>
+          <p>The two misses had the smallest visible areas in this group. Their labels also flag uncertainty about the fragments. We treated size as a hypothesis to test during training. The heatmaps and masking results alone could not separate the effects of size, head cover and blur.</p>
           <a class="reading-link" href="diagnostic.html?category=head-occluded">See all ten obscured views <span aria-hidden="true">↗</span></a>
         </div>
       </div>
     </details>
     <details class="period" id="lookalikes">
-      <summary><span class="period-date">24 November</span><img class="period-thumb" src="assets/timeline/week8/yellow-block.jpg" alt="" width="96" height="58"><strong>Target duck lookalikes</strong><span class="disclosure" aria-hidden="true"></span></summary>
+      <summary><span class="period-date">24 November</span><img class="period-thumb" src="assets/timeline/week8/yellow-block.jpg" alt="" width="96" height="58"><strong>False Alarm Analysis</strong><span class="disclosure" aria-hidden="true"></span></summary>
       <div class="period-detail">
         <figure class="false-alarm">
           <img src="assets/timeline/week8/yellow-block.jpg" alt="B1’s red prediction box around a rounded yellow block in a duck-free photo" width="640" height="512" loading="lazy">
@@ -143,30 +142,54 @@
           <a class="reading-link" href="assets/timeline/week8/false-boxes.jpg">Inspect all 16 false boxes <span aria-hidden="true">↗</span></a>
         </figure>
         <div class="evidence-notes">
-          <h3>What B1 mistook for ducks</h3>
+          <h3>Sources of False Boxes</h3>
           <p>B1 found <strong>71 of 75 labelled ducks</strong> across 80 diagnostic photos. It also returned <strong>16 false boxes</strong>. Six appeared in three duck-free photos, including the yellow block. Two more landed on nearby objects in photos with ducks. Of the rest, four were duplicates, two covered part of a labelled duck and two marked a window reflection.</p>
-          <p>The block scored higher than either missed duck. Raising the threshold enough to remove it would also discard genuine detections. Our next batch will test whether examples of duck-like objects in new surroundings can reduce false alarms while preserving detections of partly hidden ducks.</p>
+          <p>The yellow block scored 0.987, higher than either missed fragment. Raising the threshold enough to suppress the block would also discard genuine ducks. That led us to consider duck-free training photos containing objects the model might mistake for ducks.</p>
           <ul class="archive-notes">
-            <li><details><summary>Compare two synthetic batches</summary><div><p>Start both candidates from B1. Each 40-image batch will share 20 images containing ducks, including partly hidden ducks, and five ordinary duck-free images. For the remaining 15, use varied duck-free scenes in one batch and duck-free lookalikes in the other. Keep the training settings equal.</p></div></details></li>
-            <li><details><summary>Test on real photos</summary><div><p>B1 raised no false alarms on the eight duck-free photos in the 50-photo validation set. Freeze a fresh set of real duck-free scenes with lookalikes before training. Count false alarms there, and compare ordinary and obscured duck detections on the existing 50 at the same threshold. Keep B1 if the trade-off is poor.</p></div></details></li>
+            <li><details><summary>The Proposed Lookalike Experiment</summary><div><p>The design held 25 images in common, with 20 containing ducks and five ordinary duck-free scenes. The other 15 would contain general duck-free scenes in one batch and duck-like objects in the other. Changing just those 15 would let us test how much lookalikes contributed. The completed synthetic fine-tuning comparison did not measure that effect separately.</p></div></details></li>
+            <li><details><summary>Coverage of Duck-Free Scenes</summary><div><p>B1 drew no boxes on the eight duck-free validation photos, although it did draw false boxes in photos containing ducks. A fresh set of duck-free scenes with lookalikes would give this proposed comparison a more informative test.</p></div></details></li>
           </ul>
         </div>
       </div>
     </details>
     <details class="period" id="retraining">
-      <summary><span class="period-date">Final iteration</span><img class="period-thumb" src="assets/demo-curation/014-thumb.jpg" alt="" decoding="sync" width="96" height="58"><strong>Replay the retraining run</strong><span class="disclosure" aria-hidden="true"></span></summary>
+      <summary><span class="period-date">25 November</span><img class="period-thumb" src="assets/demo-curation/014-thumb.jpg" alt="" decoding="sync" width="96" height="58"><strong>Synthetic Fine-Tuning and Release Decision</strong><span class="disclosure" aria-hidden="true"></span></summary>
       <div class="period-detail">
         <a class="period-image" href="assets/walkthrough/replacement-014.png" aria-label="Enlarge retained training image 014"><img src="assets/demo-curation/014.jpg" alt="In retained image 014, the duck’s wing and lower body show beneath a taped card on a stair rail." width="768" height="768" loading="lazy"></a>
         <ul class="archive-notes">
-          <li><details><summary>Inspect the training inputs</summary><div><p>The run started from the released B1 checkpoint. The revised synthetic batch kept 39 images and replaced one with image 014, shown here.</p><a class="reading-link" href="assets/demo-run.json">Inspect the run record and checkpoint IDs <span aria-hidden="true">↗</span></a></div></details></li>
-          <li><details><summary>Review the replacement</summary><div><p>Of eight proposed images, only 014 entered the batch. The other seven had visible joins around the duck or its obstruction. The saved run used first-pass labels. Independent review of the full batch is still pending.</p><a class="reading-link" href="index.html#review">See the image review <span aria-hidden="true">↗</span></a></div></details></li>
-          <li><details open><summary>Why we retained B1</summary><div>
+          <li><details><summary>Training Inputs and Image Review</summary><div><p>Starting from the released B1 checkpoint, we kept 39 synthetic images and replaced one with image 014, shown here. Of eight proposed replacements, only 014 entered training. The other seven had visible joins around the duck or its obstruction. The run used first-pass labels. Independent review of the full batch is still pending.</p><a class="reading-link" href="index.html#review">See the image review <span aria-hidden="true">↗</span></a> · <a class="reading-link" href="assets/demo-run.json">Inspect the run record <span aria-hidden="true">↗</span></a></div></details></li>
+          <li><details open><summary>Decision to Retain B1</summary><div>
             <p>Fine-tuning on 40 synthetic images reduced false boxes from 16 to 12 on the 80 diagnostic photos. Both models found 71 of 75 ducks and missed the labelled fragments at the bicycle and the poles. On the same 50 real validation photos, both found 40 of 44 ducks and drew six false boxes. Recovering at least one target was a condition for release.</p>
             <a class="reading-link" href="index.html#feedback-loop">Compare the recorded counts <span aria-hidden="true">↗</span></a> · <a class="reading-link" href="https://wandb.ai/monkeyyey-singapore-institute-of-technology/hide-the-duck-b1-synthetic-comparison/reports/B1-before-and-after-synthetic-fine-tuning--VmlldzoxODM2MjMxNA==">Open the CoreWeave report <span aria-hidden="true">↗</span></a>
           </div></details></li>
-          <li><details><summary>Test a change to training</summary><div><p>We then trained B1 on real and synthetic images and tested whether doubling the classification loss for small duck boxes helped. All six models detected the labelled bicycle fragment and lost the blue shelf duck. The extra weighting produced more validation false boxes in every pair.</p><a class="reading-link" href="index.html#fragment-loss">Compare the three pairs and the shelf photographs <span aria-hidden="true">↗</span></a></div></details></li>
-          <li><details><summary>Replay the run</summary><div><p>Inspect the diagnostic photos, choose the training examples and hand the boxes to a second reviewer in the classroom replay.</p><a class="reading-link" href="demo/">Open the live MLOps workflow <span aria-hidden="true">↗</span></a></div></details></li>
+          <li><details><summary>Classroom Replay</summary><div><p>The replay uses the recorded run so a presenter can inspect the diagnostic photos, choose training examples and hand the proposed boxes to a second reviewer. The next timeline entry covers the separate experiment prompted by the two low-scoring fragments.</p><a class="reading-link" href="demo/">Open the live MLOps workflow <span aria-hidden="true">↗</span></a> · <a class="reading-link" href="#small-ducks">See the small-duck experiment <span aria-hidden="true">↗</span></a></div></details></li>
         </ul>
+      </div>
+    </details>
+    <details class="period" id="small-ducks">
+      <summary><span class="period-date">25 November</span><img class="period-thumb" src="assets/timeline/week8/bicycle-cam.jpg" alt="" width="96" height="58"><strong>Small-Duck Loss Weighting</strong><span class="disclosure" aria-hidden="true"></span></summary>
+      <div class="period-detail">
+        <figure class="false-alarm">
+          <a href="assets/fragment-cases.jpg" aria-label="Enlarge the bicycle and shelf comparison"><img src="assets/fragment-cases.jpg" alt="Original B1 and the standard-loss model on the bicycle and shelf photos. The bicycle fragment crosses the detection threshold and the shelf duck falls below it." width="960" height="830" loading="lazy"></a>
+          <figcaption>Original B1 and standard mixed training, seed 17. The figure shows what training on the mixed batch already changed.</figcaption>
+        </figure>
+        <div class="evidence-notes">
+          <h3>A Larger Training Penalty for Small Ducks</h3>
+          <p>Why change the loss? B1 had already placed boxes over the bicycle and poles fragments. Their duck scores were too low. We tested whether a score error on a small duck should contribute more to the update. For each prediction the trainer matched to a labelled duck, we measured the area of the visible label after resizing and augmentation. At a 640 × 640 input, an area of 2,304 square pixels or less received twice the usual classification loss.</p>
+          <table class="mask-results">
+            <caption>Illustrative contribution from one matched prediction, before combining the training losses</caption>
+            <thead><tr><th scope="col">Visible box</th><th scope="col">Area</th><th scope="col">Standard loss</th><th scope="col">Weighted loss</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">50 × 24 px</th><td>1,200 px²</td><td>0.30</td><td><strong>0.60</strong></td></tr>
+              <tr><th scope="row">80 × 60 px</th><td>4,800 px²</td><td>0.30</td><td>0.30</td></tr>
+            </tbody>
+          </table>
+          <p>Multiplying a loss term by two also doubles its gradient, the signal that tells the optimiser how to adjust the model’s weights. The optimiser combines that signal with all the others in the batch. The box-position and background errors kept their usual weights, and the reporting threshold stayed at 0.25. Either a distant duck or a partly hidden one could qualify.</p>
+          <ul class="archive-notes">
+            <li><details open><summary>Paired Training and Outcome</summary><div><p>At each of three seeds, two copies of B1 saw the same augmented pixels and labels from 125 real and 40 synthetic images for 42 updates. Only the loss rule differed. At seed 17, standard training raised the bicycle score from 0.133 to 0.345. Weighting raised it to 0.392. Both already detected that fragment, while validation false boxes rose from five to eight with weighting. Across all three pairs, weighting added false boxes and recovered no additional target.</p><a class="reading-link" href="index.html#fragment-loss">Inspect all six runs <span aria-hidden="true">↗</span></a></div></details></li>
+            <li><details><summary>Next Experiment</summary><div><p>All six candidates lost the blue shelf duck B1 had found. When we checked the original yellow version of that same photo, all six still detected it. This one scene suggests a testable next step. Review the provisional bicycle and poles labels, then try paired yellow and blue training scenes with the same positions, obstructions and backgrounds, using the standard loss.</p></div></details></li>
+          </ul>
+        </div>
       </div>
     </details>
   </section>
