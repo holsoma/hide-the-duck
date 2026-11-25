@@ -62,21 +62,11 @@
   color: var(--muted);
   font: 500 .79rem/1 "Courier New", monospace;
 }
-.pipeline-variants { display: grid; flex: 1; }
 .pipeline-view {
-  grid-area: 1 / 1;
   display: flex;
+  flex: 1;
   flex-direction: column;
   align-items: flex-start;
-  opacity: 1;
-  transform: translateY(0);
-  transition: opacity 180ms ease-out, transform 180ms ease-out;
-}
-.pipeline-view[aria-hidden="true"] {
-  visibility: hidden;
-  pointer-events: none;
-  opacity: 0;
-  transform: translateY(3px);
 }
 .pipeline-owner {
   display: inline-flex;
@@ -188,7 +178,154 @@
     clip-path: var(--down);
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .pipeline-view { transition: none; transform: none; }
-  .pipeline-view[aria-hidden="true"] { transform: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .pipeline-industry:not([hidden]) .industry-lane { animation: pipeline-fork-in 180ms ease-out; }
+}
+@keyframes pipeline-fork-in {
+  from { opacity: .2; }
+  to { opacity: 1; }
+}
+
+.demo-pipeline > [hidden] { display: none; }
+.pipeline-industry {
+  --wire: var(--muted);
+  --lane-gap: clamp(14px, 1.8cqw, 24px);
+  --step-gap: 16px;
+  --channel: 32px;
+  /* The first of three equal lane centres, including the gaps between columns. */
+  --outer-port: calc(16.666667% - var(--lane-gap) / 3);
+  --split-source: calc(75% + var(--lane-gap) / 4);
+  --arrow-down: polygon(38% 0, 62% 0, 62% calc(100% - 5px), 100% calc(100% - 5px), 50% 100%, 0 calc(100% - 5px), 38% calc(100% - 5px));
+  --arrow-right: polygon(0 38%, calc(100% - 5px) 38%, calc(100% - 5px) 0, 100% 50%, calc(100% - 5px) 100%, calc(100% - 5px) 62%, 0 62%);
+}
+.industry-intake, .industry-decisions, .industry-lanes {
+  display: grid;
+  gap: var(--step-gap) var(--lane-gap);
+}
+.industry-intake { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.industry-decisions, .industry-lanes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.industry-lanes { grid-template-rows: repeat(3, auto); }
+.industry-lane {
+  position: relative;
+  grid-row: span 3;
+  display: grid;
+  grid-template-rows: subgrid;
+  row-gap: var(--step-gap);
+  min-width: 0;
+}
+.pipeline-industry .pipeline-node {
+  padding: clamp(8px, 1.1cqw, 13px) clamp(9px, 1.3cqw, 15px);
+  align-items: flex-start;
+}
+.pipeline-industry .pipeline-node-title { margin-bottom: .3rem; font-size: clamp(1.18rem, 1.85cqw, 1.45rem); }
+.pipeline-industry .pipeline-copy { margin: .28rem 0 0; font-size: .86rem; line-height: 1.35; }
+.pipeline-industry .pipeline-platform { padding-top: .35rem; }
+.industry-lane-name { color: var(--accent); font-weight: 700; font-size: .88rem; }
+.industry-lane [data-stage="generate"] { border-top: 2px solid var(--accent); }
+.industry-decisions [data-stage="release"] { border-top: 2px solid var(--journal-gold); }
+
+.industry-fork, .industry-join {
+  position: relative;
+  height: var(--channel);
+  pointer-events: none;
+}
+.industry-fork::before, .industry-fork::after,
+.industry-join::before, .industry-join::after,
+.industry-lane::before, .industry-lane::after {
+  content: "";
+  position: absolute;
+  background: var(--wire);
+}
+/* Each bus reaches the centre of the two outer lanes. */
+.industry-fork::after, .industry-join::after {
+  left: var(--outer-port);
+  right: var(--outer-port);
+  top: calc(50% - 1px);
+  height: 2px;
+}
+.industry-fork::before {
+  top: 0;
+  bottom: 50%;
+  left: calc(var(--split-source) - 1px);
+  width: 2px;
+}
+.industry-lane::before, .industry-join::before {
+  width: 8px;
+  height: calc(var(--channel) / 2 + 1px);
+  clip-path: var(--arrow-down);
+}
+.industry-lane::before { bottom: 100%; left: calc(50% - 4px); }
+.industry-lane::after { left: calc(50% - 1px); top: 100%; width: 2px; height: calc(var(--channel) / 2); }
+.industry-join::before { left: calc(var(--outer-port) - 4px); bottom: 0; }
+
+.pipeline-industry :is(.industry-intake,.industry-decisions) > .pipeline-node:not(:last-child)::after,
+.pipeline-industry .industry-lane > .pipeline-node:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  background: var(--wire);
+  transform: none;
+}
+.pipeline-industry :is(.industry-intake,.industry-decisions) > .pipeline-node:not(:last-child)::after {
+  top: calc(50% - 4px);
+  left: 100%;
+  right: auto;
+  width: calc(var(--lane-gap) + 1px);
+  height: 8px;
+  clip-path: var(--arrow-right);
+}
+.pipeline-industry .industry-lane > .pipeline-node:not(:last-child)::after {
+  top: 100%;
+  left: calc(50% - 4px);
+  width: 8px;
+  height: calc(var(--step-gap) + 1px);
+  clip-path: var(--arrow-down);
+}
+
+/* On a phone each lane has room to read. The left rail supplies its first box;
+   the right rail collects its last box and feeds the shared evaluation. */
+@container (max-width: 600px) {
+  .pipeline-industry { --rail-inset: 4px; --rail-gap: 16px; --lane-space: 24px; --inlet: 23px; }
+  .industry-intake, .industry-decisions, .industry-lanes { grid-template-columns: minmax(0, 1fr); }
+  .industry-lanes {
+    grid-template-rows: none;
+    gap: var(--lane-space);
+    margin-inline: var(--rail-inset);
+    padding-inline: var(--rail-gap);
+  }
+  .industry-lane { grid-row: auto; grid-template-rows: auto auto auto; row-gap: var(--step-gap); }
+  .pipeline-industry :is(.industry-intake,.industry-decisions) > .pipeline-node:not(:last-child)::after {
+    top: 100%;
+    left: calc(50% - 4px);
+    width: 8px;
+    height: calc(var(--step-gap) + 1px);
+    clip-path: var(--arrow-down);
+  }
+  .industry-fork::before { left: calc(50% - 1px); }
+  .industry-fork::after, .industry-join::after { height: auto; background: none; }
+  .industry-fork::after {
+    left: var(--rail-inset); right: 50%; top: calc(50% - 1px); bottom: 0;
+    border-top: 2px solid var(--wire); border-left: 2px solid var(--wire);
+  }
+  .industry-join::after {
+    left: 50%; right: var(--rail-inset); top: 0; bottom: calc(50% - 1px);
+    border-bottom: 2px solid var(--wire); border-right: 2px solid var(--wire);
+  }
+  .industry-join::before { left: calc(50% - 4px); }
+  .industry-lane::before, .industry-lane::after { width: 2px; height: auto; clip-path: none; }
+  .industry-lane::before { left: calc(0px - var(--rail-gap)); top: 0; bottom: calc(0px - var(--lane-space)); }
+  .industry-lane:last-child::before { height: calc(var(--inlet) + 3px); bottom: auto; }
+  .industry-lane::after { left: auto; right: calc(0px - var(--rail-gap)); top: calc(0px - var(--lane-space)); bottom: 0; }
+  .industry-lane:first-child::after { content: none; }
+  .industry-lane [data-stage="generate"]::before,
+  .industry-lane [data-stage="train"]::after,
+  .industry-lane:first-child [data-stage="train"]::before { content: ""; position: absolute; background: var(--wire); }
+  .industry-lane [data-stage="generate"]::before {
+    right: 100%; top: calc(var(--inlet) - 4px);
+    width: calc(var(--rail-gap) + 1px); height: 8px; clip-path: var(--arrow-right);
+  }
+  .industry-lane [data-stage="train"]::after {
+    left: 100%; right: auto; top: calc(50% - 1px);
+    width: calc(var(--rail-gap) + 1px); height: 2px; transform: none;
+  }
+  .industry-lane:first-child [data-stage="train"]::before { right: calc(-1px - var(--rail-gap)); top: 50%; bottom: -1px; width: 2px; }
 }

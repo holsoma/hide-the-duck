@@ -1,4 +1,4 @@
-/* Two views of the same retraining workflow. Keep the boxes and their order fixed. */
+/* Both diagrams use the project's stage names and numbers. */
 (() => {
   "use strict";
 
@@ -7,44 +7,53 @@
     {
       key: "input", title: "Working images",
       project: {owner: "Recorded input", text: "80 fixed diagnostic photos stand in for newly arrived field images."},
-      industry: {owner: "Human + automation", text: "Collect working images continually. Reviewers label a sample. Freeze that diagnostic batch with a version ID for each comparison."}
+      industry: {owner: "Human + automation", text: "Reviewers label incoming images. Freeze one diagnostic batch. All training runs share B1, the real training photos, seeds and update budget."}
     },
     {
       key: "diagnose", title: "Failure diagnosis",
       project: {owner: "Human + automation", text: "B1 scores the batch. We inspect the misses and choose small, partly hidden ducks for investigation.", tool: "coreweave"},
-      industry: {owner: "Human + automation", text: "Log experiment runs and reports. Analysts inspect recurring errors and choose which cases to target.", tool: "coreweave"}
+      industry: {owner: "Human + automation", text: "Analysts select occlusion and colour. Send the same scene plans and seeds to three parallel FLUX batches of hundreds of images each.", tool: "coreweave"}
     },
     {
       key: "generate", title: "Synthetic generation",
-      project: {owner: "Automated", text: "FLUX produces tens of images. Eight proposed replacements target the missed fragments for a 40-image training batch."},
-      industry: {owner: "Automated", text: "Generate hundreds or thousands of examples of the selected failures across parallel batches. Record the source images, prompts and seeds."}
+      project: {owner: "Automated", text: "FLUX produces tens of images. Eight proposed replacements target the missed fragments for a 40-image training batch."}
     },
     {
       key: "review", title: "Image and box review",
-      project: {owner: "Human + automation", text: "One person selects images and corrects B1’s proposed boxes. Another approves, returns or withholds them in the replay."},
-      industry: {owner: "Human + automation", text: "A dedicated team filters images and corrects proposed boxes. Independent reviewers audit labels and return disputed cases before training."}
+      project: {owner: "Human + automation", text: "One person selects images and corrects B1’s proposed boxes. Another approves, returns or withholds them in the replay."}
     },
     {
       key: "train", title: "Candidate training",
-      project: {owner: "Automated", text: "Fine-tune B1 on the revised 40. A follow-up compares standard and weighted loss across three paired seeds."},
-      industry: {owner: "Automated", text: "Train batches and seeds in parallel from one checkpoint. For each ablation, change one factor, such as including occluded ducks.", tool: "sagemaker"}
+      project: {owner: "Automated", text: "Fine-tune B1 on the revised 40. A follow-up compares standard and weighted loss across three paired seeds."}
     },
     {
       key: "evaluate", title: "Candidate evaluation",
       project: {owner: "Automated", text: "Retest the two target fragments, earlier hits and false boxes on the 80 photos. Check all candidates on the same 50 validation photos."},
-      industry: {owner: "Automated", text: "Retest known failures and earlier hits on the frozen batch. Rank passing models on separate validation data and compare ablations."}
+      industry: {owner: "Automated", text: "Retest B1 and all candidates on the same failures and separate validation set. Compare A with B for occlusion and B with C for colour."}
     },
     {
       key: "release", title: "Release decision",
       project: {owner: "Human decision", text: "Keep original B1. The revised 40 missed both targets. The independent final test stayed sealed."},
-      industry: {owner: "Human + automation", text: "Score the selected model once on the untouched holdout. A release owner reviews the evidence and approves or rejects deployment."}
+      industry: {owner: "Human approval", text: "Test the selected candidate once on an untouched holdout. The release owner reviews misses and false alarms, then approves or rejects deployment."}
     },
     {
       key: "operate", title: "Serving and feedback",
       project: {owner: "Local service", text: "The laptop serves B1. Repeating the study on new scenes requires another collection of field photographs."},
-      industry: {owner: "Automated", text: "Deploy approved weights, or keep the current version. Monitor incoming images and sampled errors to start the next diagnostic batch."}
+      industry: {owner: "Automated", text: "Deploy approved weights. If no candidate passes, keep the current detector. Monitor incoming images for the next batch."}
     }
   ];
+  const batches = [
+    {key:"control", letter:"A", name:"Visible yellow ducks",
+      generate:"Generate the reference scenes with the small yellow duck fully visible.",
+      review:"Check toy identity and scale. A second reviewer signs off the boxes."},
+    {key:"occlusion", letter:"B", name:"Partly hidden yellow ducks",
+      generate:"Keep the yellow duck in its planned position. Add the specified obstruction.",
+      review:"Check the overlap and visible extent. A second reviewer signs off the boxes."},
+    {key:"colour", letter:"C", name:"Partly hidden blue ducks",
+      generate:"Use the same position and obstruction as batch B, with a blue duck.",
+      review:"Check the colour edit and visible extent. A second reviewer signs off the boxes."}
+  ];
+  const byKey = new Map(steps.map((step, index) => [step.key, {...step, number:index + 1}]));
   const modes = ["project", "industry"];
   const titles = {project: "Project workflow", industry: "Industrial example"};
   const tools = {coreweave: "W&B", sagemaker: "Amazon SageMaker AI"};
@@ -74,6 +83,52 @@
     return body;
   }
 
+  function stageBox(key, mode, item, tag = "div") {
+    const step = byKey.get(key);
+    const node = make(tag, "pipeline-node");
+    node.dataset.stage = key;
+    const heading = make("h3", "pipeline-node-title");
+    const number = make("span", "pipeline-node-number", String(step.number));
+    number.setAttribute("aria-hidden", "true");
+    heading.append(number, document.createTextNode(step.title));
+    node.append(heading);
+    if (item.lane) node.append(make("strong", "industry-lane-name", item.lane));
+    node.append(stageBody(item, mode));
+    return node;
+  }
+
+  function industrialMap() {
+    const map = make("div", "pipeline-industry");
+    map.setAttribute("role", "group");
+    map.setAttribute("aria-label", "Industrial example. Failure diagnosis splits into three parallel FLUX batches. Each approved batch trains its own candidate. All candidates meet at evaluation before human release approval.");
+    const shared = (name, keys) => {
+      const group = make("div", name);
+      for (const key of keys) group.append(stageBox(key, "industry", byKey.get(key).industry));
+      return group;
+    };
+    const connector = name => {
+      const wire = make("div", name);
+      wire.setAttribute("aria-hidden", "true");
+      return wire;
+    };
+    const lanes = make("div", "industry-lanes");
+    for (const batch of batches) {
+      const lane = make("section", "industry-lane");
+      const label = "FLUX batch " + batch.letter + " · " + batch.name;
+      lane.dataset.lane = batch.key;
+      lane.setAttribute("aria-label", label);
+      lane.append(
+        stageBox("generate", "industry", {lane:label, owner:"Automated", text:batch.generate}),
+        stageBox("review", "industry", {owner:"Human review", text:batch.review}),
+        stageBox("train", "industry", {owner:"Automated", text:"Fine-tune B1 on approved batch " + batch.letter + ". Save candidate " + batch.letter + " for evaluation.", tool:batch.key === "control" ? "sagemaker" : undefined})
+      );
+      lanes.append(lane);
+    }
+    map.append(shared("industry-intake", ["input", "diagnose"]), connector("industry-fork"), lanes,
+      connector("industry-join"), shared("industry-decisions", ["evaluate", "release", "operate"]));
+    return map;
+  }
+
   function mount(container) {
     const section = make("section", "demo-pipeline");
     section.setAttribute("aria-label", "Project and industrial workflow diagrams");
@@ -94,36 +149,26 @@
 
     const diagram = make("ol", "pipeline-map");
     diagram.setAttribute("role", "list");
-    for (const [index, step] of steps.entries()) {
-      const node = make("li", "pipeline-node");
-      node.dataset.stage = step.key;
+    diagram.setAttribute("aria-label", "Project workflow in sequence");
+    for (const step of steps) {
+      const node = stageBox(step.key, "project", step.project, "li");
       node.style.gridArea = step.key;
-      const heading = make("h3", "pipeline-node-title");
-      const number = make("span", "pipeline-node-number", String(index + 1));
-      number.setAttribute("aria-hidden", "true");
-      heading.append(number, document.createTextNode(step.title));
-      const variants = make("div", "pipeline-variants");
-      for (const mode of modes) variants.append(stageBody(step[mode], mode));
-      node.append(heading, variants);
       diagram.append(node);
     }
+    const industrial = industrialMap();
     const loop = make("p", "pipeline-return");
     const loopIcon = make("span", "", "↺");
     loopIcon.setAttribute("aria-hidden", "true");
     const loopText = make("span");
     loop.append(loopIcon, loopText);
-    section.append(controls, diagram, loop);
+    section.append(controls, diagram, industrial, loop);
     container.replaceChildren(section);
 
     function select(mode) {
       section.dataset.mode = mode;
-      diagram.setAttribute("aria-label", titles[mode] + " in sequence");
       buttons.forEach((button, index) => button.setAttribute("aria-pressed", String(modes[index] === mode)));
-      for (const view of section.querySelectorAll(".pipeline-view")) {
-        const inactive = view.dataset.mode !== mode;
-        view.setAttribute("aria-hidden", String(inactive));
-        view.inert = inactive;
-      }
+      diagram.hidden = mode !== "project";
+      industrial.hidden = mode !== "industry";
       loopText.textContent = mode === "project" ? "Next cycle requires fresh photos" : "New working images feed the next cycle";
     }
     select("project");

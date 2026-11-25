@@ -9,7 +9,7 @@
     {id:"label", nav:"Box corrections", title:"Correct B1’s proposed boxes", kind:"Annotator review", detail:"Original B1 proposals", cue:"Check each proposed box, remove duplicates and draw any visible duck B1 missed.", next:"Sign and hand over"},
     {id:"review", nav:"Second review", title:"Pass the labels to a second person", kind:"Independent review", detail:"Classroom handoff", cue:"Pass the device to a reviewer. Check the submitted boxes against each visible duck, then approve, return them for correction or withhold the batch.", next:"Review decision"},
     {id:"results", nav:"Experiment result", title:"Four fewer false boxes after synthetic fine-tuning", kind:"Release decision", detail:"Recorded comparison", cue:"The candidate still found the shelf duck. It stopped drawing a second box around the sticker.", next:"Compare workflows"},
-    {id:"scale", nav:"Production scale", title:"From our project to production", kind:"Workflow comparison", detail:"Project and industry", cue:"Switch between the two diagrams to see how each step scales and where people make decisions.", next:""}
+    {id:"scale", nav:"Production scale", title:"From our project to production", kind:"Workflow comparison", detail:"Project and industry", cue:"Switch to the industrial example to follow three FLUX batches through training, shared evaluation and human release approval.", next:""}
   ];
   const jobs = {
     score:{destination:"diagnosis", title:"Scoring the diagnostic set", details:["Load the fixed B1 checkpoint","Read 80 images across ten capture groups","Match detections against the duck labels"], photo:"demo-diagnostic/cg04-04.jpg", caption:"Diagnostic v2 · capture group 04", ms:2700},
